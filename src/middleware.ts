@@ -12,6 +12,9 @@ export async function middleware(request: NextRequest) {
     url.searchParams.set("code", code); url.searchParams.set("next", "/painel");
     return NextResponse.redirect(url);
   }
+  // Páginas públicas não consultam a sessão no servidor: saem direto do cache, sem espera.
+  const path = request.nextUrl.pathname;
+  if (!path.startsWith("/painel") && !path.startsWith("/campanha")) return NextResponse.next();
   let response = NextResponse.next({ request });
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
@@ -24,9 +27,7 @@ export async function middleware(request: NextRequest) {
     },
   });
   const { data: { user } } = await supabase.auth.getUser();
-  const path = request.nextUrl.pathname;
-  const privada = path.startsWith("/painel") || path.startsWith("/campanha");
-  if (privada && !user) {
+  if (!user) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";
     url.searchParams.set("next", path);

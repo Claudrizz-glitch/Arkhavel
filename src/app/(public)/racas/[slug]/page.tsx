@@ -1,13 +1,20 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { publicClient } from "@/lib/supabase/public";
 import { Card, PageTitle } from "@/components/ui";
 import type { ProgRow, ProgTable, Race, Variant } from "@/lib/types";
+
+export const revalidate = 60;
+export async function generateStaticParams() {
+  const { data } = await publicClient().from("races").select("slug");
+  return (data ?? []).map((r: { slug: string }) => ({ slug: r.slug })).filter((r) => r.slug !== "druida_puro" && r.slug !== "forjado");
+}
 
 export default async function Raca({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (slug === "druida_puro") redirect("/racas/druida");
-  const sb = await createClient();
+  if (slug === "forjado") redirect("/arcanismo#forjar");
+  const sb = publicClient();
   const { data: race } = await sb.from("races").select("*").eq("slug", slug).maybeSingle();
   if (!race) notFound();
   const r = race as Race;

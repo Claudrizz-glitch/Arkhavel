@@ -52,7 +52,8 @@ Anos contados desde o Clube de Tarot e a criação da Capital (ano 0). O ano com
 
 ## Regras decididas (2026-11-14)
 - Teste de Feitos Mágicos: abaixo da CD, custo de mana sobe proporcionalmente até 2× com 1 no dado (cast_spell / featCost).
-- Druída comum: feitiços druídicos harmônicos + manipulação de mana (categoria "Técnica fundamental"). Druída Puro: tudo.
+- Druída comum: feitiços druídicos harmônicos + manipulação de mana (categoria "Manipulação de Mana", que inclui a Ruptura; renomeada na migração 0037) +
+  Feitiço Elemental (decisão de 2026-11-27, migração 0036; o doc ainda não cita o Elemental). Druída Puro: tudo.
 - Profano: +5 no dado de feitos ao pé da letra (pior resultado = 6, nunca paga 2×).
 - Bênção Completa (Arcanos e Bispos): character_blessings.complete; não ocupa slot nem tem limite; grant_blessing(p_complete).
 - NPCs do doc: os antigos Arcanos do Clube de Tarot são nível 0; só o Mago e o Louco estão vivos. Kael (Forjado) está vivo, nível 19.
@@ -63,6 +64,7 @@ Fichas de jogador ficam com o Mestre (`kind='mestre'`, `player_template=true`) a
 (`assign_sheet_to_player`). Retratos: bucket `portraits` (pasta `<campaign_id>/`) ou caminhos `/img/...`.
 
 ## Onde fica cada coisa no site (2026-11-13)
+- A página pública de feitiços chama-se **Arcanismo** (`/arcanismo`; `/feiticos` redireciona).
 - **Gerenciar sistema** (conteúdo oficial, só Mestre autorizado): `/painel/sistema` — regras (cards da página /regras),
   raças (texto + variantes + tabela na mesma página), feitiços, bênçãos, itens, bestiário e regiões.
 - **Turnos** (`/campanha/[id]/turnos`): tempo (turnos, horas, dias) + combate. `/tempo` e `/combate` redirecionam.
@@ -102,7 +104,18 @@ zera o contador mostrado e NÃO mexe no calendário: a sessão começa do mesmo 
 create_campaign(nome, descrição, estação, dia, ano, segundos do dia): o Mestre define data e hora de início. Modelo fixo: Inverno,
 Primavera, Verão, Outono (90 dias cada); ano 0 = Clube de Tarot e criação de Arkhavel; Eclipse a cada 22 anos, antes e depois do ano 0.
 
+## Páginas públicas (2026-11-27)
+- /racas não mostra o Forjado: ele aparece em /arcanismo, dentro do contrato Forjar (ForgedSpec; dados de races/progression_rows).
+  O registro da raça continua existindo (fichas, NPC Kael, Gerenciar sistema). /racas/forjado redireciona para /arcanismo#forjar.
+- Aparatação (2 formas) e Feitiço Elemental (3 manifestações) são feitiços gerais agrupados num card cada; no banco e nas
+  fichas cada manifestação continua um registro separado.
+- Filtros (FilterList): todos começam marcados e o usuário desmarca; busca e filtros rodam no navegador.
+- Desempenho: páginas públicas são estáticas (publicClient sem cookies, revalidate 60 s; refreshPublicContent ao salvar no
+  Gerenciar sistema); SiteHeader é client; middleware só consulta sessão em /painel e /campanha; vercel.json fixa a região
+  gru1 (mesma do Supabase, sa-east-1). Não usar cookies nas páginas públicas, senão elas voltam a ser dinâmicas.
+
 ## Ícone e cards (2026-11-14)
-Ícone do site: emblema do eclipse dourado (src/app/icon.png, apple-icon.png, favicon.ico; original em public/img/emblema.webp).
+Ícone do site: emblema do eclipse dourado (public/icon.png, apple-icon.png, favicon.ico, declarados no layout.tsx porque o
+apóstrofo do caminho "MVP's" quebra o carregador de ícones do Next; original em public/img/emblema.webp).
 Cards grandes: componente Collapsible (limite de ~26 rem, fade e botão "Mostrar tudo/Recolher"; só aparece se o conteúdo passar do limite).
 Já aplicado em Card (ui.tsx), tópicos de /regras, Enredo (NotesManager) e cards de texto da ficha (SheetTextCards).

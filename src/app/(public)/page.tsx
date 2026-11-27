@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 const CARDS = [
-  { href: "/racas", t: "Raças e progressão", d: "Humano, Anão, Druída, Profano, Forjado — tabelas de 21 níveis." },
-  { href: "/feiticos", t: "Feitiços", d: "Técnicas fundamentais, gerais, elementais e druídicos." },
+  { href: "/racas", t: "Raças e progressão", d: "Humano, Anão, Druída e Profano — tabelas de 21 níveis." },
+  { href: "/arcanismo", t: "Arcanismo", d: "Manipulação de mana, feitiços gerais, druídicos e contratos." },
   { href: "/bencaos", t: "As 22 Bênçãos", d: "Seis grupos, cada um com sua bênção extra." },
   { href: "/itens", t: "Equipamentos e itens", d: "Armas, armaduras, poções e itens arcanos." },
   { href: "/regras", t: "Regras do sistema", d: "Progressão, combate, sangramento, economia e mais." },

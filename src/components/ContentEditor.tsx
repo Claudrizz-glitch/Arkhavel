@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { friendly } from "@/lib/errors";
 import { Msg } from "./client";
+import { refreshPublicContent } from "@/app/actions/revalidate";
 import { Markdown } from "./Markdown";
 import { KIND_DEFS, NUMERIC, slugify } from "@/lib/content-config";
 
@@ -40,12 +41,14 @@ export function ContentEditor({ kind, base, userId, row, lookups = {} }: { kind:
     if (res.error) return setMsg({ kind: "erro", text: friendly(res.error.message) });
     // só confirmamos depois que o banco respondeu
     setDirty(false); setMsg({ kind: "ok", text: status === "published" ? "Publicado." : status === "archived" ? "Arquivado." : "Rascunho salvo." });
+    await refreshPublicContent();
     router.push(base); router.refresh();
   }
   async function remove() {
     if (!row || !window.confirm(`Excluir este ${def.singular} definitivamente? Se ele já estiver em fichas ou no histórico, o banco recusará — arquive em vez de excluir.`)) return;
     setBusy(true); const { error } = await sb.from(def.table).delete().eq("id", row.id); setBusy(false);
     if (error) return setMsg({ kind: "erro", text: friendly(error.message) });
+    await refreshPublicContent();
     setDirty(false); router.push(base); router.refresh();
   }
   return (

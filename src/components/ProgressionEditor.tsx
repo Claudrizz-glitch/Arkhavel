@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { friendly } from "@/lib/errors";
 import { Msg } from "./client";
+import { refreshPublicContent } from "@/app/actions/revalidate";
 import type { ProgRow, ProgTable } from "@/lib/types";
 
 /** Tabela de progressão editável (Vida, Mana e dado de AA por nível). Alterar uma linha muda o máximo exibido nas fichas,
@@ -17,7 +18,7 @@ export function ProgressionTable({ table, rows, used }: { table: ProgTable; rows
     const { error } = await sb.from("progression_rows").update({ max_hp: r.max_hp, max_mana: r.max_mana, aa_dice_count: r.aa_dice_count, aa_dice_sides: r.aa_dice_sides }).eq("table_slug", r.table_slug).eq("level", r.level);
     setBusy(false);
     if (error) return setMsg({ kind: "erro", text: friendly(error.message) });
-    setMsg({ kind: "ok", text: `Nível ${r.level} atualizado.` }); setEdit((e) => { const n = { ...e }; delete n[r.level]; return n; }); router.refresh();
+    setMsg({ kind: "ok", text: `Nível ${r.level} atualizado.` }); setEdit((e) => { const n = { ...e }; delete n[r.level]; return n; }); await refreshPublicContent(); router.refresh();
   }
   const num = (v: string): number | null => (v === "" ? null : Number(v));
   return (

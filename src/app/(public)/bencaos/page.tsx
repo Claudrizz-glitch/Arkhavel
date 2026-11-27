@@ -1,33 +1,28 @@
-import { createClient } from "@/lib/supabase/server";
-import { Card, Empty, PageTitle, SearchForm } from "@/components/ui";
+import { publicClient } from "@/lib/supabase/public";
+import { Card, PageTitle } from "@/components/ui";
+import { FilterList } from "@/components/FilterList";
 import type { Blessing } from "@/lib/types";
 
 export const metadata = { title: "Bênçãos" };
-export default async function Bencaos({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q } = await searchParams;
-  const sb = await createClient();
-  let query = sb.from("blessings").select("*").is("campaign_id", null).eq("status", "published").order("grp").order("is_extra").order("name");
-  if (q) query = query.ilike("name", `%${q.replace(/[%,]/g, " ")}%`);
-  const { data } = await query;
+export const revalidate = 60;
+
+export default async function Bencaos() {
+  const { data } = await publicClient().from("blessings").select("*").is("campaign_id", null).eq("status", "published").order("grp").order("is_extra").order("name");
   const list = (data ?? []) as Blessing[];
-  const order = ["I", "II", "III", "IV", "V", "VI"];
-  const groups = order.map((g) => ({ g, items: list.filter((b) => b.grp === g) })).filter((x) => x.items.length);
+  const groups = ["I", "II", "III", "IV", "V", "VI"].filter((g) => list.some((b) => b.grp === g));
+  const entries = list.map((b) => ({
+    id: b.id, text: b.name, section: b.grp, facets: { grupo: b.grp },
+    node: (
+      <Card title={b.name} actions={b.is_extra ? <span className="badge border-gold-400 text-gold-300">✦ Extra do grupo</span> : undefined}>
+        <p className="text-sm text-parch-300">{b.effect || b.description}</p>
+      </Card>
+    ),
+  }));
   return (
     <>
       <PageTitle sub="Níveis especiais 3, 5, 8, 13 e 21 concedem o direito a uma bênção (máx. 5 comuns). A bênção extra de cada grupo não conta no limite. Arcanos e Bispos têm a Bênção Completa, que não ocupa slot.">As 22 Bênçãos</PageTitle>
-      <SearchForm q={q} placeholder="Pesquisar bênção…" />
-      {groups.length === 0 ? <Empty>Nenhuma bênção encontrada.</Empty> : groups.map(({ g, items }) => (
-        <section key={g} className="mb-6">
-          <h2 className="mb-2 text-2xl">Grupo {g}</h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            {items.map((b) => (
-              <Card key={b.id} title={b.name} actions={b.is_extra ? <span className="badge border-gold-400 text-gold-300">✦ Extra do grupo</span> : undefined}>
-                <p className="text-sm text-parch-300">{b.effect || b.description}</p>
-              </Card>
-            ))}
-          </div>
-        </section>
-      ))}
+      <FilterList entries={entries} groups={[{ key: "grupo", label: "Grupos", options: groups.map((g) => [g, g] as [string, string]) }]}
+        sections={groups.map((g) => ({ key: g, title: `Grupo ${g}` }))} placeholder="Pesquisar bênção…" empty="Nenhuma bênção encontrada." gridClass="grid items-start gap-3 md:grid-cols-2" />
     </>
   );
 }

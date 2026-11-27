@@ -6,12 +6,12 @@ export function spellBlock(char: { raceSlug: string; progression: string; effect
   if (s.passive) return `${s.name} é uma regra passiva, não um feitiço conjurável.`;
   if (!char.effectiveRaceCanCast) return `${char.effectiveRaceName} não pode realizar magia.`;
   if (char.progression === "druida_puro") return null; // Druída Puro: qualquer feitiço
-  const msg = "Druídas comuns acessam apenas feitiços druídicos harmônicos e a manipulação de mana.";
+  const msg = "Druídas comuns acessam apenas feitiços druídicos harmônicos, a manipulação de mana (com a Ruptura) e o Feitiço Elemental.";
   if (s.druidic) {
     if (char.raceSlug === "druida") return s.harmonic === true ? null : msg;
     return "Feitiços druídicos exigem Druída ou Druída Puro.";
   }
-  if (char.raceSlug === "druida" && s.category !== "Técnica fundamental") return msg;
+  if (char.raceSlug === "druida" && s.category !== "Manipulação de Mana" && s.category !== "Feitiço elemental") return msg;
   return null;
 }
 /** Bênçãos extras: concedida quando TODAS as comuns do grupo estão presentes; removida (se automática) quando deixam de estar. */

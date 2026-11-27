@@ -9,7 +9,7 @@ export const KIND_DEFS: Record<string, KindDef> = {
   regras: { kind: "regras", table: "rule_topics", label: "Regras e tópicos", singular: "tópico", nameKey: "title", hasSource: false, listCols: ["slug"],
     fields: [{ key: "slug", label: "Endereço (slug)", type: "text", help: "Ex.: combate-sangramento — usado na URL pública." }, { key: "sort_order", label: "Ordem de exibição", type: "number" },
       { key: "body_md", label: "Texto (Markdown simples: ## título, - listas, **negrito**, tabelas com |)", type: "textarea", wide: true }] },
-  feiticos: { kind: "feiticos", table: "spells", label: "Feitiços", singular: "feitiço", nameKey: "name", hasSource: true, listCols: ["category", "mana_cost"],
+  feiticos: { kind: "feiticos", table: "spells", label: "Arcanismo", singular: "feitiço", nameKey: "name", hasSource: true, listCols: ["category", "mana_cost"],
     fields: [{ key: "category", label: "Categoria", type: "text" }, { key: "mana_cost", label: "Custo de Mana (vazio = não documentado)", type: "number" }, { key: "cd", label: "CD", type: "number" },
       { key: "mana_cost_note", label: "Observação sobre o custo", type: "text" }, { key: "range_text", label: "Alcance", type: "text" }, { key: "duration_text", label: "Duração", type: "text" },
       { key: "damage_text", label: "Dano", type: "text" }, { key: "healing_text", label: "Cura", type: "text" }, { key: "harmonic", label: "Harmônico (druídicos)", type: "tri" },

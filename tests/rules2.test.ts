@@ -110,8 +110,10 @@ test("elegibilidade racial de feitiços", () => {
   assert.equal(spellBlock(ch("humano", "druida_puro"), sp), null);                  // acesso independe da raça original
   assert.ok(spellBlock(ch("humano", "humano"), sp)); assert.ok(spellBlock(ch("forjado", "forjado"), sp)); assert.ok(spellBlock(ch("profano", "profano"), sp));
   assert.ok(spellBlock(ch("humano", "humano"), { druidic: false, harmonic: null, passive: true, name: "Regra" })); // regra passiva não é feitiço
-  assert.equal(spellBlock(ch("druida", "druida"), { druidic: false, harmonic: null, passive: false, name: "Égide", category: "Técnica fundamental" }), null); // manipulação de mana
+  assert.equal(spellBlock(ch("druida", "druida"), { druidic: false, harmonic: null, passive: false, name: "Égide", category: "Manipulação de Mana" }), null); // manipulação de mana
   assert.ok(spellBlock(ch("druida", "druida"), { druidic: false, harmonic: null, passive: false, name: "Lumus", category: "Feitiço geral" }));
+  assert.ok(spellBlock(ch("druida", "druida"), { druidic: false, harmonic: null, passive: false, name: "Aparatação Perfeita", category: "Aparatação" }));
+  assert.equal(spellBlock(ch("druida", "druida"), { druidic: false, harmonic: null, passive: false, name: "Armageddon", category: "Feitiço elemental" }), null); // decisão do Mestre
   assert.equal(spellBlock(ch("druida", "druida_puro"), { druidic: false, harmonic: null, passive: false, name: "Lumus", category: "Feitiço geral" }), null);
 });
 

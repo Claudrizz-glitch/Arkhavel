@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { friendly } from "@/lib/errors";
 import { Msg } from "./client";
+import { refreshPublicContent } from "@/app/actions/revalidate";
 import { ProgressionTable } from "./ProgressionEditor";
 import type { ProgRow, ProgTable, Race, Variant } from "@/lib/types";
 
@@ -16,13 +17,13 @@ export function RaceAdmin({ race, variants, tables, rows, usage }: { race: Race;
     e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true);
     const { error } = await sb.from("races").update({ name: String(f.get("name")), description: String(f.get("description")), notes: String(f.get("notes")) }).eq("slug", race.slug);
     setBusy(false); if (error) return setMsg({ kind: "erro", text: friendly(error.message) });
-    setMsg({ kind: "ok", text: "Texto da raça salvo." }); router.refresh();
+    setMsg({ kind: "ok", text: "Texto da raça salvo." }); await refreshPublicContent(); router.refresh();
   }
   async function saveVariant(e: React.FormEvent<HTMLFormElement>, v: Variant) {
     e.preventDefault(); const f = new FormData(e.currentTarget); setBusy(true);
     const { error } = await sb.from("race_variants").update({ name: String(f.get("name")), description: String(f.get("description")) }).eq("race_slug", v.race_slug).eq("slug", v.slug);
     setBusy(false); if (error) return setMsg({ kind: "erro", text: friendly(error.message) });
-    setMsg({ kind: "ok", text: `Variante “${String(f.get("name"))}” salva.` }); router.refresh();
+    setMsg({ kind: "ok", text: `Variante “${String(f.get("name"))}” salva.` }); await refreshPublicContent(); router.refresh();
   }
   return (
     <section id={race.slug} className="card scroll-mt-4 space-y-4">

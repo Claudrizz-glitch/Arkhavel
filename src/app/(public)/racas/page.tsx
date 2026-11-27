@@ -1,14 +1,15 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { publicClient } from "@/lib/supabase/public";
 import { PageTitle, Empty } from "@/components/ui";
 import type { Race, Variant } from "@/lib/types";
 
 export const metadata = { title: "Raças" };
+export const revalidate = 60;
 export default async function Racas() {
-  const sb = await createClient();
+  const sb = publicClient();
   const [{ data: races }, { data: vars }] = await Promise.all([sb.from("races").select("*").order("name"), sb.from("race_variants").select("*").order("name")]);
-  // Druída Puro é variante do Druída (o registro de raça existe só para as regras das fichas convertidas).
-  const rs = ((races ?? []) as Race[]).filter((r) => r.slug !== "druida_puro"); const vs = (vars ?? []) as Variant[];
+  // Druída Puro é variante do Druída; o Forjado é descrito no contrato Forjar (em /arcanismo). Os registros continuam valendo nas fichas.
+  const rs = ((races ?? []) as Race[]).filter((r) => r.slug !== "druida_puro" && r.slug !== "forjado"); const vs = (vars ?? []) as Variant[];
   return (
     <>
       <PageTitle sub="Cada raça segue a sua própria tabela oficial — nenhuma progressão é compartilhada por suposição.">Raças e variantes</PageTitle>
