@@ -114,6 +114,13 @@ Primavera, Verão, Outono (90 dias cada); ano 0 = Clube de Tarot e criação de 
   Gerenciar sistema); SiteHeader é client; middleware só consulta sessão em /painel e /campanha; vercel.json fixa a região
   gru1 (mesma do Supabase, sa-east-1). Não usar cookies nas páginas públicas, senão elas voltam a ser dinâmicas.
 
+## Edição na própria página (2026-11-27)
+O perfil is_master edita direto nas páginas públicas (src/components/edit/): ✎/🗑 em cada card (ContentEditor em modal),
+AddBar para criar conteúdo, EditableText (tabela page_texts) para títulos/textos fixos e cards livres (page_blocks,
+componente PageBlocks). Campos livres: coluna extra_fields. Raças: tags em races.traits e races.hidden oculta o card
+(raça não é criada nem apagada pelo site). Os controles são só interface; a segurança é o RLS (migração 0038).
+Toda página pública nova deve incluir PageBlocks e pageTexts. Campanha e painel não mudaram.
+
 ## Ícone e cards (2026-11-14)
 Ícone do site: emblema do eclipse dourado (public/icon.png, apple-icon.png, favicon.ico, declarados no layout.tsx porque o
 apóstrofo do caminho "MVP's" quebra o carregador de ícones do Next; original em public/img/emblema.webp).

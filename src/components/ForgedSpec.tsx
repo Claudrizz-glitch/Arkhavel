@@ -1,13 +1,16 @@
 import type { ProgRow, Race } from "@/lib/types";
+import { ExtraFields } from "./edit/ExtraFields";
+import { RaceEditButton as RaceControlsForged } from "./edit/RaceControls";
 
 /** Especificações do ser criado pelo contrato Forjar (dados da raça Forjado e da sua tabela). */
 export function ForgedSpec({ race, rows }: { race: Race; rows: ProgRow[] }) {
   const last = rows.length === 21 ? rows[20] : null;
   return (
     <div className="mt-3 border-t border-gold-600/30 pt-3">
-      <h3 className="text-lg">O ser criado: {race.name}</h3>
+      <div className="flex items-start justify-between gap-2"><h3 className="text-lg">O ser criado: {race.name}</h3><RaceControlsForged name={race.name} /></div>
       <p className="mt-1 text-sm text-parch-300">{race.description}</p>
       {race.notes && <p className="mt-2 whitespace-pre-line text-sm text-parch-500">{race.notes}</p>}
+      <ExtraFields fields={race.extra_fields} />
       <p className="mt-2 flex flex-wrap gap-2 text-xs">
         {!race.has_hp && <span className="badge border-wine-400">Sem Vida</span>}
         {race.mana_is_life && <span className="badge border-arcane-500">Mana = Vida (barra única)</span>}

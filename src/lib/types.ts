@@ -20,27 +20,27 @@ export type Sheet = {
   max_hp: number | null; max_mana: number | null; aa_dice_count: number; aa_dice_sides: number; mana_blocked: boolean;
   mass_force: number | null; speed_mps: number; player_template?: boolean;
 };
-export type Spell = {
+export type Spell = { extra_fields?: ExtraField[];
   id: string; campaign_id: string | null; name: string; category: string; description: string; effect: string;
   mana_cost: number | null; mana_cost_note: string; range_text: string; duration_text: string; damage_text: string;
   healing_text: string; cd: number | null; harmonic: boolean | null; druidic: boolean; passive: boolean; kind: "feitico" | "contrato"; cost_step: number | null; restrictions: string; notes: string; status: PubStatus;
 };
-export type Blessing = {
+export type Blessing = { extra_fields?: ExtraField[];
   id: string; campaign_id: string | null; name: string; grp: string; is_extra: boolean; description: string; effect: string;
   restrictions: string; uses_text: string; recovery_text: string; notes: string; status: PubStatus;
 };
-export type Item = {
+export type Item = { extra_fields?: ExtraField[];
   id: string; campaign_id: string | null; name: string; kind: string; description: string;
   damage_dice_count: number | null; damage_dice_sides: number | null; aa_multiplier: number | null; penetration: number | null;
   range_m: number | null; mitigation_dice_count: number | null; mitigation_dice_sides: number | null;
   effects: string; restrictions: string; notes: string; consumable: boolean | null; properties: Record<string, any>; status: PubStatus;
 };
-export type Topic = {
+export type Topic = { extra_fields?: ExtraField[];
   id: string; campaign_id: string | null; parent_id: string | null; slug: string; title: string; body_md: string;
   sort_order: number; status: PubStatus;
 };
-export type Race = { slug: string; name: string; description: string; default_progression: string; has_hp: boolean; has_mana: boolean; can_cast: boolean; mana_is_life: boolean; immune_supernatural: boolean; physical_attacks_ignored: boolean; feat_bonus: number; notes: string };
-export type Variant = { race_slug: string; slug: string; name: string; description: string };
+export type Race = { traits?: RaceTrait[]; hidden?: boolean; extra_fields?: ExtraField[]; slug: string; name: string; description: string; default_progression: string; has_hp: boolean; has_mana: boolean; can_cast: boolean; mana_is_life: boolean; immune_supernatural: boolean; physical_attacks_ignored: boolean; feat_bonus: number; notes: string };
+export type Variant = { extra_fields?: ExtraField[]; race_slug: string; slug: string; name: string; description: string };
 export type ProgRow = { table_slug: string; level: number; max_hp: number | null; max_mana: number | null; aa_dice_count: number; aa_dice_sides: number };
 export type ProgTable = { slug: string; name: string; notes: string; selectable: boolean; mass_force_base: number | null; mass_force_levels_per_point: number | null };
 export type LogRow = { id: string; campaign_id: string; character_id: string | null; actor_id: string | null; action: string; turn: number | null; payload: Record<string, unknown>; result: Record<string, unknown>; reverted_at: string | null; created_at: string };
@@ -55,6 +55,10 @@ export type Note = { id: string; campaign_id: string; title: string; content: st
 export type BleedGradeRow = { grade: number; description: string; percent: number | null; lethal: boolean };
 export type Bleeding = { id: string; character_id: string; kind: "ferimento" | "privacao" | "queimadura"; grade: number | null; rate_percent: number | null; flat_damage?: number | null; turns_left?: number | null; note: string; active: boolean; started_turn: number; ended_turn: number | null; ended_reason: string | null };
 export type Absorption = { id: string; character_id: string; source_character_id: string | null; mode: "passiva" | "ativa"; rate_per_second: number; active: boolean; total_absorbed: number; ended_reason: string | null; started_turn: number };
-export type Region = { id: string; campaign_id: string | null; name: string; kind: "bioma" | "regiao" | "local"; description: string; flora: string; fauna: string; notes: string; status: PubStatus };
-export type Creature = { id: string; campaign_id: string | null; name: string; category: "fauna_flora" | "profano" | "outra"; periculosidade: number | null; region_id: string | null; description: string; traits: string; abilities: string; weaknesses: string; habitat: string; behavior: string; notes: string; is_secret: boolean; status: PubStatus };
+export type Region = { extra_fields?: ExtraField[]; id: string; campaign_id: string | null; name: string; kind: "bioma" | "regiao" | "local"; description: string; flora: string; fauna: string; notes: string; status: PubStatus };
+export type Creature = { extra_fields?: ExtraField[]; id: string; campaign_id: string | null; name: string; category: "fauna_flora" | "profano" | "outra"; periculosidade: number | null; region_id: string | null; description: string; traits: string; abilities: string; weaknesses: string; habitat: string; behavior: string; notes: string; is_secret: boolean; status: PubStatus };
 export type DayNote = { id: string; campaign_id: string; year: number; season_index: number; day: number; visibility: "publica" | "privada"; content: string; updated_at: string };
+
+export type ExtraField = { label: string; value: string };
+export type RaceTrait = { label: string; tone: "corpo" | "magia" | "perfil" };
+export type PageBlock = { id: string; page: string; title: string; body_md: string; extra_fields: ExtraField[]; sort_order: number };

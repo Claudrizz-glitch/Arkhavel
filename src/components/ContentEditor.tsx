@@ -4,15 +4,20 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { friendly } from "@/lib/errors";
 import { Msg } from "./client";
+import { cleanFields } from "./edit/ExtraFields";
+import { ExtraFieldsEditor } from "./edit/ExtraFieldsEditor";
 import { refreshPublicContent } from "@/app/actions/revalidate";
 import { Markdown } from "./Markdown";
 import { KIND_DEFS, NUMERIC, slugify } from "@/lib/content-config";
 
 type Row = Record<string, any>;
 /** Edita conteúdo OFICIAL (campaign_id nulo) do sistema — usado em Meu painel → Gerenciar sistema. */
-export function ContentEditor({ kind, base, userId, row, lookups = {} }: { kind: string; base: string; userId: string; row: Row | null; lookups?: Record<string, [string, string][]> }) {
+export function ContentEditor({ kind, base, userId, row, lookups = {}, onDone, initial }: { kind: string; base: string; userId: string; row: Row | null; lookups?: Record<string, [string, string][]>;
+  /** Editando direto numa página: ao terminar, fecha a janela em vez de voltar para a lista. */ onDone?: () => void;
+  /** Valores de partida de um registro novo (ex.: categoria do feitiço), inclusive os que não têm campo no formulário. */ initial?: Row }) {
   const def = KIND_DEFS[kind]; const sb = useMemo(() => createClient(), []); const router = useRouter();
-  const [vals, setVals] = useState<Row>(() => row ?? { [def.nameKey]: "", status: "draft", ...Object.fromEntries(def.fields.filter((f) => f.type === "select" && f.options).map((f) => [f.key, f.options![0][0]])) });
+  const finish = () => { if (onDone) onDone(); else router.push(base); router.refresh(); };
+  const [vals, setVals] = useState<Row>(() => row ?? { [def.nameKey]: "", status: "draft", ...Object.fromEntries(def.fields.filter((f) => f.type === "select" && f.options).map((f) => [f.key, f.options![0][0]])), ...initial });
   const [dirty, setDirty] = useState(false); const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<{ kind: "ok" | "erro"; text: string } | null>(null); const [preview, setPreview] = useState(false);
   useEffect(() => { if (!dirty) return; const h = (e: BeforeUnloadEvent) => { e.preventDefault(); }; window.addEventListener("beforeunload", h); return () => window.removeEventListener("beforeunload", h); }, [dirty]);
   const set = (k: string, v: unknown) => { setVals((s) => ({ ...s, [k]: v })); setDirty(true); };
@@ -20,7 +25,7 @@ export function ContentEditor({ kind, base, userId, row, lookups = {} }: { kind:
   async function save(status: "draft" | "published" | "archived") {
     const name = String(vals[def.nameKey] ?? "").trim();
     if (!name) return setMsg({ kind: "erro", text: "O nome/título é obrigatório." });
-    const payload: Row = { [def.nameKey]: name, status, updated_by: userId };
+    const payload: Row = { [def.nameKey]: name, status, updated_by: userId, extra_fields: cleanFields(vals.extra_fields ?? []) };
     for (const f of def.fields) {
       let v = vals[f.key];
       if (NUMERIC.has(f.key)) v = v === "" || v === null || v === undefined ? (f.key === "sort_order" ? 0 : null) : Number(v);
@@ -35,21 +40,21 @@ export function ContentEditor({ kind, base, userId, row, lookups = {} }: { kind:
     let res;
     if (row) res = await sb.from(def.table).update(payload).eq("id", row.id).select("id").single();
     else {
-      res = await sb.from(def.table).insert({ ...payload, campaign_id: null, created_by: userId, ...(def.hasSource ? { source: "official" } : {}) }).select("id").single();
+      res = await sb.from(def.table).insert({ ...initial, ...payload, campaign_id: null, created_by: userId, ...(def.hasSource ? { source: "official" } : {}) }).select("id").single();
     }
     setBusy(false);
     if (res.error) return setMsg({ kind: "erro", text: friendly(res.error.message) });
     // só confirmamos depois que o banco respondeu
     setDirty(false); setMsg({ kind: "ok", text: status === "published" ? "Publicado." : status === "archived" ? "Arquivado." : "Rascunho salvo." });
     await refreshPublicContent();
-    router.push(base); router.refresh();
+    finish();
   }
   async function remove() {
     if (!row || !window.confirm(`Excluir este ${def.singular} definitivamente? Se ele já estiver em fichas ou no histórico, o banco recusará — arquive em vez de excluir.`)) return;
     setBusy(true); const { error } = await sb.from(def.table).delete().eq("id", row.id); setBusy(false);
     if (error) return setMsg({ kind: "erro", text: friendly(error.message) });
     await refreshPublicContent();
-    setDirty(false); router.push(base); router.refresh();
+    setDirty(false); finish();
   }
   return (
     <form className="card space-y-4" onSubmit={(e) => { e.preventDefault(); save((vals.status as any) ?? "draft"); }}>
@@ -73,6 +78,7 @@ export function ContentEditor({ kind, base, userId, row, lookups = {} }: { kind:
       </div>
       {kind === "regras" && (<div><button type="button" className="btn btn-sm" onClick={() => setPreview(!preview)}>{preview ? "Ocultar pré-visualização" : "Pré-visualizar"}</button>
         {preview && <div className="mt-2 rounded-md border border-ink-600 p-4"><h2 className="text-2xl">{vals.title}</h2><Markdown source={vals.body_md ?? ""} /></div>}</div>)}
+      <ExtraFieldsEditor value={vals.extra_fields ?? []} onChange={(v) => set("extra_fields", v)} />
       <Msg m={msg} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn" disabled={busy} onClick={() => save("draft")}>Salvar rascunho</button>

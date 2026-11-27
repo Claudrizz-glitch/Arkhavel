@@ -1,4 +1,8 @@
 import { publicClient } from "@/lib/supabase/public";
+import { PageBlocks } from "@/components/PageBlocks";
+import { ExtraFields } from "@/components/edit/ExtraFields";
+import { AddBar, ItemControls } from "@/components/edit/ContentControls";
+import { pageTexts } from "@/lib/page-texts";
 import { Card, PageTitle } from "@/components/ui";
 import { FilterList, type FilterEntry } from "@/components/FilterList";
 import { ForgedSpec } from "@/components/ForgedSpec";
@@ -35,6 +39,7 @@ function SpellBody({ s }: { s: Spell }) {
         {s.passive && <span className="badge border-gold-600/60">Regra passiva (não conjurada)</span>}
       </p>
       <p className="text-sm text-parch-300">{s.description}</p>
+      <ExtraFields fields={s.extra_fields} />
       {contract && s.restrictions && <p className="mt-2 text-xs text-parch-500">Requisitos/restrições: {s.restrictions}</p>}
     </>
   );
@@ -42,6 +47,7 @@ function SpellBody({ s }: { s: Spell }) {
 
 export default async function Arcanismo() {
   const sb = publicClient();
+  const text = await pageTexts("arcanismo");
   const [{ data }, { data: forged }, { data: rows }] = await Promise.all([
     sb.from("spells").select("*").is("campaign_id", null).eq("status", "published").order("name"),
     sb.from("races").select("*").eq("slug", "forjado").maybeSingle(),
@@ -56,7 +62,7 @@ export default async function Arcanismo() {
       id: s.id, name: s.name, section: t, facets: { tipo: t }, text: `${s.name} ${race?.name ?? ""}`,
       node: (
         <div id={race ? "forjar" : undefined} className="scroll-mt-4">
-          <Card title={s.name}><SpellBody s={s} />{race && <ForgedSpec race={race} rows={(rows ?? []) as ProgRow[]} />}</Card>
+          <Card title={s.name} actions={<ItemControls kind="feiticos" id={s.id} name={s.name} />}><SpellBody s={s} />{race && <ForgedSpec race={race} rows={(rows ?? []) as ProgRow[]} />}</Card>
         </div>
       ),
     };
@@ -68,9 +74,9 @@ export default async function Arcanismo() {
       id: category, section: "geral", facets: { tipo: "geral" }, text: `${fam.name} ${forms.map((s) => s.name).join(" ")}`,
       node: (
         <Card title={fam.name}>
-          <p className="mb-3 text-sm text-parch-500">{fam.note}</p>
+          <p className="mb-3 text-sm text-parch-500">{text(category === "Aparatação" ? "nota_aparatacao" : "nota_elemental", fam.note, `nota de ${fam.name}`)}</p>
           <div className="space-y-3">{forms.map((s) => (
-            <div key={s.id} className="rounded-md border border-ink-600 p-3"><h3 className="mb-1 text-base">{s.name}</h3><SpellBody s={s} /></div>
+            <div key={s.id} className="rounded-md border border-ink-600 p-3"><div className="mb-1 flex items-start justify-between gap-2"><h3 className="text-base">{s.name}</h3><ItemControls kind="feiticos" id={s.id} name={s.name} /></div><SpellBody s={s} /></div>
           ))}</div>
         </Card>
       ),
@@ -81,10 +87,19 @@ export default async function Arcanismo() {
   const used = TYPES.filter(([v]) => entries.some((e) => e.section === v));
   return (
     <>
-      <PageTitle sub="Custos, CD e alcance aparecem só quando existem no documento oficial.">Arcanismo</PageTitle>
+      <PageTitle sub={text("subtitulo", "Custos, CD e alcance aparecem só quando existem no documento oficial.", "subtítulo de Arcanismo")}>{text("titulo", "Arcanismo", "título de Arcanismo")}</PageTitle>
+      <AddBar options={[
+        { kind: "feiticos", label: "Manipulação de Mana", initial: { kind: "feitico", category: "Manipulação de Mana" } },
+        { kind: "feiticos", label: "Feitiço geral", initial: { kind: "feitico", category: "Feitiço geral" } },
+        { kind: "feiticos", label: "Aparatação", initial: { kind: "feitico", category: "Aparatação" } },
+        { kind: "feiticos", label: "Elemental", initial: { kind: "feitico", category: "Feitiço elemental" } },
+        { kind: "feiticos", label: "Druídico", initial: { kind: "feitico", category: "Feitiço druídico", druidic: true, harmonic: true } },
+        { kind: "feiticos", label: "Contrato", initial: { kind: "contrato", category: "Contrato geral" } },
+      ]} />
       <FilterList entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: used }]}
         sections={used.map(([key, title]) => ({ key, title }))}
         placeholder="Pesquisar feitiço por nome…" empty="Nenhum feitiço encontrado." masonry={2} />
+      <PageBlocks page="arcanismo" />
     </>
   );
 }

@@ -2,6 +2,9 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { publicClient } from "@/lib/supabase/public";
 import { Card, PageTitle } from "@/components/ui";
+import { PageBlocks } from "@/components/PageBlocks";
+import { ExtraFields } from "@/components/edit/ExtraFields";
+import { RaceControls } from "@/components/edit/RaceControls";
 import type { ProgRow, ProgTable, Race, Variant } from "@/lib/types";
 
 export const revalidate = 60;
@@ -27,8 +30,8 @@ export default async function Raca({ params }: { params: Promise<{ slug: string 
   const all = (rows ?? []) as ProgRow[]; const info = (tabs ?? []) as ProgTable[];
   return (
     <>
-      <PageTitle>{r.name}</PageTitle>
-      <Card><p className="text-parch-300">{r.description}</p>{r.notes && <p className="mt-2 whitespace-pre-line text-sm text-parch-500">{r.notes}</p>}</Card>
+      <PageTitle>{r.name} <span className="align-middle"><RaceControls slug={r.slug} name={r.name} hidden={r.hidden} /></span></PageTitle>
+      <Card><p className="text-parch-300">{r.description}</p>{r.notes && <p className="mt-2 whitespace-pre-line text-sm text-parch-500">{r.notes}</p>}<ExtraFields fields={r.extra_fields} /></Card>
       {((vars ?? []) as Variant[]).length > 0 && (
         <Card title="Variantes" className="mt-4"><ul className="space-y-3">{((vars ?? []) as Variant[]).map((v) => <li key={v.slug}><h3 className="text-lg">{v.name}</h3><p className="whitespace-pre-line text-sm text-parch-300">{v.description || "Sem descrição cadastrada."}</p></li>)}</ul></Card>
       )}
@@ -54,6 +57,7 @@ export default async function Raca({ params }: { params: Promise<{ slug: string 
           </Card>
         );
       })}
+      <PageBlocks page={`raca:${r.slug}`} />
       <p className="mt-6"><Link href="/racas">← Todas as raças</Link></p>
     </>
   );
