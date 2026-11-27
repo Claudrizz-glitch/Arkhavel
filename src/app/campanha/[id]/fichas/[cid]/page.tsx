@@ -5,6 +5,7 @@ import { Bar, Card, StatusBadge } from "@/components/ui";
 import { RealtimeRefresh } from "@/components/client";
 import { BlessingsSection, ContractsSection, GmEditForm, ItemsSection, LevelPanel, LogSection, ModifiersSection, ResourcePanel, SpellsSection, StatusPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
 import { BleedingPanel, ForgedPanel } from "@/components/BodyPanels";
+import { Masonry } from "@/components/Masonry";
 import { SheetPortrait } from "@/components/SheetPortrait";
 import { SheetTextCard } from "@/components/SheetTextCards";
 import { SheetOwnership, type PlayerOption } from "@/components/SheetOwnership";
@@ -123,34 +124,27 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
             {variant?.description && <p className="mt-2 border-t border-ink-700 pt-2 text-parch-300"><b>{variant.name}:</b> {variant.description}</p>}</details>)}
       </Card>
 
-      <div className="columns-1 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
-        <Card title="Retrato"><SheetPortrait sheet={sheet} gm={gm} canEdit={gm || canEditText} /></Card>
-        {gm && <Card title="Dono da ficha"><SheetOwnership sheet={sheet} players={players} limit={campaign.max_sheets_per_player} ownerName={owner?.display_name ?? null} /></Card>}
-      </div>
-      {gm && (
-        <div className="columns-1 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
-          <Card title="Estado da ficha"><StatusPanel sheet={sheet} /></Card>
-          <Card title="Vida, mana e sanidade"><ResourcePanel sheet={sheet} race={ctx} /></Card>
-          <Card title="Nível e experiência"><LevelPanel sheet={sheet} xpNeeded={xpNeeded} canConvert={sheet.progression_slug !== "druida_puro" && sheet.status !== "morta"} /></Card>
-          <Card title="Modificadores e efeitos"><ModifiersSection sheet={sheet} mods={(cm ?? []) as CharModifier[]} /></Card>
-          {hasBar && <Card title="Sangramento"><BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} /></Card>}
-          {ctx.manaIsLife && <Card title="Forjado — absorção de mana e núcleo"><ForgedPanel sheet={sheet} absorptions={(ab0 ?? []) as Absorption[]} others={others} turnSeconds={campaign.turn_seconds} /></Card>}
-        </div>
-      )}
-      {!gm && hasBar && bleedings.some((b) => b.active) && <Card title="Sangramentos ativos"><ul className="text-sm">{bleedings.filter((b) => b.active).map((b) => <li key={b.id}>{b.kind === "queimadura" ? `Queimadura — ${b.flat_damage} por turno${b.turns_left ? ` (${b.turns_left} turno(s) restantes)` : " (até ser tratada)"}` : b.kind === "privacao" ? "Privação de mana (5%/turno)" : `Grau ${b.grade}${b.rate_percent ? ` — ${b.rate_percent}%/turno` : " — morte iminente"}`}</li>)}</ul></Card>}
-      <div className="columns-1 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
-        <Card title="Feitiços"><SpellsSection sheet={sheet} owned={ownedSpells} catalog={spellCat} gm={gm} race={ctx} deck={ownedItems.some((x) => x.item.properties?.mechanic === "baralho_arcano")} /></Card>
-        <Card title="Bênçãos"><BlessingsSection sheet={sheet} owned={ownedBless} catalog={blessCat} gm={gm} rights={rights} /></Card>
-        <Card title="Equipamentos e itens"><ItemsSection sheet={sheet} owned={ownedItems} catalog={itemCat} gm={gm} targets={targets} turnSeconds={campaign.turn_seconds} turn={campaign.current_turn} turnBase={sessionStart} blessings={blessCat.map((b) => b.name)} /></Card>
-        <Card title="Contratos"><ContractsSection sheet={sheet} owned={(cc ?? []) as CharContract[]} gm={gm} /></Card>
-      </div>
-      <div className="columns-1 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
-        {gm && <Card title="Dados da ficha"><GmEditForm sheet={sheet} /></Card>}
-        <SheetTextCard sheet={sheet} field="description" gm={gm} canEdit={gm || canEditText} />
-        <SheetTextCard sheet={sheet} field="inventory_text" gm={gm} canEdit={gm || canEditText} />
-        {(gm || sheet.narrative_notes) && <SheetTextCard sheet={sheet} field="narrative_notes" gm={gm} canEdit={gm} />}
-      </div>
-      <Card title="Histórico de alterações"><LogSection log={(lg ?? []) as LogRow[]} gm={gm} turnBase={sessionStart} /></Card>
+      {/* Um único encaixe para todos os cards: cada um sobe até o de cima, sem buracos entre blocos. */}
+      <Masonry maxCols={2} items={[
+        { key: "retrato", node: <Card title="Retrato"><SheetPortrait sheet={sheet} gm={gm} canEdit={gm || canEditText} /></Card> },
+        ...(gm ? [{ key: "dono", node: <Card title="Dono da ficha"><SheetOwnership sheet={sheet} players={players} limit={campaign.max_sheets_per_player} ownerName={owner?.display_name ?? null} /></Card> }] : []),
+        ...(gm ? [{ key: "estado", node: <Card title="Estado da ficha"><StatusPanel sheet={sheet} /></Card> }] : []),
+        ...(gm ? [{ key: "recursos", node: <Card title="Vida, mana e sanidade"><ResourcePanel sheet={sheet} race={ctx} /></Card> }] : []),
+        ...(gm ? [{ key: "nivel", node: <Card title="Nível e experiência"><LevelPanel sheet={sheet} xpNeeded={xpNeeded} canConvert={sheet.progression_slug !== "druida_puro" && sheet.status !== "morta"} /></Card> }] : []),
+        ...(gm ? [{ key: "modificadores", node: <Card title="Modificadores e efeitos"><ModifiersSection sheet={sheet} mods={(cm ?? []) as CharModifier[]} /></Card> }] : []),
+        ...(gm && hasBar ? [{ key: "sangramento", node: <Card title="Sangramento"><BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} /></Card> }] : []),
+        ...(gm && ctx.manaIsLife ? [{ key: "forjado", node: <Card title="Forjado — absorção de mana e núcleo"><ForgedPanel sheet={sheet} absorptions={(ab0 ?? []) as Absorption[]} others={others} turnSeconds={campaign.turn_seconds} /></Card> }] : []),
+        ...(!gm && hasBar && bleedings.some((b) => b.active) ? [{ key: "sangrando", node: <Card title="Sangramentos ativos"><ul className="text-sm">{bleedings.filter((b) => b.active).map((b) => <li key={b.id}>{b.kind === "queimadura" ? `Queimadura — ${b.flat_damage} por turno${b.turns_left ? ` (${b.turns_left} turno(s) restantes)` : " (até ser tratada)"}` : b.kind === "privacao" ? "Privação de mana (5%/turno)" : `Grau ${b.grade}${b.rate_percent ? ` — ${b.rate_percent}%/turno` : " — morte iminente"}`}</li>)}</ul></Card> }] : []),
+        { key: "feiticos", node: <Card title="Feitiços"><SpellsSection sheet={sheet} owned={ownedSpells} catalog={spellCat} gm={gm} race={ctx} deck={ownedItems.some((x) => x.item.properties?.mechanic === "baralho_arcano")} /></Card> },
+        { key: "bencaos", node: <Card title="Bênçãos"><BlessingsSection sheet={sheet} owned={ownedBless} catalog={blessCat} gm={gm} rights={rights} /></Card> },
+        { key: "itens", node: <Card title="Equipamentos e itens"><ItemsSection sheet={sheet} owned={ownedItems} catalog={itemCat} gm={gm} targets={targets} turnSeconds={campaign.turn_seconds} turn={campaign.current_turn} turnBase={sessionStart} blessings={blessCat.map((b) => b.name)} /></Card> },
+        { key: "contratos", node: <Card title="Contratos"><ContractsSection sheet={sheet} owned={(cc ?? []) as CharContract[]} gm={gm} /></Card> },
+        ...(gm ? [{ key: "dados", node: <Card title="Dados da ficha"><GmEditForm sheet={sheet} /></Card> }] : []),
+        { key: "descricao", node: <SheetTextCard sheet={sheet} field="description" gm={gm} canEdit={gm || canEditText} /> },
+        { key: "mochila", node: <SheetTextCard sheet={sheet} field="inventory_text" gm={gm} canEdit={gm || canEditText} /> },
+        ...(gm || !!sheet.narrative_notes ? [{ key: "narrativa", node: <SheetTextCard sheet={sheet} field="narrative_notes" gm={gm} canEdit={gm} /> }] : []),
+        { key: "historico", node: <Card title="Histórico de alterações"><LogSection log={(lg ?? []) as LogRow[]} gm={gm} turnBase={sessionStart} /></Card> },
+      ]} />
     </div>
   );
 }

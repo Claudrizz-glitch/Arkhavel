@@ -127,5 +127,5 @@ apóstrofo do caminho "MVP's" quebra o carregador de ícones do Next; original e
 Cards grandes: componente Collapsible (limite de ~26 rem, fade e botão "Mostrar tudo/Recolher"; só aparece se o conteúdo passar do limite).
 Já aplicado em Card (ui.tsx), tópicos de /regras, Enredo (NotesManager) e cards de texto da ficha (SheetTextCards).
 Grades de cards (2026-11-27): cards curtos (raças, início, bênçãos, listas de fichas) com a mesma altura em cada linha;
-catálogos de alturas muito diferentes (arcanismo, itens) usam o componente Masonry. Não usar `grid items-start` em grade de
+catálogos e a ficha (alturas muito diferentes) usam o componente Masonry, num único bloco contínuo. Não usar `grid items-start` em grade de
 cards: deixa buracos entre as linhas.
