@@ -22,7 +22,7 @@ export default async function Bencaos() {
     <>
       <PageTitle sub="Níveis especiais 3, 5, 8, 13 e 21 concedem o direito a uma bênção (máx. 5 comuns). A bênção extra de cada grupo não conta no limite. Arcanos e Bispos têm a Bênção Completa, que não ocupa slot.">As 22 Bênçãos</PageTitle>
       <FilterList entries={entries} groups={[{ key: "grupo", label: "Grupos", options: groups.map((g) => [g, g] as [string, string]) }]}
-        sections={groups.map((g) => ({ key: g, title: `Grupo ${g}` }))} placeholder="Pesquisar bênção…" empty="Nenhuma bênção encontrada." gridClass="grid items-start gap-3 md:grid-cols-2" />
+        sections={groups.map((g) => ({ key: g, title: `Grupo ${g}` }))} placeholder="Pesquisar bênção…" empty="Nenhuma bênção encontrada." gridClass="grid gap-4 md:grid-cols-2 [&>*>*]:h-full" />
     </>
   );
 }

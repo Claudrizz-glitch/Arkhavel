@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState, type ReactNode } from "react";
+import { Masonry } from "./Masonry";
 
 export type FilterGroup = { key: string; label: string; options: [string, string][] };
 export type FilterEntry = { id: string; text: string; facets?: Record<string, string>; section?: string; node: ReactNode };
@@ -8,9 +9,9 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 /** Lista filtrada no próprio navegador (sem recarregar a página). Todos os filtros começam marcados;
  *  o jogador vai desmarcando o que não quer ver. */
-export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass, intro, countLabel }: {
+export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass = "", masonry, intro, countLabel }: {
   entries: FilterEntry[]; groups?: FilterGroup[]; sections?: { key: string; title: string }[];
-  placeholder: string; empty: string; gridClass: string; intro?: ReactNode; countLabel?: string;
+  placeholder: string; empty: string; gridClass?: string; masonry?: 2 | 3; intro?: ReactNode; countLabel?: string;
 }) {
   const [q, setQ] = useState("");
   const [off, setOff] = useState<Record<string, string[]>>({});
@@ -20,7 +21,9 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
     groups.every((g) => { const v = e.facets?.[g.key]; return v === undefined || !off[g.key]?.includes(v); })).map(({ e }) => e);
   const pristine = !term && Object.values(off).every((v) => v.length === 0);
   const toggle = (k: string, v: string) => setOff((s) => { const cur = s[k] ?? []; return { ...s, [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] }; });
-  const grid = (items: FilterEntry[]) => <div className={gridClass}>{items.map((e) => <div key={e.id} className="min-w-0">{e.node}</div>)}</div>;
+  const grid = (items: FilterEntry[]) => masonry
+    ? <Masonry maxCols={masonry} items={items.map((e) => ({ key: e.id, node: e.node }))} />
+    : <div className={gridClass}>{items.map((e) => <div key={e.id} className="min-w-0">{e.node}</div>)}</div>;
   return (
     <>
       <input className="input mb-4" type="search" value={q} onChange={(ev) => setQ(ev.target.value)} placeholder={placeholder} aria-label="Pesquisar" />

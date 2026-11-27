@@ -25,7 +25,7 @@ export default async function Itens() {
     <>
       <PageTitle sub="“AA” é o dado de ataque básico do portador: 3AA = rola o AA 3 vezes e soma.">Equipamentos e itens arcanos</PageTitle>
       <FilterList entries={entries} groups={[{ key: "tipo", label: "Mostrar", options }]} placeholder="Pesquisar item…"
-        empty="Nenhum item encontrado." gridClass="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3" />
+        empty="Nenhum item encontrado." masonry={3} />
     </>
   );
 }

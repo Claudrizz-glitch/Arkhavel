@@ -84,7 +84,7 @@ export default async function Arcanismo() {
       <PageTitle sub="Custos, CD e alcance aparecem só quando existem no documento oficial.">Arcanismo</PageTitle>
       <FilterList entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: used }]}
         sections={used.map(([key, title]) => ({ key, title }))}
-        placeholder="Pesquisar feitiço por nome…" empty="Nenhum feitiço encontrado." gridClass="grid items-start gap-4 md:grid-cols-2" />
+        placeholder="Pesquisar feitiço por nome…" empty="Nenhum feitiço encontrado." masonry={2} />
     </>
   );
 }
