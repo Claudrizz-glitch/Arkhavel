@@ -3,16 +3,17 @@ import { campaignContext } from "@/lib/data";
 import { Card, Empty, StatusBadge, Bar } from "@/components/ui";
 import { CreateNpcForm, CreateSheetForm } from "@/components/CampaignForms";
 import type { Race, Sheet, Variant } from "@/lib/types";
+import { visibleSheets } from "@/lib/preview";
 
 export default async function Fichas({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ s?: string; k?: string }> }) {
   const { id } = await params; const { s, k } = await searchParams;
-  const { sb, campaign, role, user } = await campaignContext(id);
+  const { sb, campaign, role, user, preview } = await campaignContext(id);
   const gm = role === "mestre";
   const [{ data: sh }, { data: rs }, { data: vs }] = await Promise.all([
     sb.from("v_characters").select("*").eq("campaign_id", id).order("name"),
     sb.from("races").select("*").order("name"), sb.from("race_variants").select("*").order("name"),
   ]);
-  const all = (sh ?? []) as Sheet[];
+  const all = visibleSheets((sh ?? []) as Sheet[], preview);
   const selectable = ((rs ?? []) as Race[]).filter((r) => r.slug !== "druida_puro");
   let list = all;
   if (s) list = list.filter((x) => x.status === s);

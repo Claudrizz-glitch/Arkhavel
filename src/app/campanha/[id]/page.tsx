@@ -5,17 +5,18 @@ import { dateLabel, eclipseLabel, fictionalDate } from "@/lib/format";
 import Link from "next/link";
 import { RpcButton } from "@/components/client";
 import type { Member, Sheet } from "@/lib/types";
+import { visibleSheets } from "@/lib/preview";
 
 export default async function Visao({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { sb, campaign, role, user, sessionTurn, sessionNumber } = await campaignContext(id);
+  const { sb, campaign, role, user, preview, sessionTurn, sessionNumber } = await campaignContext(id);
   const gm = role === "mestre";
   const { data: ms } = await sb.from("campaign_members").select("*").eq("campaign_id", id);
   const members = (ms ?? []) as Member[];
   const { data: profs } = await sb.from("profiles").select("id,display_name").in("id", members.map((m) => m.user_id));
   const names = new Map((profs ?? []).map((p: { id: string; display_name: string }) => [p.id, p.display_name]));
   const { data: sh } = await sb.from("v_characters").select("*").eq("campaign_id", id).order("name");
-  const sheets = (sh ?? []) as Sheet[];
+  const sheets = visibleSheets((sh ?? []) as Sheet[], preview);
   const active = sheets.filter((s) => s.status === "ativa");
   const pend = sheets.filter((s) => s.status === "pendente" && s.kind === "jogador");
   const { data: gaps } = gm ? await sb.from("rule_gaps").select("*").is("campaign_id", null).eq("status", "aberta") : { data: [] };

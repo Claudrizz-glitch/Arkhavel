@@ -59,14 +59,6 @@ export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactN
     </header>
   );
 }
-export function SearchForm({ q, placeholder = "Pesquisar…" }: { q?: string; placeholder?: string }) {
-  return (
-    <form className="mb-4 flex gap-2" role="search">
-      <input className="input" type="search" name="q" defaultValue={q} placeholder={placeholder} aria-label="Pesquisar" />
-      <button className="btn btn-primary" type="submit">Buscar</button>
-    </form>
-  );
-}
 export function TopNav({ links, current }: { links: { href: string; label: string }[]; current?: string }) {
   return (
     <nav aria-label="Navegação" className="flex flex-wrap gap-1">

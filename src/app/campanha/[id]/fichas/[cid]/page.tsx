@@ -6,6 +6,8 @@ import { RealtimeRefresh } from "@/components/client";
 import { BlessingsSection, ContractsSection, GmEditForm, ItemsSection, LevelPanel, LogSection, ModifiersSection, ResourcePanel, SpellsSection, StatusPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
 import { BleedingPanel, ForgedPanel } from "@/components/BodyPanels";
 import { Masonry } from "@/components/Masonry";
+import { PreviewSheetButton } from "@/components/PlayerPreview";
+import { visibleSheets } from "@/lib/preview";
 import { SheetPortrait } from "@/components/SheetPortrait";
 import { SheetTextCard } from "@/components/SheetTextCards";
 import { SheetOwnership, type PlayerOption } from "@/components/SheetOwnership";
@@ -14,13 +16,14 @@ import type { Absorption, Bleeding, BleedGradeRow, Blessing, CharBlessing, CharC
 const TABLES = ["characters", "character_spells", "character_blessings", "character_items", "character_contracts", "character_modifiers", "character_bleedings", "mana_absorptions", "action_log"];
 export default async function FichaPage({ params }: { params: Promise<{ id: string; cid: string }> }) {
   const { id, cid } = await params;
-  const { sb, campaign, role, user, sessionStart } = await campaignContext(id);
+  const { sb, campaign, role, user, preview, sessionStart } = await campaignContext(id);
   const gm = role === "mestre";
   // RLS: jogador só enxerga a própria ficha; NPC/ficha alheia => vazio => 404
   const { data: row } = await sb.from("v_characters").select("*").eq("id", cid).eq("campaign_id", id).maybeSingle();
   if (!row) notFound();
   const sheet = row as Sheet;
-  const mine = sheet.owner_id === user.id;
+  if (!visibleSheets([sheet], preview).length) notFound();
+  const mine = sheet.owner_id === user.id || preview?.sheetId === sheet.id;
 
   const effRaceSlug = sheet.progression_slug === "druida_puro" ? "druida_puro" : sheet.race_slug;
   const [{ data: cs }, { data: cb }, { data: ci }, { data: cc }, { data: cm }, { data: lg }, { data: rc }, { data: vr }, { data: bl0 }, { data: ab0 }, { data: gr }] = await Promise.all([
@@ -49,7 +52,13 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
     itemIds.length ? sb.from("items").select("*").in("id", itemIds) : Promise.resolve({ data: [] }),
   ]);
   const ownedSpells = ((sp ?? []) as Spell[]).map((s) => ({ ...s, granted_at: "" })) as OwnedSpell[];
-  const ownedBless = ((bl ?? []) as Blessing[]).map((b) => ({ ...b, exception_override: ((cb ?? []) as CharBlessing[]).find((x) => x.blessing_id === b.id)?.exception_override ?? false, complete: ((cb ?? []) as CharBlessing[]).find((x) => x.blessing_id === b.id)?.complete ?? false })) as OwnedBlessing[];
+  const ownedBless = ((bl ?? []) as Blessing[]).map((b) => ({ ...b, complete: ((cb ?? []) as CharBlessing[]).find((x) => x.blessing_id === b.id)?.complete ?? false })) as OwnedBlessing[];
+  // O texto da Bênção Completa só é buscado para as que ESTA ficha tem como Completa; o RLS ainda barra quem não pode ler.
+  const completeIds = ownedBless.filter((b) => b.complete).map((b) => b.id);
+  if (completeIds.length) {
+    const { data: ct } = await sb.from("blessing_complete").select("blessing_id,description").in("blessing_id", completeIds);
+    for (const b of ownedBless) b.completeText = ((ct ?? []) as { blessing_id: string; description: string }[]).find((x) => x.blessing_id === b.id)?.description;
+  }
   const ownedItems = ((ci ?? []) as CharItem[]).map((c) => ({ ...c, item: ((it ?? []) as Item[]).find((i) => i.id === c.item_id)! })).filter((x) => x.item) as OwnedItem[];
 
   let spellCat: Spell[] = [], blessCat: Blessing[] = [], itemCat: Item[] = [], others: { id: string; name: string; mana: number | null }[] = [], targets: { id: string; name: string; level: number }[] = [];
@@ -84,7 +93,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="space-y-4">
-      <p className="flex items-center justify-between text-sm"><Link href={`/campanha/${id}/fichas`}>← Fichas</Link><RealtimeRefresh tables={TABLES} filter={`id=eq.${cid}`} /></p>
+      <p className="flex items-center justify-between text-sm"><Link href={`/campanha/${id}/fichas`}>← Fichas</Link><span className="flex items-center gap-2">{gm && <PreviewSheetButton campaignId={id} sheetId={sheet.id} />}<RealtimeRefresh tables={TABLES} filter={`id=eq.${cid}`} /></span></p>
       {lethal && <p role="alert" className="rounded-md border border-wine-400 bg-wine-700/40 p-3 font-semibold text-red-200">☠ MORTE IMINENTE: há um sangramento de grau 8 ativo nesta ficha. A decisão sobre o desfecho é do Mestre.</p>}
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">

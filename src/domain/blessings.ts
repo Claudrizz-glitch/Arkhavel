@@ -11,9 +11,8 @@ export function commonOwned(owned: OwnedBlessings, rules: BlessingRules): number
   const commons = new Set(rules.groups.flatMap((g) => g.common));
   return owned.filter((b) => commons.has(b)).length;
 }
-/** Concessão de comum: respeita o limite (exceções por contrato/bênção de grupo = decisão do Mestre via override). */
-export function canGrantCommon(level: number, owned: OwnedBlessings, rules: BlessingRules, override = false): boolean {
-  if (override) return true;
+/** Concessão de comum: limite natural, sem exceção (decisão do Mestre). Bênçãos Completas não passam por aqui. */
+export function canGrantCommon(level: number, owned: OwnedBlessings, rules: BlessingRules): boolean {
   return commonOwned(owned, rules) < blessingRights(level, rules);
 }
 /** Extra do grupo: elegível quando possui TODAS as comuns do grupo. Não conta no limite. */

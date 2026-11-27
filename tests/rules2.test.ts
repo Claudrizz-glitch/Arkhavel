@@ -7,6 +7,17 @@ import { calendarDate, DEFAULT_CALENDAR } from "../src/domain/calendar.ts";
 import { effectiveStats, speedMps, massForce, steppedAttribute } from "../src/domain/levels.ts";
 import { spellBlock, extrasToGrant, extrasToRevoke } from "../src/domain/eligibility.ts";
 import { processRegen } from "../src/domain/time.ts";
+import { parsePreview, visibleSheets, NOBODY } from "../src/lib/preview.ts";
+
+test("ver como jogador: o cookie só vale na própria campanha e esconde as fichas alheias", () => {
+  assert.deepEqual(parsePreview("c1.u.p1", "c1"), { kind: "user", id: "p1" });
+  assert.deepEqual(parsePreview("c1.s.f9", "c1"), { kind: "sheet", id: "f9" });
+  for (const v of [undefined, "", "c2.u.p1", "c1.x.p1", "c1.u."]) assert.equal(parsePreview(v, "c1"), null);
+  const sheets = [{ id: "a", owner_id: "p1" }, { id: "npc", owner_id: null }, { id: "b", owner_id: "p2" }];
+  assert.deepEqual(visibleSheets(sheets, { userId: "p1", sheetId: null }).map((s) => s.id), ["a"]);
+  assert.deepEqual(visibleSheets(sheets, { userId: NOBODY, sheetId: "npc" }).map((s) => s.id), ["npc"]);
+  assert.equal(visibleSheets(sheets, null).length, 3); // sem visualização: o Mestre vê tudo
+});
 
 const seed = JSON.parse(readFileSync(new URL("../seed/progressions.json", import.meta.url), "utf8"));
 const bless = JSON.parse(readFileSync(new URL("../seed/blessings.json", import.meta.url), "utf8"));

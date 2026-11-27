@@ -43,6 +43,7 @@ const MAP: Record<string, string> = {
   alma_repetida: "Essa alma já concedeu um acúmulo ao punhal.",
   retornos_esgotados: "O Elmo já usou os dois retornos deste combate.",
   sem_ponto_de_retorno: "Registre o Ponto de Retorno antes.",
+  item_permanente: "Esse item faz parte do personagem e não pode ser descartado.",
   imortal: "A alma está selada no Baú de Mirral: use o painel do baú.",
 };
 export function friendly(message: string | undefined | null): string {

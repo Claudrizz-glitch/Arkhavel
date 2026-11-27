@@ -65,8 +65,8 @@ Fichas de jogador ficam com o Mestre (`kind='mestre'`, `player_template=true`) a
 
 ## Onde fica cada coisa no site (2026-11-13)
 - A página pública de feitiços chama-se **Arcanismo** (`/arcanismo`; `/feiticos` redireciona).
-- **Gerenciar sistema** (conteúdo oficial, só Mestre autorizado): `/painel/sistema` — regras (cards da página /regras),
-  raças (texto + variantes + tabela na mesma página), feitiços, bênçãos, itens, bestiário e regiões.
+- Não existe mais "Gerenciar sistema" (removido em 2026-11-27): o conteúdo oficial é editado nas próprias páginas;
+  rascunhos, arquivados e criaturas secretas ficam no botão da barra do Mestre. `/painel/sistema` redireciona.
 - **Turnos** (`/campanha/[id]/turnos`): tempo (turnos, horas, dias) + combate. `/tempo` e `/combate` redirecionam.
 - Fichas: 3 estados (pendente, ativa, morta); Excluir apaga; mortas podem ser revividas.
 - Ruptura é concedida automaticamente a toda ficha que não seja anão (trigger `grant_ruptura`).
@@ -106,12 +106,11 @@ Primavera, Verão, Outono (90 dias cada); ano 0 = Clube de Tarot e criação de 
 
 ## Páginas públicas (2026-11-27)
 - /racas não mostra o Forjado: ele aparece em /arcanismo, dentro do contrato Forjar (ForgedSpec; dados de races/progression_rows).
-  O registro da raça continua existindo (fichas, NPC Kael, Gerenciar sistema). /racas/forjado redireciona para /arcanismo#forjar.
+  O registro da raça continua existindo (fichas, NPC Kael). /racas/forjado redireciona para /arcanismo#forjar.
 - Aparatação (2 formas) e Feitiço Elemental (3 manifestações) são feitiços gerais agrupados num card cada; no banco e nas
   fichas cada manifestação continua um registro separado.
 - Filtros (FilterList): todos começam marcados e o usuário desmarca; busca e filtros rodam no navegador.
-- Desempenho: páginas públicas são estáticas (publicClient sem cookies, revalidate 60 s; refreshPublicContent ao salvar no
-  Gerenciar sistema); SiteHeader é client; middleware só consulta sessão em /painel e /campanha; vercel.json fixa a região
+- Desempenho: páginas públicas são estáticas (publicClient sem cookies, revalidate 60 s; refreshPublicContent ao salvar); SiteHeader é client; middleware só consulta sessão em /painel e /campanha; vercel.json fixa a região
   gru1 (mesma do Supabase, sa-east-1). Não usar cookies nas páginas públicas, senão elas voltam a ser dinâmicas.
 
 ## Edição na própria página (2026-11-27)
@@ -120,6 +119,18 @@ AddBar para criar conteúdo, EditableText (tabela page_texts) para títulos/text
 componente PageBlocks). Campos livres: coluna extra_fields. Raças: tags em races.traits e races.hidden oculta o card
 (raça não é criada nem apagada pelo site). Os controles são só interface; a segurança é o RLS (migração 0038).
 Toda página pública nova deve incluir PageBlocks e pageTexts. Campanha e painel não mudaram.
+
+## Bênçãos, itens e visão do jogador (2026-11-27)
+- Sem "exceção do Mestre" nas bênçãos: máx. 5 fragmentadas (por direito de nível) + extras de grupo (naturalmente até 2);
+  Completas sem limite. Diverge do doc, que cita exceções por contratos. grant_blessing ignora p_override. Kael mantém as
+  22 concedidas antes da regra.
+- Texto da Bênção Completa: tabela blessing_complete (Mestre e dono de ficha que a tem como Completa); forma final em
+  blessing_final (só Mestre). **O repositório é público: nunca colocar esses textos em arquivos, migrações ou testes.**
+  Escrever com palavras próprias, sem copiar o doc. Edição pelo botão ☀ em /bencaos.
+- Restrições de itens valem só para o JOGADOR (discard_item recusa estigma, coracao_rubro, ovelha_lobo, olho_de_cobra,
+  bau_mirral e consumidos). O Mestre remove e altera tudo (revoke_item, gm_edit_item).
+- Ver como jogador na campanha (src/lib/preview.ts, cookie ver_como): o banco segue respondendo como Mestre, então TODA
+  página de /campanha precisa filtrar por `role`/`preview` (visibleSheets). useRpc bloqueia gravações nesse modo.
 
 ## Ícone e cards (2026-11-14)
 Ícone do site: emblema do eclipse dourado (public/icon.png, apple-icon.png, favicon.ico, declarados no layout.tsx porque o

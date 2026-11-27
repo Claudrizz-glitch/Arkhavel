@@ -2,6 +2,7 @@ import { publicClient } from "@/lib/supabase/public";
 import { PageBlocks } from "@/components/PageBlocks";
 import { ExtraFields } from "@/components/edit/ExtraFields";
 import { AddBar, ItemControls } from "@/components/edit/ContentControls";
+import { BlessingSecrets } from "@/components/edit/BlessingSecrets";
 import { pageTexts } from "@/lib/page-texts";
 import { Card, PageTitle } from "@/components/ui";
 import { FilterList } from "@/components/FilterList";
@@ -18,7 +19,7 @@ export default async function Bencaos() {
   const entries = list.map((b) => ({
     id: b.id, text: b.name, section: b.grp, facets: { grupo: b.grp },
     node: (
-      <Card title={b.name} actions={<span className="flex items-center gap-2">{b.is_extra && <span className="badge border-gold-400 text-gold-300">✦ Extra do grupo</span>}<ItemControls kind="bencaos" id={b.id} name={b.name} /></span>}>
+      <Card title={b.name} actions={<span className="flex items-center gap-2">{b.is_extra && <span className="badge border-gold-400 text-gold-300">✦ Extra do grupo</span>}<BlessingSecrets id={b.id} name={b.name} /><ItemControls kind="bencaos" id={b.id} name={b.name} /></span>}>
         <p className="text-sm text-parch-300">{b.effect || b.description}</p>
         <ExtraFields fields={b.extra_fields} />
       </Card>

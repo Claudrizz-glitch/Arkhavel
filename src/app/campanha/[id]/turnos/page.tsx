@@ -9,12 +9,17 @@ export const metadata = { title: "Turnos" };
 /** Turnos: tempo da campanha (turnos, horas e dias) e os encontros de combate na mesma tela. */
 export default async function Turnos({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { sb, role, campaign, sessionStart, sessionTurn, sessionNumber } = await campaignContext(id);
+  const { sb, role, preview, user, campaign, sessionStart, sessionTurn, sessionNumber } = await campaignContext(id);
   const gm = role === "mestre";
   const { data: es } = await sb.from("encounters").select("*").eq("campaign_id", id).order("created_at", { ascending: false }).limit(10);
   const encounters = (es ?? []) as Encounter[];
   const { data: ps } = encounters.length ? await sb.from("encounter_participants").select("*").in("encounter_id", encounters.map((e) => e.id)) : { data: [] };
-  const parts = (ps ?? []) as Participant[];
+  let parts = (ps ?? []) as Participant[];
+  if (preview) {
+    const { data: own } = await sb.from("characters").select("id,owner_id").eq("campaign_id", id);
+    const mine = new Set(((own ?? []) as { id: string; owner_id: string | null }[]).filter((c) => c.owner_id === user.id || c.id === preview.sheetId).map((c) => c.id));
+    parts = parts.filter((p) => p.revealed || mine.has(p.character_id));
+  }
   // Só o Mestre lê as fichas dos participantes (o RLS impede jogadores de ver NPCs)
   const { data: sh } = gm ? await sb.from("v_characters").select("*").eq("campaign_id", id) : { data: [] };
   const sheets = (sh ?? []) as Sheet[];

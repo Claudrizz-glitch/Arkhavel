@@ -12,7 +12,7 @@ export const ACTION_LABEL: Record<string, string> = {
   usar_feitico: "Usou feitiço", dano: "Dano", cura: "Cura", restaurar_mana: "Restaurou Mana", correcao_manual: "Correção manual",
   avancar_turno: "Avançou turno", alterar_nivel: "Alterou nível", conceder_xp: "Concedeu XP", criar_ficha: "Criou ficha", criar_npc: "Criou NPC",
   editar_ficha: "Editou ficha", conceder_feitico: "Concedeu feitiço", remover_feitico: "Removeu feitiço", conceder_bencao: "Concedeu bênção",
-  remover_bencao: "Removeu bênção", conceder_item: "Concedeu item", remover_item: "Removeu item", equipar: "Equipou", desequipar: "Desequipou",
+  remover_bencao: "Removeu bênção", conceder_item: "Concedeu item", editar_item: "Alterou item", remover_item: "Removeu item", equipar: "Equipou", desequipar: "Desequipou",
   conceder_contrato: "Concedeu contrato", adicionar_modificador: "Adicionou modificador", remover_modificador: "Removeu modificador",
   converter_progressao: "Converteu progressão", reverter: "Reverteu ação", criar_encontro: "Criou encontro", encerrar_encontro: "Encerrou encontro",
   ficha_ativa: "Ativou ficha", ficha_revivida: "Reviveu o personagem", excluir_ficha: "Excluiu ficha", ficha_inativa: "Desativou ficha", ficha_morta: "Registrou morte", ficha_pendente: "Voltou a pendente",

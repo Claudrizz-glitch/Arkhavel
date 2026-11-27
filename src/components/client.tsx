@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { friendly } from "@/lib/errors";
+import { previewing } from "@/lib/preview";
 
 export type RpcResult = { ok: true; data: any } | { ok: false; error: string };
 
@@ -14,6 +15,7 @@ export function useRpc() {
   const [msg, setMsg] = useState<{ kind: "ok" | "erro"; text: string } | null>(null);
   const lock = useRef(false);
   const run = useCallback(async (fn: string, args: Record<string, unknown>, okText?: string): Promise<RpcResult> => {
+    if (previewing()) { const t = "Você está vendo como jogador: nada é alterado. Saia da visualização para fazer mudanças."; setMsg({ kind: "erro", text: t }); return { ok: false, error: t }; }
     if (lock.current) return { ok: false, error: "Operação em andamento." };
     lock.current = true; setBusy(true); setMsg(null);
     try {

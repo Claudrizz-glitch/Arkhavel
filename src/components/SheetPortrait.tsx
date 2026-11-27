@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Msg, useRpc } from "./client";
+import { previewing } from "@/lib/preview";
 import type { Sheet } from "@/lib/types";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -24,6 +25,7 @@ export function SheetPortrait({ sheet, canEdit, gm }: { sheet: Sheet; canEdit: b
     setUploading(true); setMsg(null);
     const ext = file.name.split(".").pop()?.toLowerCase() || "png";
     const path = `${sheet.campaign_id}/${sheet.id}-${Date.now()}.${ext}`;
+    if (previewing()) return setMsg({ kind: "erro", text: "Você está vendo como jogador: nada é alterado." });
     const { error } = await sb.storage.from("portraits").upload(path, file, { contentType: file.type, upsert: false });
     setUploading(false);
     if (error) return setMsg({ kind: "erro", text: `Falha no envio: ${error.message}` });

@@ -216,9 +216,9 @@ export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false }:
 }
 
 /* ---------- bênçãos ---------- */
-export type OwnedBlessing = Blessing & { exception_override: boolean; complete?: boolean };
+export type OwnedBlessing = Blessing & { complete?: boolean; /** Só chega para o Mestre e para quem tem a Completa. */ completeText?: string };
 export function BlessingsSection({ sheet, owned, catalog, gm, rights }: { sheet: Sheet; owned: OwnedBlessing[]; catalog: Blessing[]; gm: boolean; rights: number }) {
-  const { run, busy, msg } = useRpc(); const [ovr, setOvr] = useState(false); const [complete, setComplete] = useState(false);
+  const { run, busy, msg } = useRpc(); const [complete, setComplete] = useState(false);
   const commons = owned.filter((b) => !b.is_extra && !b.complete).length;
   // Completa: qualquer uma das 22 (inclusive a do emoji). Fragmentada: só as comuns; a extra vem automática.
   const available = catalog.filter((c) => (complete || !c.is_extra) && !owned.some((o) => o.id === c.id));
@@ -228,15 +228,14 @@ export function BlessingsSection({ sheet, owned, catalog, gm, rights }: { sheet:
       {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhuma bênção concedida.</p> : (
         <ul className="space-y-2">{owned.map((b) => (
           <li key={b.id} className="flex items-start justify-between gap-2 rounded-md border border-ink-600 p-3">
-            <div><b className="font-display text-gold-300">{b.name}</b> <span className="badge ml-1 border-ink-600">Grupo {b.grp}</span>{b.complete ? <span className="badge ml-1 border-arcane-500 text-arcane-400">☀ Completa</span> : b.is_extra && <span className="badge ml-1 border-gold-400 text-gold-300">✦ Extra automática</span>}{b.exception_override && <span className="badge ml-1 border-amber-500 text-amber-300">exceção</span>}
-              <p className="mt-1 text-sm text-parch-300">{b.effect || b.description}</p></div>
+            <div><b className="font-display text-gold-300">{b.name}</b> <span className="badge ml-1 border-ink-600">Grupo {b.grp}</span>{b.complete ? <span className="badge ml-1 border-arcane-500 text-arcane-400">☀ Completa</span> : b.is_extra && <span className="badge ml-1 border-gold-400 text-gold-300">✦ Extra automática</span>}
+              <p className="mt-1 text-sm text-parch-300">{b.effect || b.description}</p>
+              {b.complete && b.completeText && <p className="mt-2 whitespace-pre-line rounded-md border border-arcane-500/50 bg-ink-900 p-2 text-sm text-parch-100"><b className="text-arcane-400">☀ Como Bênção Completa:</b> {b.completeText}</p>}</div>
             {gm && (!b.is_extra || b.complete) && <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(`Remover a bênção “${b.name}”?`)) await run("revoke_blessing", { p_char: sheet.id, p_blessing: b.id }, "Bênção removida."); }}>Remover</button>}
           </li>))}</ul>)}
       {gm && <Picker label={complete ? "Conceder Bênção Completa" : "Conceder bênção fragmentada"} busy={busy} items={available.map((b) => ({ id: b.id, name: b.name, sub: `Grupo ${b.grp}${b.is_extra ? " · extra" : ""}` }))}
-        extra={<div className="space-y-1">
-          <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={complete} onChange={(e) => setComplete(e.target.checked)} /> Bênção Completa (só Arcanos e Bispos — sem limite, não ocupa slot)</label>
-          {!complete && <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={ovr} onChange={(e) => setOvr(e.target.checked)} /> Exceção do Mestre (ignora o limite de slots)</label>}</div>}
-        onPick={(id) => run("grant_blessing", { p_char: sheet.id, p_blessing: id, p_note: "", p_override: complete ? false : ovr, p_complete: complete }, complete ? "Bênção Completa concedida." : "Bênção concedida.")} />}
+        extra={<label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={complete} onChange={(e) => setComplete(e.target.checked)} /> Bênção Completa (só Arcanos e Bispos — sem limite, não ocupa slot)</label>}
+        onPick={(id) => run("grant_blessing", { p_char: sheet.id, p_blessing: id, p_note: "", p_complete: complete }, complete ? "Bênção Completa concedida." : "Bênção concedida.")} />}
       <Msg m={msg} />
     </div>
   );
@@ -244,6 +243,38 @@ export function BlessingsSection({ sheet, owned, catalog, gm, rights }: { sheet:
 
 /* ---------- itens e equipamentos ---------- */
 export type OwnedItem = CharItem & { item: Item };
+/** Itens que passam a fazer parte do personagem: o jogador não descarta (o banco confere em discard_item). O Mestre pode tudo. */
+const PERMANENT = ["estigma", "coracao_rubro", "ovelha_lobo", "olho_de_cobra", "bau_mirral"];
+
+function PlayerDiscard({ o, dead }: { o: OwnedItem; dead: boolean }) {
+  const { run, busy, msg } = useRpc();
+  if (PERMANENT.includes(String(o.item.properties?.mechanic)) || o.state?.consumed) return <p className="w-full text-xs text-parch-500">🔒 Faz parte do personagem: não pode ser descartado.</p>;
+  const curse = o.state?.wielded ? " Largar o Filho do Sol aciona a maldição." : "";
+  const discard = (all: boolean) => { if (window.confirm(`Descartar ${all && o.quantity > 1 ? `todas as ${o.quantity} unidades de ` : o.quantity > 1 ? "1 unidade de " : ""}“${o.item.name}”? Isso não pode ser desfeito.${curse}`)) void run("discard_item", { p_char_item: o.id, p_all: all }, "Item descartado."); };
+  return (
+    <div className="flex flex-wrap gap-1">
+      <button className="btn btn-sm btn-danger" disabled={busy || dead} onClick={() => discard(o.quantity === 1)}>{o.quantity > 1 ? "Descartar 1" : "Descartar"}</button>
+      {o.quantity > 1 && <button className="btn btn-sm" disabled={busy || dead} onClick={() => discard(true)}>Descartar todos</button>}
+      <Msg m={msg} />
+    </div>
+  );
+}
+
+function GmItemEdit({ o }: { o: OwnedItem }) {
+  const { run, busy, msg } = useRpc();
+  return (
+    <details className="w-full text-sm">
+      <summary className="cursor-pointer text-xs text-gold-300">Alterar quantidade e observação</summary>
+      <form className="mt-2 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); void run("gm_edit_item", { p_char_item: o.id, p_qty: Number(f.get("qty")), p_note: String(f.get("note") ?? "") }, "Item alterado."); }}>
+        <div><label className="label" htmlFor={`q-${o.id}`}>Quantidade</label><input id={`q-${o.id}`} name="qty" type="number" min={1} className="input w-24" defaultValue={o.quantity} required /></div>
+        <div className="min-w-40 flex-1"><label className="label" htmlFor={`n-${o.id}`}>Observação</label><input id={`n-${o.id}`} name="note" className="input" defaultValue={o.note} /></div>
+        <button className="btn btn-sm" disabled={busy}>Salvar</button>
+      </form>
+      <Msg m={msg} />
+    </details>
+  );
+}
+
 export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeconds = 6, turn = 0, turnBase = 0, blessings = [] }: { sheet: Sheet; owned: OwnedItem[]; catalog: Item[]; gm: boolean; targets?: { id: string; name: string; level: number }[]; turnSeconds?: number; turn?: number; turnBase?: number; blessings?: string[] }) {
   const { run, busy, msg } = useRpc(); const [qty, setQty] = useState("1");
   return (
@@ -252,6 +283,7 @@ export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeco
         <ul className="space-y-2">{owned.map((o) => (
           <li key={o.id} className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-ink-600 p-3">
             <div><b className="text-gold-300">{o.item.name}</b> <span className="text-xs text-parch-500">×{o.quantity} · {o.item.kind}</span>{o.equipped && <span className="badge ml-2 border-emerald-500 text-emerald-300">● equipado</span>}
+              {o.note && <p className="text-xs text-parch-500">Obs.: {o.note}</p>}
               {o.item.description && <p className="text-sm text-parch-300">{o.item.description}</p>}
               <p className="text-xs text-parch-500">{[o.item.damage_dice_count ? `Dano ${o.item.damage_dice_count}d${o.item.damage_dice_sides}${o.item.aa_multiplier ? `+${o.item.aa_multiplier}AA` : ""}${o.item.penetration ? `+${o.item.penetration} pen.` : ""}` : "", o.item.mitigation_dice_count ? `Mitigação ${o.item.mitigation_dice_count}d${o.item.mitigation_dice_sides}` : "", o.item.range_m ? `Alcance ${o.item.range_m}m` : ""].filter(Boolean).join(" · ")}</p></div>
             {o.item.properties?.mechanic === "filho_do_sol" && (
@@ -265,9 +297,11 @@ export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeco
               </div>)}
             <ItemMechanics o={o} sheet={sheet} gm={gm} targets={targets} turnSeconds={turnSeconds} />
             <ItemMechanics2 o={o} sheet={sheet} gm={gm} targets={targets} turn={turn} turnBase={turnBase} blessings={blessings} />
+            {!gm && <PlayerDiscard o={o} dead={sheet.status === "morta"} />}
+            {gm && <GmItemEdit o={o} />}
             {gm && <div className="flex gap-1">
               {!o.item.properties?.mechanic && <button className="btn btn-sm" disabled={busy} onClick={() => run("set_equipped", { p_char_item: o.id, p_equipped: !o.equipped })}>{o.equipped ? "Desequipar" : "Equipar"}</button>}
-              <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(["estigma", "coracao_rubro", "ovelha_lobo", "olho_de_cobra", "bau_mirral"].includes(String(o.item.properties?.mechanic)) ? `“${o.item.name}” é permanente pelas regras. Remover mesmo assim (apaga contadores e estado)?` : `Remover “${o.item.name}” da ficha?`)) await run("revoke_item", { p_char_item: o.id }, "Item removido."); }}>Remover</button></div>}
+              <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(PERMANENT.includes(String(o.item.properties?.mechanic)) ? `“${o.item.name}” é permanente pelas regras (para o jogador). Remover mesmo assim (apaga contadores e estado)?` : `Remover “${o.item.name}” da ficha?`)) await run("revoke_item", { p_char_item: o.id }, "Item removido."); }}>Remover</button></div>}
           </li>))}</ul>)}
       {gm && <Picker label="Conceder item" busy={busy} items={catalog.map((i) => ({ id: i.id, name: i.name, sub: i.kind }))}
         extra={<div><label className="label" htmlFor="qty">Quantidade</label><input id="qty" className="input w-24" type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} /></div>}
