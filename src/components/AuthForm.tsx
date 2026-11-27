@@ -5,19 +5,31 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Msg } from "./client";
 
+/** Mensagens do serviço de login (chegam em inglês). */
+function translate(m: string) {
+  const map: [RegExp, string][] = [
+    [/invalid login/i, "E-mail ou senha incorretos."], [/not confirmed/i, "Confirme seu e-mail antes de entrar (verifique o spam)."],
+    [/already registered/i, "Já existe uma conta com esse e-mail. Entre ou use “Esqueci a senha”."], [/rate limit|security purposes/i, "Muitas tentativas. Aguarde alguns minutos e tente de novo."],
+    [/session missing/i, "O link de recuperação expirou ou foi aberto em outro navegador. Peça um novo em “Esqueci a senha”."],
+    [/different from the old/i, "A nova senha precisa ser diferente da anterior."], [/password/i, "Senha não aceita. Use pelo menos 8 caracteres e evite senhas comuns."],
+    [/valid email|invalid email|email address/i, "E-mail inválido."], [/fetch|network/i, "Sem conexão com o servidor. Tente de novo."]];
+  return map.find(([r]) => r.test(m))?.[1] ?? m;
+}
+
 type Mode = "entrar" | "cadastrar" | "recuperar" | "nova-senha";
 const TITLE: Record<Mode, string> = { entrar: "Entrar", cadastrar: "Criar conta", recuperar: "Recuperar senha", "nova-senha": "Definir nova senha" };
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const params = useSearchParams();
-  const next = params.get("next") && params.get("next")!.startsWith("/") ? params.get("next")! : "/painel";
+  const next = /^\/(?![\/\\])/.test(params.get("next") ?? "") ? params.get("next")! : "/painel";
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "erro"; text: string } | null>(null);
   // Links de e-mail voltam para o MESMO site em que a pessoa está (produção, preview ou localhost).
   // NEXT_PUBLIC_SITE_URL só é usado fora do navegador: em produção ele estava como localhost e quebrava a confirmação.
   const site = typeof window !== "undefined" ? window.location.origin : (process.env.NEXT_PUBLIC_SITE_URL ?? "");
   const notice = params.get("confirmado") ? { kind: "ok" as const, text: "E-mail confirmado! Agora entre com seu e-mail e senha." }
+    : params.get("erro") === "recuperacao" ? { kind: "erro" as const, text: "O link de recuperação expirou, já foi usado ou foi aberto em outro navegador. Peça um novo em “Esqueci a senha” e abra no mesmo navegador." }
     : params.get("erro") === "link_invalido" ? { kind: "erro" as const, text: "Link inválido ou expirado. Se você já confirmou o e-mail, entre com seu e-mail e senha; senão, use “Esqueci a senha”." } : null;
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -30,24 +42,24 @@ export function AuthForm({ mode }: { mode: Mode }) {
     try {
       if (mode === "entrar") {
         const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return setMsg({ kind: "erro", text: error.message.includes("Invalid") ? "E-mail ou senha incorretos." : error.message });
+        if (error) return setMsg({ kind: "erro", text: translate(error.message) });
         router.push(next); router.refresh();
       } else if (mode === "cadastrar") {
         if (password.length < 8) return setMsg({ kind: "erro", text: "A senha deve ter pelo menos 8 caracteres." });
         const display_name = String(f.get("nome") ?? "").trim() || email.split("@")[0];
         // O papel de Mestre NUNCA é escolhido aqui: profiles.is_master só muda por SQL administrativo.
         const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name }, emailRedirectTo: `${site}/auth/callback` } });
-        if (error) return setMsg({ kind: "erro", text: error.message });
+        if (error) return setMsg({ kind: "erro", text: translate(error.message) });
         if (data.session) { router.push("/painel"); router.refresh(); }
-        else setMsg({ kind: "ok", text: "Conta criada. Confirme seu e-mail para entrar (verifique a caixa de spam)." });
+        else setMsg({ kind: "ok", text: "Enviamos um e-mail de confirmação (verifique o spam). Se você já tinha conta com esse e-mail, nada chega: use Entrar ou “Esqueci a senha”." });
       } else if (mode === "recuperar") {
         const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${site}/auth/callback?next=/nova-senha` });
-        if (error) return setMsg({ kind: "erro", text: error.message });
+        if (error) return setMsg({ kind: "erro", text: translate(error.message) });
         setMsg({ kind: "ok", text: "Se o e-mail existir, enviamos o link de recuperação." });
       } else {
         if (password.length < 8) return setMsg({ kind: "erro", text: "A senha deve ter pelo menos 8 caracteres." });
         const { error } = await sb.auth.updateUser({ password });
-        if (error) return setMsg({ kind: "erro", text: error.message });
+        if (error) return setMsg({ kind: "erro", text: translate(error.message) });
         setMsg({ kind: "ok", text: "Senha alterada." }); router.push("/painel");
       }
     } finally { setBusy(false); }

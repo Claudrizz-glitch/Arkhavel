@@ -7,9 +7,9 @@ import type { Race, Variant } from "@/lib/types";
 export function JoinCampaignForm() {
   const { run, busy, msg } = useRpc(); const router = useRouter(); const [code, setCode] = useState("");
   return (
-    <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); const r = await run("join_campaign", { p_code: code.trim() }); if (r.ok) router.push(`/campanha/${r.data}`); }}>
+    <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); const r = await run("join_campaign", { p_code: code.replace(/\s/g, "").toLowerCase() }); if (r.ok) router.push(`/campanha/${r.data}`); }}>
       <label className="label" htmlFor="code">Código de convite</label>
-      <div className="flex gap-2"><input id="code" className="input" value={code} onChange={(e) => setCode(e.target.value)} required /><button className="btn btn-primary" disabled={busy}>Entrar</button></div>
+      <div className="flex gap-2"><input id="code" className="input" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} required /><button className="btn btn-primary" disabled={busy}>Entrar</button></div>
       <Msg m={msg} />
     </form>
   );
