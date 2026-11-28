@@ -19,7 +19,7 @@ export const KIND_DEFS: Record<string, KindDef> = {
   bencaos: { kind: "bencaos", table: "blessings", label: "Bênçãos", singular: "bênção", nameKey: "name", hasSource: true, listCols: ["grp", "is_extra"],
     fields: [{ key: "grp", label: "Grupo", type: "select", options: GRP }, { key: "is_extra", label: "Bênção extra do grupo (fora do limite)", type: "bool" },
       { key: "effect", label: "Efeito", type: "textarea", wide: true }, { key: "description", label: "Descrição", type: "textarea", wide: true },
-      { key: "restrictions", label: "Restrições", type: "textarea", wide: true }, { key: "uses_text", label: "Usos disponíveis", type: "text" }, { key: "recovery_text", label: "Recuperação", type: "text" },
+      { key: "restrictions", label: "Restrições", type: "textarea", wide: true }, { key: "uses_text", label: "Tag: recarga (ex.: 1x/dia)", type: "text" }, { key: "range_text", label: "Tag: alcance", type: "text" }, { key: "duration_text", label: "Tag: duração", type: "text" }, { key: "damage_text", label: "Tag: dano fixo", type: "text" }, { key: "healing_text", label: "Tag: cura ou proteção fixa", type: "text" }, { key: "recovery_text", label: "Recuperação", type: "text" },
       { key: "notes", label: "Observações", type: "textarea", wide: true }] },
   itens: { kind: "itens", table: "items", label: "Equipamentos e itens arcanos", singular: "item", nameKey: "name", hasSource: true, listCols: ["kind"],
     fields: [{ key: "kind", label: "Categoria", type: "select", options: KINDS }, { key: "consumable", label: "Consumível", type: "tri" },

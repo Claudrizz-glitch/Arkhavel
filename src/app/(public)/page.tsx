@@ -19,7 +19,7 @@ export default async function Home() {
         <h1 className="mt-2 text-5xl sm:text-6xl">{text("titulo", "Arkhavel", "título do início")}</h1>
         <div className="divider mx-auto max-w-md" />
         <p className="mx-auto max-w-2xl whitespace-pre-line text-parch-300">
-          {text("apresentacao", "Antes da ascensão da humanidade, os Arcanos concederam aos homens o dom da magia e desapareceram misteriosamente, deixando suas bênçãos sob a guarda das Igrejas. A cada 22 anos, no primeiro dia da primavera, ocorre o Grande Eclipse — e uma conspiração busca roubar as bênçãos nesse momento.", "apresentação")}
+          {text("apresentacao", "Antes da ascensão da humanidade, os Arcanos concederam aos homens o dom da magia e desapareceram misteriosamente, deixando suas bênçãos sob a guarda das Igrejas. Com o poder herdado dessa era, a Família Vetra fundou a Capital e unificou Arkhavel; só as Igrejas impedem a expansão dela. A cada 22 anos, no primeiro dia da primavera, ocorre o Grande Eclipse.", "apresentação")}
         </p>
         <div className="mt-6 flex justify-center">
           <Link className="btn btn-primary no-underline" href="/entrar">Entrar na campanha</Link>

@@ -4,6 +4,7 @@ import { ExtraFields } from "@/components/edit/ExtraFields";
 import { AddBar, ItemControls } from "@/components/edit/ContentControls";
 import { pageTexts } from "@/lib/page-texts";
 import { Card, PageTitle } from "@/components/ui";
+import { SpellTags } from "@/components/Tags";
 import { FilterList, type FilterEntry } from "@/components/FilterList";
 import { ForgedSpec } from "@/components/ForgedSpec";
 import type { ProgRow, Race, Spell } from "@/lib/types";
@@ -27,20 +28,16 @@ function typeOf(s: Spell) {
 }
 
 function SpellBody({ s }: { s: Spell }) {
-  const contract = s.kind === "contrato";
   return (
     <>
       <p className="mb-2 flex flex-wrap gap-2 text-xs">
-        {(!contract || s.mana_cost !== null) && <span className="badge border-arcane-500">Mana: {s.mana_cost ?? "não documentado"}</span>}
-        {s.cd !== null && <span className="badge border-ink-600">CD {s.cd}</span>}
-        {s.range_text && <span className="badge border-ink-600">Alcance {s.range_text}</span>}
-        {s.harmonic !== null && <span className="badge border-ink-600">{s.harmonic ? "Harmônico" : "Não harmônico"}</span>}
+        <SpellTags s={s} />
         {s.name === "Ruptura" && <span className="badge border-emerald-600/60">Especial: Druídas podem usar</span>}
         {s.passive && <span className="badge border-gold-600/60">Regra passiva (não conjurada)</span>}
       </p>
       <p className="text-sm text-parch-300">{s.description}</p>
       <ExtraFields fields={s.extra_fields} />
-      {contract && s.restrictions && <p className="mt-2 text-xs text-parch-500">Requisitos/restrições: {s.restrictions}</p>}
+      {s.restrictions && <p className="mt-2 text-xs text-parch-500"><b className="text-gold-300">Requisitos:</b> {s.restrictions}</p>}
     </>
   );
 }
@@ -87,7 +84,7 @@ export default async function Arcanismo() {
   const used = TYPES.filter(([v]) => entries.some((e) => e.section === v));
   return (
     <>
-      <PageTitle sub={text("subtitulo", "Custos, CD e alcance aparecem só quando existem no documento oficial.", "subtítulo de Arcanismo")}>{text("titulo", "Arcanismo", "título de Arcanismo")}</PageTitle>
+      <PageTitle sub={text("subtitulo", "As tags trazem os valores fixos; o que varia está explicado no texto.", "subtítulo de Arcanismo")}>{text("titulo", "Arcanismo", "título de Arcanismo")}</PageTitle>
       <AddBar options={[
         { kind: "feiticos", label: "Manipulação de Mana", initial: { kind: "feitico", category: "Manipulação de Mana" } },
         { kind: "feiticos", label: "Feitiço geral", initial: { kind: "feitico", category: "Feitiço geral" } },
@@ -96,6 +93,7 @@ export default async function Arcanismo() {
         { kind: "feiticos", label: "Druídico", initial: { kind: "feitico", category: "Feitiço druídico", druidic: true, harmonic: true } },
         { kind: "feiticos", label: "Contrato", initial: { kind: "contrato", category: "Contrato geral" } },
       ]} />
+      <PageBlocks page="arcanismo-regras" top />
       <FilterList entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: used }]}
         sections={used.map(([key, title]) => ({ key, title }))}
         placeholder="Pesquisar feitiço por nome…" empty="Nenhum feitiço encontrado." masonry={2} />

@@ -150,6 +150,13 @@ campanha e existem só no banco (o doc mantém os antigos).
 Exibidos por tipo de build (src/lib/blessing-groups.ts): I Feitiçaria, II Ofensiva, III Suporte, IV Sorte e Sobrevivência,
 V Domínio, VI Anulação. No banco continua I–VI. Nomes criados no site; o doc usa os números.
 
+## Tags, regras e lore (2026-11-28)
+- Tags de feitiços e bênçãos (components/Tags.tsx): só o básico de valor fixo (Mana, CD, alcance, duração, dano, cura/proteção,
+  recarga). Tudo que escala ou varia fica no texto, completo. Ao reescrever, nenhum dado pode se perder.
+- Regras no topo das páginas: cards em page_blocks com page 'bencaos-regras' e 'arcanismo-regras'. Sinopse: rule_topics 'sinopse'.
+- Lore geral (Regras) é separada da lore de campanha: a conspiração e as datas da campanha ficam na descrição de "O Eclipse".
+- O Mestre declarou que o conteúdo do SITE é o correto quando difere do doc.
+
 ## Ícone e cards (2026-11-14)
 Ícone do site: emblema do eclipse dourado (public/icon.png, apple-icon.png, favicon.ico, declarados no layout.tsx porque o
 apóstrofo do caminho "MVP's" quebra o carregador de ícones do Next; original em public/img/emblema.webp).

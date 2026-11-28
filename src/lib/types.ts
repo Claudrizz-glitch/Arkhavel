@@ -25,7 +25,7 @@ export type Spell = { extra_fields?: ExtraField[];
   mana_cost: number | null; mana_cost_note: string; range_text: string; duration_text: string; damage_text: string;
   healing_text: string; cd: number | null; harmonic: boolean | null; druidic: boolean; passive: boolean; kind: "feitico" | "contrato"; cost_step: number | null; restrictions: string; notes: string; status: PubStatus;
 };
-export type Blessing = { extra_fields?: ExtraField[];
+export type Blessing = { extra_fields?: ExtraField[]; range_text: string; duration_text: string; damage_text: string; healing_text: string;
   id: string; campaign_id: string | null; name: string; grp: string; is_extra: boolean; description: string; effect: string;
   restrictions: string; uses_text: string; recovery_text: string; notes: string; status: PubStatus;
 };

@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { WolfPanel } from "./WolfPanel";
 import { ItemText } from "./ItemText";
+import { BlessingTags, SpellTags } from "./Tags";
 import { GROUP_TITLES } from "@/lib/blessing-groups";
 import { OmenTable, useOmens } from "./OmenTable";
 import { Msg, newKey, useRpc } from "./client";
@@ -188,10 +189,10 @@ export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false }:
                 {gm && <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(`Remover “${s.name}” desta ficha? O feitiço continua no catálogo.`)) await run("revoke_spell", { p_char: sheet.id, p_spell: s.id }, "Feitiço removido da ficha."); }}>Remover</button>}
               </div>
             </div>
-            <p className="mt-1 flex flex-wrap gap-2 text-xs"><span className="badge border-arcane-500">Mana: {s.mana_cost ?? "não documentado"}</span>{s.cd !== null && <span className="badge border-ink-600">CD {s.cd}</span>}{s.range_text && <span className="badge border-ink-600">Alcance {s.range_text}</span>}{s.harmonic !== null && <span className="badge border-ink-600">{s.harmonic ? "Harmônico" : "Não harmônico"}</span>}{s.passive && <span className="badge border-gold-600/60">Regra passiva — resolvida manualmente</span>}</p>
+            <p className="mt-1 flex flex-wrap gap-2 text-xs"><SpellTags s={s} />{s.passive && <span className="badge border-gold-600/60">Regra passiva — resolvida manualmente</span>}</p>
             {why && <p className="mt-1 text-xs text-amber-300">⚠ Inelegível para esta ficha: {why} (o registro histórico é preservado, mas não pode ser usado).</p>}
             <p className="mt-1 text-sm text-parch-300">{s.description}</p>
-            {s.restrictions && <p className="mt-1 text-xs text-parch-500">Restrições: {s.restrictions}</p>}
+            {s.restrictions && <p className="mt-1 text-xs text-parch-500">Requisitos: {s.restrictions}</p>}
             {casting === s.id && !why && (
               <div className="mt-2 rounded-md border border-arcane-500/60 bg-ink-900 p-3 text-sm">
                 {s.cost_step ? (<div className="mb-2"><label className="label" htmlFor={`inv-${s.id}`}>Mana investida (múltiplos de {s.cost_step})</label><input id={`inv-${s.id}`} className="input w-28" inputMode="numeric" value={inv} onChange={(e) => setInv(e.target.value)} /></div>) : null}
@@ -233,7 +234,8 @@ export function BlessingsSection({ sheet, owned, catalog, gm, rights, groupNames
         <ul className="space-y-2">{owned.map((b) => (
           <li key={b.id} className="flex items-start justify-between gap-2 rounded-md border border-ink-600 p-3">
             <div><b className="font-display text-gold-300">{b.name}</b> <span className="badge ml-1 border-ink-600">{groupNames[b.grp] ?? b.grp}</span>{b.complete ? <span className="badge ml-1 border-arcane-500 text-arcane-400">☀ Completa</span> : b.is_extra && <span className="badge ml-1 border-gold-400 text-gold-300">✦ Extra automática</span>}
-              <p className="mt-1 text-sm text-parch-300">{b.effect || b.description}</p>
+              <div className="mt-1"><BlessingTags b={b} /></div>
+              <p className="text-sm text-parch-300">{b.effect || b.description}</p>
               {b.complete && b.completeText && <p className="mt-2 whitespace-pre-line rounded-md border border-arcane-500/50 bg-ink-900 p-2 text-sm text-parch-100"><b className="text-arcane-400">☀ Como Bênção Completa:</b> {b.completeText}</p>}</div>
             {gm && (!b.is_extra || b.complete) && <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(`Remover a bênção “${b.name}”?`)) await run("revoke_blessing", { p_char: sheet.id, p_blessing: b.id }, "Bênção removida."); }}>Remover</button>}
           </li>))}</ul>)}
