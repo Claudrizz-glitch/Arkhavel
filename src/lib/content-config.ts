@@ -1,8 +1,9 @@
+import { GROUP_KEYS, GROUP_TITLES } from "./blessing-groups";
 // Campos reais das tabelas do banco (ver migração 0001). Nada aqui inventa colunas.
 export type FieldDef = { key: string; label: string; type: "text" | "textarea" | "number" | "select" | "bool" | "tri"; options?: [string, string][]; lookup?: string; help?: string; wide?: boolean };
 export type KindDef = { kind: string; table: string; label: string; singular: string; nameKey: string; fields: FieldDef[]; hasSource: boolean; listCols: string[] };
 
-const GRP: [string, string][] = ["I", "II", "III", "IV", "V", "VI"].map((g) => [g, `Grupo ${g}`]);
+const GRP: [string, string][] = GROUP_KEYS.map((g) => [g, GROUP_TITLES[g]]);
 const KINDS: [string, string][] = [["arma", "Arma"], ["armadura", "Armadura"], ["escudo", "Escudo"], ["pocao", "Poção"], ["equipamento", "Equipamento"], ["material", "Material"], ["arcano", "Item arcano"], ["outro", "Outro"]];
 
 export const KIND_DEFS: Record<string, KindDef> = {

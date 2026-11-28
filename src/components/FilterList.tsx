@@ -10,7 +10,7 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 /** Lista filtrada no próprio navegador (sem recarregar a página). Todos os filtros começam marcados;
  *  o jogador vai desmarcando o que não quer ver. */
 export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass = "", masonry, intro, countLabel }: {
-  entries: FilterEntry[]; groups?: FilterGroup[]; sections?: { key: string; title: string }[];
+  entries: FilterEntry[]; groups?: FilterGroup[]; sections?: { key: string; title: ReactNode }[];
   placeholder: string; empty: string; gridClass?: string; masonry?: 2 | 3; intro?: ReactNode; countLabel?: string;
 }) {
   const [q, setQ] = useState("");

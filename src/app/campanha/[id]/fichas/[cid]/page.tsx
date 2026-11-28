@@ -6,6 +6,7 @@ import { RealtimeRefresh } from "@/components/client";
 import { BlessingsSection, ContractsSection, GmEditForm, ItemsSection, LevelPanel, LogSection, ModifiersSection, ResourcePanel, SpellsSection, StatusPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
 import { BleedingPanel, ForgedPanel } from "@/components/BodyPanels";
 import { Masonry } from "@/components/Masonry";
+import { groupTitles } from "@/lib/blessing-groups";
 import { PreviewSheetButton } from "@/components/PlayerPreview";
 import { visibleSheets } from "@/lib/preview";
 import { SheetPortrait } from "@/components/SheetPortrait";
@@ -59,6 +60,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
     const { data: ct } = await sb.from("blessing_complete").select("blessing_id,description").in("blessing_id", completeIds);
     for (const b of ownedBless) b.completeText = ((ct ?? []) as { blessing_id: string; description: string }[]).find((x) => x.blessing_id === b.id)?.description;
   }
+  const { data: gn } = await sb.from("page_texts").select("key,value").like("key", "bencaos.grupo_%");
   const ownedItems = ((ci ?? []) as CharItem[]).map((c) => ({ ...c, item: ((it ?? []) as Item[]).find((i) => i.id === c.item_id)! })).filter((x) => x.item) as OwnedItem[];
 
   let spellCat: Spell[] = [], blessCat: Blessing[] = [], itemCat: Item[] = [], others: { id: string; name: string; mana: number | null }[] = [], targets: { id: string; name: string; level: number }[] = [];
@@ -145,7 +147,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         ...(gm && ctx.manaIsLife ? [{ key: "forjado", node: <Card title="Forjado — absorção de mana e núcleo"><ForgedPanel sheet={sheet} absorptions={(ab0 ?? []) as Absorption[]} others={others} turnSeconds={campaign.turn_seconds} /></Card> }] : []),
         ...(!gm && hasBar && bleedings.some((b) => b.active) ? [{ key: "sangrando", node: <Card title="Sangramentos ativos"><ul className="text-sm">{bleedings.filter((b) => b.active).map((b) => <li key={b.id}>{b.kind === "queimadura" ? `Queimadura — ${b.flat_damage} por turno${b.turns_left ? ` (${b.turns_left} turno(s) restantes)` : " (até ser tratada)"}` : b.kind === "privacao" ? "Privação de mana (5%/turno)" : `Grau ${b.grade}${b.rate_percent ? ` — ${b.rate_percent}%/turno` : " — morte iminente"}`}</li>)}</ul></Card> }] : []),
         { key: "feiticos", node: <Card title="Feitiços"><SpellsSection sheet={sheet} owned={ownedSpells} catalog={spellCat} gm={gm} race={ctx} deck={ownedItems.some((x) => x.item.properties?.mechanic === "baralho_arcano")} /></Card> },
-        { key: "bencaos", node: <Card title="Bênçãos"><BlessingsSection sheet={sheet} owned={ownedBless} catalog={blessCat} gm={gm} rights={rights} /></Card> },
+        { key: "bencaos", node: <Card title="Bênçãos"><BlessingsSection sheet={sheet} owned={ownedBless} catalog={blessCat} gm={gm} rights={rights} groupNames={groupTitles(gn)} /></Card> },
         { key: "itens", node: <Card title="Equipamentos e itens"><ItemsSection sheet={sheet} owned={ownedItems} catalog={itemCat} gm={gm} targets={targets} turnSeconds={campaign.turn_seconds} turn={campaign.current_turn} turnBase={sessionStart} blessings={blessCat.map((b) => b.name)} /></Card> },
         { key: "contratos", node: <Card title="Contratos"><ContractsSection sheet={sheet} owned={(cc ?? []) as CharContract[]} gm={gm} /></Card> },
         ...(gm ? [{ key: "dados", node: <Card title="Dados da ficha"><GmEditForm sheet={sheet} /></Card> }] : []),

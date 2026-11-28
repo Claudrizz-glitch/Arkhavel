@@ -146,6 +146,10 @@ Sem sorteio no site (decisão do Mestre): ele consulta a tabela e escolhe o pres
 A tabela é agrupada por tipo (campos group/verdict de cada carta, na ordem gravada). Os textos foram reescritos para a
 campanha e existem só no banco (o doc mantém os antigos).
 
+## Nomes dos grupos de bênçãos (2026-11-28)
+Exibidos por tipo de build (src/lib/blessing-groups.ts): I Feitiçaria, II Ofensiva, III Suporte, IV Sorte e Sobrevivência,
+V Domínio, VI Anulação. No banco continua I–VI. Nomes criados no site; o doc usa os números.
+
 ## Ícone e cards (2026-11-14)
 Ícone do site: emblema do eclipse dourado (public/icon.png, apple-icon.png, favicon.ico, declarados no layout.tsx porque o
 apóstrofo do caminho "MVP's" quebra o carregador de ícones do Next; original em public/img/emblema.webp).

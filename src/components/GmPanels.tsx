@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { WolfPanel } from "./WolfPanel";
 import { ItemText } from "./ItemText";
+import { GROUP_TITLES } from "@/lib/blessing-groups";
 import { OmenTable, useOmens } from "./OmenTable";
 import { Msg, newKey, useRpc } from "./client";
 import { ACTION_LABEL } from "@/lib/format";
@@ -220,7 +221,7 @@ export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false }:
 
 /* ---------- bênçãos ---------- */
 export type OwnedBlessing = Blessing & { complete?: boolean; /** Só chega para o Mestre e para quem tem a Completa. */ completeText?: string };
-export function BlessingsSection({ sheet, owned, catalog, gm, rights }: { sheet: Sheet; owned: OwnedBlessing[]; catalog: Blessing[]; gm: boolean; rights: number }) {
+export function BlessingsSection({ sheet, owned, catalog, gm, rights, groupNames = GROUP_TITLES }: { sheet: Sheet; owned: OwnedBlessing[]; catalog: Blessing[]; gm: boolean; rights: number; groupNames?: Record<string, string> }) {
   const { run, busy, msg } = useRpc(); const [complete, setComplete] = useState(false);
   const commons = owned.filter((b) => !b.is_extra && !b.complete).length;
   // Completa: qualquer uma das 22 (inclusive a do emoji). Fragmentada: só as comuns; a extra vem automática.
@@ -231,12 +232,12 @@ export function BlessingsSection({ sheet, owned, catalog, gm, rights }: { sheet:
       {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhuma bênção concedida.</p> : (
         <ul className="space-y-2">{owned.map((b) => (
           <li key={b.id} className="flex items-start justify-between gap-2 rounded-md border border-ink-600 p-3">
-            <div><b className="font-display text-gold-300">{b.name}</b> <span className="badge ml-1 border-ink-600">Grupo {b.grp}</span>{b.complete ? <span className="badge ml-1 border-arcane-500 text-arcane-400">☀ Completa</span> : b.is_extra && <span className="badge ml-1 border-gold-400 text-gold-300">✦ Extra automática</span>}
+            <div><b className="font-display text-gold-300">{b.name}</b> <span className="badge ml-1 border-ink-600">{groupNames[b.grp] ?? b.grp}</span>{b.complete ? <span className="badge ml-1 border-arcane-500 text-arcane-400">☀ Completa</span> : b.is_extra && <span className="badge ml-1 border-gold-400 text-gold-300">✦ Extra automática</span>}
               <p className="mt-1 text-sm text-parch-300">{b.effect || b.description}</p>
               {b.complete && b.completeText && <p className="mt-2 whitespace-pre-line rounded-md border border-arcane-500/50 bg-ink-900 p-2 text-sm text-parch-100"><b className="text-arcane-400">☀ Como Bênção Completa:</b> {b.completeText}</p>}</div>
             {gm && (!b.is_extra || b.complete) && <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(`Remover a bênção “${b.name}”?`)) await run("revoke_blessing", { p_char: sheet.id, p_blessing: b.id }, "Bênção removida."); }}>Remover</button>}
           </li>))}</ul>)}
-      {gm && <Picker label={complete ? "Conceder Bênção Completa" : "Conceder bênção fragmentada"} busy={busy} items={available.map((b) => ({ id: b.id, name: b.name, sub: `Grupo ${b.grp}${b.is_extra ? " · extra" : ""}` }))}
+      {gm && <Picker label={complete ? "Conceder Bênção Completa" : "Conceder bênção fragmentada"} busy={busy} items={available.map((b) => ({ id: b.id, name: b.name, sub: `${groupNames[b.grp] ?? b.grp}${b.is_extra ? " · extra" : ""}` }))}
         extra={<label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={complete} onChange={(e) => setComplete(e.target.checked)} /> Bênção Completa (só Arcanos e Bispos — sem limite, não ocupa slot)</label>}
         onPick={(id) => run("grant_blessing", { p_char: sheet.id, p_blessing: id, p_note: "", p_complete: complete }, complete ? "Bênção Completa concedida." : "Bênção concedida.")} />}
       <Msg m={msg} />
