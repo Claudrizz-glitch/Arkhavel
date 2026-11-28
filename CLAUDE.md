@@ -132,6 +132,13 @@ Toda página pública nova deve incluir PageBlocks e pageTexts. Campanha e paine
 - Ver como jogador na campanha (src/lib/preview.ts, cookie ver_como): o banco segue respondendo como Mestre, então TODA
   página de /campanha precisa filtrar por `role`/`preview` (visibleSheets). useRpc bloqueia gravações nesse modo.
 
+## A Ovelha e o Lobo — rework do Mestre (2026-11-27, migração 0040)
+Diverge do doc (que mantém a versão antiga; não editar o doc sem pedido). Vidas máx. somadas e divididas (para baixo);
+cada ataque soma floor(acumulado/2) de dano verdadeiro e todo dano acumula; golpe dividido com o lobo conta como um.
+Sanidade: 1d10 ao iniciar, +1d10 só se interromper (sem dado extra pela marca no Lobo); sacrificar Marca devolve 1d10.
+Marcas acumulam: Predação = 10% do último adicional; Vigor = 10% da Vida máx. do alvo. Dados são rolados na mesa.
+Textos de item com "### " são exibidos com Markdown (ItemText).
+
 ## Ícone e cards (2026-11-14)
 Ícone do site: emblema do eclipse dourado (public/icon.png, apple-icon.png, favicon.ico, declarados no layout.tsx porque o
 apóstrofo do caminho "MVP's" quebra o carregador de ícones do Next; original em public/img/emblema.webp).

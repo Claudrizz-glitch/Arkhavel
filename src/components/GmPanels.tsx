@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { WolfPanel } from "./WolfPanel";
+import { ItemText } from "./ItemText";
 import { Msg, newKey, useRpc } from "./client";
 import { ACTION_LABEL } from "@/lib/format";
 import { featCost } from "@/domain/feats";
@@ -284,7 +286,7 @@ export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeco
           <li key={o.id} className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-ink-600 p-3">
             <div><b className="text-gold-300">{o.item.name}</b> <span className="text-xs text-parch-500">×{o.quantity} · {o.item.kind}</span>{o.equipped && <span className="badge ml-2 border-emerald-500 text-emerald-300">● equipado</span>}
               {o.note && <p className="text-xs text-parch-500">Obs.: {o.note}</p>}
-              {o.item.description && <p className="text-sm text-parch-300">{o.item.description}</p>}
+              <ItemText text={o.item.description} />
               <p className="text-xs text-parch-500">{[o.item.damage_dice_count ? `Dano ${o.item.damage_dice_count}d${o.item.damage_dice_sides}${o.item.aa_multiplier ? `+${o.item.aa_multiplier}AA` : ""}${o.item.penetration ? `+${o.item.penetration} pen.` : ""}` : "", o.item.mitigation_dice_count ? `Mitigação ${o.item.mitigation_dice_count}d${o.item.mitigation_dice_sides}` : "", o.item.range_m ? `Alcance ${o.item.range_m}m` : ""].filter(Boolean).join(" · ")}</p></div>
             {o.item.properties?.mechanic === "filho_do_sol" && (
               <div className="w-full rounded-md border border-gold-600/40 bg-ink-900 p-2 text-sm">
@@ -491,34 +493,7 @@ function ItemMechanics2({ o, sheet, gm, targets, turn, turnBase, blessings }: { 
         <Msg m={msg} /></div>);
   }
 
-  if (m === "ovelha_lobo") {
-    const tg = st.target as { id?: string; name: string; hp: number; dmg: number } | undefined; const hunt = st.hunt as { avg_hp: number; avg_dmg: number } | undefined;
-    const marks = (st.marks ?? []) as { name: string; hp: number; dmg: number }[];
-    const call = (action: string, args: Record<string, unknown> = {}, ok?: string) => run("wolf_action", { p_char_item: o.id, p_action: action, p_args: args }, ok);
-    if (!st.activated) return (
-      <div className={box}><p className="text-xs text-parch-300">Para ativar, o usuário perfura o próprio peito com a flecha: contrato irreversível com o Lobo Astral.</p>
-        {gm && <button className="btn btn-sm btn-danger" disabled={busy || dead} onClick={async () => { if (window.confirm("Ativar a flecha? O contrato é irreversível.")) await call("ativar", {}, "Contrato selado com o Lobo Astral."); }}>Ativar a flecha</button>}<Msg m={msg} /></div>);
-    return (
-      <div className={box}>
-        <p>Caçadas realizadas: <b>{st.hunts ?? 0}</b>{st.bonus_dmg ? <> · Bônus permanente de dano: <b className="text-gold-300">+{st.bonus_dmg}</b></> : null}</p>
-        {hunt ? <p className="rounded border border-wine-400/60 p-2">🐺 <b>Caçada contra {tg?.name}</b> — Vida máxima de ambos: <b>{hunt.avg_hp}</b> · dano máximo por golpe de ambos: <b>{hunt.avg_dmg}</b>. Só o alvo vê o usuário; o alvo é inatingível por outros.</p>
-          : tg ? <p>Alvo marcado: <b className="text-gold-300">{tg.name}</b> (Vida máx. {tg.hp}, dano máx. por golpe {tg.dmg}). A Caçada começa a 10 m da marca.</p> : <p className="text-parch-300">Nenhum alvo marcado.</p>}
-        {marks.length > 0 && <ul className="space-y-1">{marks.map((mk, i) => <li key={i} className="flex flex-wrap items-center gap-2 rounded border border-ink-600 p-1 text-xs"><span>Marca: <b>{mk.name}</b> (Vida {mk.hp}, dano {mk.dmg})</span>
-          {gm && <><button className="btn btn-sm" disabled={busy} onClick={() => call("consumir", { index: i, kind: "vida" }, `Marca consumida: +${Math.ceil(mk.hp * 0.1)} de Vida máxima.`)}>+{Math.ceil(mk.hp * 0.1)} Vida</button>
-            <button className="btn btn-sm" disabled={busy} onClick={() => call("consumir", { index: i, kind: "dano" }, `Marca consumida: +${Math.ceil(mk.dmg * 0.1)} de dano.`)}>+{Math.ceil(mk.dmg * 0.1)} dano</button></>}</li>)}</ul>}
-        {gm && !hunt && <div className="flex flex-wrap items-end gap-2">
-          <select aria-label="Alvo" className="input !w-44 !py-1" value={a} onChange={(e) => setA(e.target.value)}><option value="">Alvo sem ficha…</option>{targets.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
-          {!a && <><input aria-label="Nome do alvo" className="input !w-32 !py-1" placeholder="Nome" value={b} onChange={(e) => setB(e.target.value)} /><input aria-label="Vida máxima do alvo" className={num} inputMode="numeric" placeholder="Vida máx." value={c} onChange={(e) => setC(e.target.value)} /></>}
-          <input aria-label="Dano máximo por golpe do alvo" className={num} inputMode="numeric" placeholder="Dano máx." value={d} onChange={(e) => setD(e.target.value)} />
-          <button className="btn btn-sm btn-primary" disabled={busy || dead || d === "" || (!a && (b.trim() === "" || c === ""))} onClick={async () => { const r = await call("marcar", a ? { target: a, dmg: Number(d) } : { name: b, hp: Number(c), dmg: Number(d) }, "Alvo marcado."); if (r.ok) { setA(""); setB(""); setC(""); setD(""); } }}>Marcar alvo</button>
-          {tg && <><input aria-label="Dano máximo por golpe do portador" className={num} inputMode="numeric" placeholder="Meu dano máx." value={c} onChange={(e) => setC(e.target.value)} />
-            <button className="btn btn-sm btn-danger" disabled={busy || dead || c === ""} onClick={async () => { const r = await call("iniciar", { user_dmg: Number(c) }, "Caçada iniciada."); if (r.ok) setC(""); }}>Iniciar Caçada</button></>}</div>}
-        {gm && hunt && <div className="flex flex-wrap items-end gap-2">
-          <button className="btn btn-sm btn-primary" disabled={busy} onClick={() => call("matar", {}, "Alvo abatido: Marca coletada.")}>Matou o alvo</button>
-          <input aria-label="1d10 de sanidade" className={num} inputMode="numeric" placeholder="1d10" value={a} onChange={(e) => setA(e.target.value)} />
-          <button className="btn btn-sm" disabled={busy || a === ""} onClick={async () => { const r = await call("cancelar", { sanity: Number(a) }, "Duelo cancelado: a marca foi perdida."); if (r.ok) setA(""); }}>Cancelar duelo (paga sanidade)</button></div>}
-        <Msg m={msg} /></div>);
-  }
+  if (m === "ovelha_lobo") return <WolfPanel charItem={o.id} state={st} gm={gm} dead={dead} targets={targets} box={box} />;
 
   if (m === "bau_mirral") {
     return (

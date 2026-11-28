@@ -4,6 +4,7 @@ import { ExtraFields } from "@/components/edit/ExtraFields";
 import { AddBar, ItemControls } from "@/components/edit/ContentControls";
 import { pageTexts } from "@/lib/page-texts";
 import { Card, PageTitle } from "@/components/ui";
+import { ItemText } from "@/components/ItemText";
 import { FilterList } from "@/components/FilterList";
 import type { Item } from "@/lib/types";
 import { describeItem, ITEM_KIND as KIND } from "@/lib/format";
@@ -22,7 +23,7 @@ export default async function Itens() {
       <Card title={i.name} actions={<ItemControls kind="itens" id={i.id} name={i.name} />}>
         <p className="mb-1 text-xs"><span className="badge border-gold-600/50">{KIND[i.kind] ?? i.kind}</span></p>
         {describeItem(i).map((l) => <p key={l} className="text-sm">{l}</p>)}
-        {i.description && <p className="mt-1 text-sm text-parch-300">{i.description}</p>}
+        <ItemText text={i.description} />
         <ExtraFields fields={i.extra_fields} />
       </Card>
     ),
