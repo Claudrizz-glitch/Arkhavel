@@ -139,6 +139,11 @@ Sanidade: 1d10 ao iniciar, +1d10 só se interromper (sem dado extra pela marca n
 Marcas acumulam: Predação = 10% do último adicional; Vigor = 10% da Vida máx. do alvo. Dados são rolados na mesa.
 Textos de item com "### " são exibidos com Markdown (ItemText).
 
+## Baralho Arcano (2026-11-28, migração 0041)
+Os presságios ficam só em item_secrets (RLS: Mestre); nunca em items.properties, descrições, histórico ou arquivos novos.
+A tabela aparece só para o Mestre, junto do baralho na ficha de quem o tiver e no card em /itens (OmenTable).
+Sem sorteio no site (decisão do Mestre): ele consulta a tabela e escolhe o presságio. draw_omen ficou sem uso.
+
 ## Ícone e cards (2026-11-14)
 Ícone do site: emblema do eclipse dourado (public/icon.png, apple-icon.png, favicon.ico, declarados no layout.tsx porque o
 apóstrofo do caminho "MVP's" quebra o carregador de ícones do Next; original em public/img/emblema.webp).

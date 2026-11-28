@@ -5,6 +5,7 @@ import { AddBar, ItemControls } from "@/components/edit/ContentControls";
 import { pageTexts } from "@/lib/page-texts";
 import { Card, PageTitle } from "@/components/ui";
 import { ItemText } from "@/components/ItemText";
+import { MasterOmens } from "@/components/OmenTable";
 import { FilterList } from "@/components/FilterList";
 import type { Item } from "@/lib/types";
 import { describeItem, ITEM_KIND as KIND } from "@/lib/format";
@@ -24,6 +25,7 @@ export default async function Itens() {
         <p className="mb-1 text-xs"><span className="badge border-gold-600/50">{KIND[i.kind] ?? i.kind}</span></p>
         {describeItem(i).map((l) => <p key={l} className="text-sm">{l}</p>)}
         <ItemText text={i.description} />
+        {i.properties?.mechanic === "baralho_arcano" && <MasterOmens itemId={i.id} />}
         <ExtraFields fields={i.extra_fields} />
       </Card>
     ),

@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { WolfPanel } from "./WolfPanel";
 import { ItemText } from "./ItemText";
+import { OmenTable, useOmens } from "./OmenTable";
 import { Msg, newKey, useRpc } from "./client";
 import { ACTION_LABEL } from "@/lib/format";
 import { featCost } from "@/domain/feats";
@@ -316,7 +317,7 @@ export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeco
 /* ---------- mecânicas dos itens (Fase 1) ---------- */
 function ItemMechanics({ o, sheet, gm, targets, turnSeconds }: { o: OwnedItem; sheet: Sheet; gm: boolean; targets: { id: string; name: string; level: number }[]; turnSeconds: number }) {
   const { run, busy, msg, setMsg } = useRpc();
-  const [dmg, setDmg] = useState(""); const [tgt, setTgt] = useState(""); const [tlv, setTlv] = useState(""); const [card, setCard] = useState("");
+  const [dmg, setDmg] = useState(""); const [tgt, setTgt] = useState(""); const [tlv, setTlv] = useState("");
   const p = o.item.properties ?? {}; const m = p.mechanic as string | undefined; const dead = sheet.status === "morta";
   const box = "w-full rounded-md border border-arcane-500/50 bg-ink-900 p-2 text-sm";
   if (o.item.kind === "arma" && o.item.damage_dice_count) {
@@ -379,18 +380,19 @@ function ItemMechanics({ o, sheet, gm, targets, turnSeconds }: { o: OwnedItem; s
           </div></div>}
         <Msg m={msg} /></div>);
   }
-  if (m === "baralho_arcano") {
-    const omens = (p.omens ?? []) as { card: string; text: string }[];
-    return (
-      <div className={box}>
-        <p className="text-xs text-parch-300">Teste de Feitos Mágicos sempre <b>15 + 1d6</b>. Concede Granada, Construtos de Mana e Reforço.</p>
-        {gm && <div className="mt-1 flex flex-wrap items-end gap-2">
-          <button className="btn btn-sm btn-primary" disabled={busy} onClick={async () => { const r = await run("draw_omen", { p_char_item: o.id, p_card: null }); if (r.ok) setMsg({ kind: "ok", text: `${r.data.card}: ${r.data.text}` }); }}>Tirar carta</button>
-          <select aria-label="Carta tirada na mesa" className="input !w-48 !py-1" value={card} onChange={(e) => setCard(e.target.value)}><option value="">…ou a carta tirada na mesa</option>{omens.map((c) => <option key={c.card} value={c.card}>{c.card}</option>)}</select>
-          <button className="btn btn-sm" disabled={busy || !card} onClick={async () => { const r = await run("draw_omen", { p_char_item: o.id, p_card: card }); if (r.ok) { setCard(""); setMsg({ kind: "ok", text: `${r.data.card}: ${r.data.text}` }); } }}>Registrar</button></div>}
-        <Msg m={msg} /></div>);
-  }
+  if (m === "baralho_arcano") return <DeckPanel itemId={o.item_id} gm={gm} box={box} />;
   return null;
+}
+
+/** Baralho Arcano: o jogador vê a regra; o Mestre vê também a tabela, em qualquer ficha, e escolhe o presságio na narração. */
+function DeckPanel({ itemId, gm, box }: { itemId: string; gm: boolean; box: string }) {
+  const omens = useOmens(itemId, gm);
+  return (
+    <div className={box}>
+      <p className="text-xs text-parch-300">Teste de Feitos Mágicos sempre <b>15 + 1d6</b>. Concede Granada, Construtos de Mana e Reforço.</p>
+      {gm && <OmenTable omens={omens} />}
+    </div>
+  );
 }
 
 /* ---------- mecânicas dos itens (Fases 2 e 3) — só o Mestre aciona; o jogador vê o painel ---------- */
