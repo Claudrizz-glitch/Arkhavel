@@ -91,6 +91,13 @@ Tabelas sessions (pública para membros depois de iniciada) e session_gm (roteir
 session_start, session_gm_save, session_public_save. A tabela day_notes ficou sem uso (dados migrados para as sessões 1 e 2).
 ATENÇÃO: o banco, chamado pelo site, recusa DELETE/UPDATE sem WHERE dentro das funções — sempre usar "where true" em tabelas temporárias.
 
+## Edição na campanha (2026-11-28, migração 0043)
+O Mestre edita tudo dentro da campanha (components/CampaignEdit.tsx e CombatTime.tsx): nome e descrição; data e hora
+(set_campaign_clock desloca o início do calendário, sem passar turnos nem regenerar); contador de turnos da sessão
+(set_session_turn muda sessions.start_turn); sessões (session_edit / session_delete); combates (encounter_edit, reabrir,
+excluir, adicionar/tirar/editar participante); cards livres da campanha e de cada sessão (tabela campaign_cards,
+visíveis ou só do Mestre). Campos novos da campanha devem nascer editáveis pelo Mestre na própria tela.
+
 ## Membros e defesas (2026-11-16)
 remove_member(campanha, usuário): só o Mestre; as fichas do jogador voltam ao Mestre como reservadas. defense_wear: armaduras e
 escudos perdem 1d4 de mitigação por uso (estado em character_items.state.mit). Todas as lacunas de regra (rule_gaps) estão resolvidas.

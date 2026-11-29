@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Msg, newKey, useRpc } from "./client";
+import { Modal } from "./edit/Modal";
 import { Bar } from "./ui";
 import type { Encounter, Participant, Sheet } from "@/lib/types";
 
@@ -73,7 +74,68 @@ export function CreateEncounterForm({ campaignId, sheets }: { campaignId: string
 }
 
 type PRow = Participant & { sheet?: Sheet };
-export function EncounterBoard({ encounter, parts, gm }: { encounter: Encounter; parts: PRow[]; gm: boolean }) {
+/** Nome, rodada, reabrir e excluir um combate (também os já encerrados). */
+export function EncounterAdmin({ encounter }: { encounter: Encounter }) {
+  const { run, busy, msg } = useRpc(); const [open, setOpen] = useState(false);
+  const closed = encounter.status !== "ativo";
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <button type="button" className="btn btn-sm" onClick={() => setOpen(true)}>✎ Editar</button>
+      {closed && <button type="button" className="btn btn-sm" disabled={busy} onClick={() => run("encounter_edit", { p_encounter: encounter.id, p_status: "ativo" })}>Reabrir</button>}
+      <button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => { if (window.confirm(`Excluir o combate “${encounter.name}”? Vida e Mana das fichas não mudam.`)) run("encounter_delete", { p_encounter: encounter.id }); }}>🗑 Excluir</button>
+      {!open && msg?.kind === "erro" && <Msg m={msg} />}
+      {open && (
+        <Modal title="Editar combate" onClose={() => setOpen(false)}>
+          <form className="space-y-3" onSubmit={async (e) => {
+            e.preventDefault(); const f = new FormData(e.currentTarget);
+            const r = await run("encounter_edit", { p_encounter: encounter.id, p_name: String(f.get("name")), p_round: Number(f.get("round")) });
+            if (r.ok) setOpen(false);
+          }}>
+            <div><label className="label" htmlFor="ee-n">Nome</label><input id="ee-n" name="name" className="input" defaultValue={encounter.name} required /></div>
+            <div className="w-32"><label className="label" htmlFor="ee-r">Rodada</label><input id="ee-r" name="round" type="number" min={1} className="input" defaultValue={encounter.round} required /></div>
+            <button className="btn btn-primary" disabled={busy}>Salvar</button><Msg m={msg} />
+          </form>
+        </Modal>)}
+    </span>
+  );
+}
+
+function ParticipantEdit({ encounterId, p }: { encounterId: string; p: PRow }) {
+  const { run, busy, msg } = useRpc(); const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="btn btn-sm" aria-label={`Editar ${p.display_name}`} title="Editar nome e iniciativa" onClick={() => setOpen(true)}>✎</button>
+      {open && (
+        <Modal title="Editar participante" onClose={() => setOpen(false)}>
+          <form className="space-y-3" onSubmit={async (e) => {
+            e.preventDefault(); const f = new FormData(e.currentTarget); const init = String(f.get("init")).trim();
+            const r = await run("encounter_edit_participant", { p_encounter: encounterId, p_character: p.character_id, p_name: String(f.get("name")), p_initiative: init === "" ? null : Number(init) });
+            if (r.ok) setOpen(false);
+          }}>
+            <div><label className="label" htmlFor="pe-n">Nome no combate</label><input id="pe-n" name="name" className="input" defaultValue={p.display_name} required /></div>
+            <div className="w-32"><label className="label" htmlFor="pe-i">Iniciativa</label><input id="pe-i" name="init" type="number" className="input" defaultValue={p.initiative ?? ""} /></div>
+            <button className="btn btn-primary" disabled={busy}>Salvar</button><Msg m={msg} />
+          </form>
+        </Modal>)}
+    </>
+  );
+}
+
+function AddParticipant({ encounterId, sheets }: { encounterId: string; sheets: Sheet[] }) {
+  const { run, busy, msg } = useRpc(); const [id, setId] = useState("");
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <select aria-label="Ficha para adicionar ao combate" className="input w-64" value={id} onChange={(e) => setId(e.target.value)}>
+        <option value="">Adicionar ao combate…</option>
+        {sheets.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.kind === "mestre" ? "NPC" : "Jogador"})</option>)}
+      </select>
+      <button type="button" className="btn btn-sm" disabled={busy || !id} onClick={async () => { const r = await run("encounter_add_participant", { p_encounter: encounterId, p_character: id }); if (r.ok) setId(""); }}>Adicionar</button>
+      <Msg m={msg} />
+    </div>
+  );
+}
+
+export function EncounterBoard({ encounter, parts, gm, sheets = [] }: { encounter: Encounter; parts: PRow[]; gm: boolean; sheets?: Sheet[] }) {
   const { run, busy, msg } = useRpc();
   const sorted = useMemo(() => [...parts].sort((a, b) => a.position - b.position), [parts]);
   const active = encounter.status === "ativo";
@@ -87,7 +149,8 @@ export function EncounterBoard({ encounter, parts, gm }: { encounter: Encounter;
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm">Rodada <b className="text-gold-300">{encounter.round}</b> · {active ? "em andamento" : "encerrado"}</p>
         {gm && active && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <EncounterAdmin encounter={encounter} />
             <button className="btn btn-primary" disabled={busy || sorted.length === 0} onClick={() => run("next_in_order", { p_encounter: encounter.id, p_expected_position: encounter.current_position })}>Próximo da ordem ▶</button>
             <button className="btn btn-danger" disabled={busy} onClick={async () => { if (window.confirm("Encerrar o encontro? Vida e Mana NÃO são restauradas.")) await run("end_encounter", { p_encounter: encounter.id }, "Encontro encerrado."); }}>Encerrar</button>
           </div>)}
@@ -104,6 +167,9 @@ export function EncounterBoard({ encounter, parts, gm }: { encounter: Encounter;
                   {p.initiative !== null && <span className="ml-2 text-xs text-parch-500">Inic. {p.initiative}</span>}</p>
                 {gm && active && (
                   <div className="flex flex-wrap gap-1">
+                    {!cur && <button className="btn btn-sm" disabled={busy} onClick={() => run("encounter_edit", { p_encounter: encounter.id, p_position: i })}>É a vez</button>}
+                    <ParticipantEdit encounterId={encounter.id} p={p} />
+                    <button className="btn btn-sm btn-danger" aria-label={`Tirar ${p.display_name} do combate`} title="Tirar do combate" disabled={busy} onClick={() => { if (window.confirm(`Tirar ${p.display_name} deste combate? A ficha não muda.`)) run("encounter_remove_participant", { p_encounter: encounter.id, p_character: p.character_id }); }}>✕</button>
                     <button className="btn btn-sm" aria-label="Subir na ordem" disabled={busy || i === 0} onClick={() => reorder(i, i - 1)}>▲</button>
                     <button className="btn btn-sm" aria-label="Descer na ordem" disabled={busy || i === sorted.length - 1} onClick={() => reorder(i, i + 1)}>▼</button>
                     {p.sheet?.kind === "mestre" && <button className="btn btn-sm" disabled={busy} onClick={() => run("reveal_participant", { p_encounter: encounter.id, p_character: p.character_id, p_revealed: !p.revealed })}>{p.revealed ? "Ocultar" : "Revelar"}</button>}
@@ -113,6 +179,7 @@ export function EncounterBoard({ encounter, parts, gm }: { encounter: Encounter;
               {gm && p.sheet?.kind === "mestre" && <p className="mt-1 text-xs text-parch-500">{p.revealed ? "Visível aos jogadores (só o nome)" : "Oculto dos jogadores"}</p>}
             </li>);
         })}</ol>)}
+      {gm && active && <AddParticipant encounterId={encounter.id} sheets={sheets.filter((s) => !parts.some((p) => p.character_id === s.id))} />}
       <Msg m={msg} />
     </div>
   );

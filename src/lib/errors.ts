@@ -44,6 +44,10 @@ const MAP: Record<string, string> = {
   retornos_esgotados: "O Elmo já usou os dois retornos deste combate.",
   sem_ponto_de_retorno: "Registre o Ponto de Retorno antes.",
   item_permanente: "Esse item faz parte do personagem e não pode ser descartado.",
+  estacao_invalida: "Estação inválida.", dia_invalido: "Dia inválido: cada estação tem 90 dias.", ano_invalido: "Ano inválido.", hora_invalida: "Hora inválida.",
+  turno_invalido: "Turno inválido.", sem_sessao: "Inicie uma sessão no Diário antes de ajustar o turno.",
+  numero_invalido: "Número de sessão inválido.", numero_em_uso: "Já existe outra sessão com esse número.", rodada_invalida: "Rodada inválida.",
+  sessao_nao_encontrada: "Sessão não encontrada.", encontro_nao_encontrado: "Combate não encontrado.",
   imortal: "A alma está selada no Baú de Mirral: use o painel do baú.",
 };
 export function friendly(message: string | undefined | null): string {

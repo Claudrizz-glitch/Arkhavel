@@ -1,5 +1,7 @@
 import { campaignContext } from "@/lib/data";
 import { Card, Empty, Bar, StatusBadge } from "@/components/ui";
+import { CampaignCards, CampaignInfoButton, type CampaignCard } from "@/components/CampaignEdit";
+import { Markdown } from "@/components/Markdown";
 import { SettingsForm } from "@/components/CampaignForms";
 import { dateLabel, eclipseLabel, fictionalDate } from "@/lib/format";
 import Link from "next/link";
@@ -20,15 +22,18 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
   const active = sheets.filter((s) => s.status === "ativa");
   const pend = sheets.filter((s) => s.status === "pendente" && s.kind === "jogador");
   const { data: gaps } = gm ? await sb.from("rule_gaps").select("*").is("campaign_id", null).eq("status", "aberta") : { data: [] };
+  const { data: cd } = await sb.from("campaign_cards").select("*").eq("campaign_id", id).is("session_id", null).order("sort_order").order("created_at");
+  const cards = ((cd ?? []) as CampaignCard[]).filter((c) => gm || c.visible);
   return (
     <div className="grid items-start gap-4 lg:grid-cols-3">
       <div className="space-y-4 lg:col-span-2">
-        <Card title="Estado da campanha">
-          <p className="text-sm text-parch-300">{campaign.description || "Sem descrição."}</p>
+        <Card title="Estado da campanha" actions={gm ? <CampaignInfoButton campaignId={id} name={campaign.name} description={campaign.description ?? ""} label="✎ Editar" /> : undefined}>
+          <div className="text-sm text-parch-300"><Markdown source={campaign.description || "Sem descrição."} /></div>
           {(() => { const fd = fictionalDate(campaign.current_turn, campaign.turn_seconds, campaign.calendar_config); return (<>
             <p className="mt-3 text-sm">Data de Arkhavel: <b className="text-gold-300">{dateLabel(fd)}</b> · {fd.time}</p>
             <p className="mt-1 text-sm text-parch-300">{eclipseLabel(fd)} · turno {sessionTurn}{sessionNumber ? ` da sessão ${sessionNumber}` : ""} (1 turno = {campaign.turn_seconds} s)</p></>); })()}
         </Card>
+        <CampaignCards campaignId={id} cards={cards} gm={gm} />
         {gm && pend.length > 0 && (
           <Card title={`Fichas aguardando aprovação (${pend.length})`}>
             <ul className="space-y-1">{pend.map((s) => <li key={s.id}><Link href={`/campanha/${id}/fichas/${s.id}`}>{s.name}</Link> <span className="text-xs text-parch-500">— {names.get(s.owner_id ?? "") ?? "jogador"}</span></li>)}</ul>

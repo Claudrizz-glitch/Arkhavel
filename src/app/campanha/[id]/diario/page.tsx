@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { campaignContext } from "@/lib/data";
 import { Card, Empty } from "@/components/ui";
+import { CampaignCards, SessionControls, type CampaignCard } from "@/components/CampaignEdit";
 import { NextSession, SessionText } from "@/components/SessionBlocks";
 
 export const metadata = { title: "Diário" };
@@ -19,6 +20,8 @@ export default async function Diario({ params, searchParams }: { params: Promise
   const { data: gs } = gm && all.length ? await sb.from("session_gm").select("*").in("session_id", all.map((x) => x.id)) : { data: [] };
   const gmOf = (sid: string) => ((gs ?? []) as SessionGm[]).find((g) => g.session_id === sid);
   const sel = started.find((x) => x.id === s) ?? started[0] ?? null;
+  const { data: cd } = sel ? await sb.from("campaign_cards").select("*").eq("session_id", sel.id).order("sort_order").order("created_at") : { data: [] };
+  const cards = ((cd ?? []) as CampaignCard[]).filter((c) => gm || c.visible);
   const name = (x: Session) => `Sessão ${x.number}${x.title ? ` — ${x.title}` : ""}`;
   const nextNumber = (started[0]?.number ?? 0) + 1;
   const hint = "Aceita **negrito**, ## títulos, - listas e imagens numa linha própria: ![legenda](/img/…).";
@@ -38,10 +41,14 @@ export default async function Diario({ params, searchParams }: { params: Promise
           <NextSession key={draft?.id ?? "novo"} campaignId={id} base={base} title={draft?.title ?? ""} script={draft ? gmOf(draft.id)?.script ?? "" : ""} nextNumber={nextNumber} />)}
         {!sel ? <Empty>{gm ? "Escreva o roteiro acima e clique em “Iniciar próxima sessão”." : "O Mestre ainda não iniciou nenhuma sessão."}</Empty> : (
           <>
-            <div><h2 className="text-2xl">{name(sel)}</h2><p className="text-sm text-parch-500">{sel.date_label}{sel.started_at ? ` · iniciada em ${new Date(sel.started_at).toLocaleDateString("pt-BR")}` : ""}</p></div>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div><h2 className="text-2xl">{name(sel)}</h2><p className="text-sm text-parch-500">{sel.date_label}{sel.started_at ? ` · iniciada em ${new Date(sel.started_at).toLocaleDateString("pt-BR")}` : ""}</p></div>
+              {gm && <SessionControls key={sel.id} session={sel} base={base} />}
+            </div>
             <Card title="Anotações do grupo (públicas)">
               <SessionText key={`p-${sel.id}`} rpc="session_public_save" args={{ p_session: sel.id }} initial={sel.public_notes} canEdit hint={`Todos os jogadores e o Mestre podem ler e editar. ${hint}`} empty="Ninguém escreveu nesta sessão ainda." startOpen={sel.id === started[0]?.id} />
             </Card>
+            <CampaignCards key={`c-${sel.id}`} campaignId={id} sessionId={sel.id} cards={cards} gm={gm} />
             {gm && (
               <>
                 <Card title="Anotações do Mestre (privadas)">
