@@ -2,6 +2,7 @@
 const MAP: Record<string, string> = {
   nao_autenticado: "Sua sessão expirou. Entre novamente.",
   sem_permissao: "Você não tem permissão para esta ação.",
+  nome_invalido: "Dê um nome de 1 a 120 caracteres.",
   somente_mestre_pode_criar_campanha: "Somente um Mestre autorizado pode criar campanhas.",
   convite_invalido: "Código de convite inválido.",
   limite_de_fichas: "Limite de fichas atingido para este jogador nesta campanha.",

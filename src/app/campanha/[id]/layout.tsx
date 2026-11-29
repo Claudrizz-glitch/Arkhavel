@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { campaignContext } from "@/lib/data";
-import { CampaignInfoButton, ClockButton } from "@/components/CampaignEdit";
+import { CampaignInfoButton, ClockButton, DuplicateCampaignButton } from "@/components/CampaignEdit";
 import { configFromJson } from "@/domain/calendar";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CampaignNav } from "@/components/CampaignNav";
@@ -43,6 +43,7 @@ export default async function CampaignLayout({ children, params }: { children: R
             <span title={`Turno ${sessionTurn} ${sessionNumber ? `da sessão ${sessionNumber}` : ""} (1 turno = ${campaign.turn_seconds} s)`}><b className="text-gold-300">{dateLabel(fd)}</b> · {fd.time} · turno {sessionTurn}<span className="ml-2 text-xs text-parch-500">{eclipseLabel(fd)}</span></span>
             {gm && <ClockButton campaignId={id} now={fd} seasons={cal.seasons} daysPerSeason={cal.daysPerSeason} sessionTurn={sessionTurn} sessionNumber={sessionNumber} />}
             <RealtimeRefresh tables={TABLES} filter={`id=eq.${id}`} />
+            {gm && <DuplicateCampaignButton campaignId={id} name={campaign.name} />}
             {gm && <PreviewSwitch campaignId={id} players={players} />}
           </div>
         </div>

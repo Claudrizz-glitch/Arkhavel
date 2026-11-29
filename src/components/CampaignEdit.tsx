@@ -33,6 +33,29 @@ export function CampaignInfoButton({ campaignId, name, description, label = "✎
   );
 }
 
+/* ---------- duplicar a campanha (ex.: os dois presentes do eclipse) ---------- */
+export function DuplicateCampaignButton({ campaignId, name, label = "⧉ Duplicar" }: { campaignId: string; name: string; label?: string }) {
+  const { run, busy, msg } = useRpc(); const router = useRouter(); const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="btn btn-sm" title="Criar uma cópia da campanha no ponto atual" onClick={() => setOpen(true)}>{label}</button>
+      {open && (
+        <Modal title="Duplicar campanha" onClose={() => setOpen(false)}>
+          <form className="space-y-3" onSubmit={async (e) => {
+            e.preventDefault(); const f = new FormData(e.currentTarget);
+            const r = await run("fork_campaign", { p_campaign: campaignId, p_name: String(f.get("name")).trim() });
+            if (r.ok && typeof r.data === "string") { setOpen(false); router.push(`/campanha/${r.data}`); }
+          }}>
+            <p className="text-sm text-parch-300">Cria uma campanha nova, idêntica a esta agora: fichas com Vida, Mana, Sanidade, itens, bênçãos, feitiços, contratos e efeitos, data e turno, sessões com roteiro, cards e combates. Os mesmos jogadores entram na cópia. Depois disso as duas seguem separadas: o que acontece numa não muda a outra.</p>
+            <p className="text-xs text-parch-500">Não vão para a cópia: o histórico de ações e as fotos do Elmo Imortal (o “retornar” começa do zero na cópia).</p>
+            <div><label className="label" htmlFor="dc-n">Nome da cópia</label><input id="dc-n" name="name" className="input" defaultValue={`${name} — cópia`.slice(0, 120)} required maxLength={120} /></div>
+            <button className="btn btn-primary" disabled={busy}>{busy ? "Duplicando…" : "Duplicar"}</button><Msg m={msg} />
+          </form>
+        </Modal>)}
+    </>
+  );
+}
+
 /* ---------- data, hora e turno ---------- */
 type Now = { year: number; season: string; day: number; time: string };
 export function ClockButton({ campaignId, now, seasons, daysPerSeason, sessionTurn, sessionNumber, label = "✎ Data e turno" }: {

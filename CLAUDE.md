@@ -98,6 +98,13 @@ O Mestre edita tudo dentro da campanha (components/CampaignEdit.tsx e CombatTime
 excluir, adicionar/tirar/editar participante); cards livres da campanha e de cada sessão (tabela campaign_cards,
 visíveis ou só do Mestre). Campos novos da campanha devem nascer editáveis pelo Mestre na própria tela.
 
+## Duplicar campanha (2026-11-29, migração 0044)
+fork_campaign(campanha, nome): só o Mestre. Cria uma campanha nova e independente no ponto atual (usada para os dois presentes
+do eclipse): mesmos membros; fichas com Vida, Mana, Sanidade, itens e estado, bênçãos, feitiços, contratos, modificadores,
+sangramentos e absorções; relógio e turno; sessões com roteiro; cards; combates com participantes. Não copia action_log nem
+sheet_snapshots (apontam para as fichas originais). Conteúdo com campaign_id (itens, feitiços etc.) não é copiado: as fichas
+copiadas usam os mesmos registros. Botão "⧉ Duplicar" no cabeçalho da campanha (DuplicateCampaignButton).
+
 ## Membros e defesas (2026-11-16)
 remove_member(campanha, usuário): só o Mestre; as fichas do jogador voltam ao Mestre como reservadas. defense_wear: armaduras e
 escudos perdem 1d4 de mitigação por uso (estado em character_items.state.mit). Todas as lacunas de regra (rule_gaps) estão resolvidas.
