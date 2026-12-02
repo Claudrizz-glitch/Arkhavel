@@ -9,18 +9,18 @@ type Field = "description" | "inventory_text" | "narrative_notes";
 const META: Record<Field, { title: string; empty: string; hint: string }> = {
   description: { title: "Descrição", empty: "Sem descrição.", hint: "Aparência, personalidade, história." },
   inventory_text: { title: "Inventário (mochila livre)", empty: "Mochila vazia.", hint: "Itens comuns e anotações de carga." },
-  narrative_notes: { title: "Anotações narrativas", empty: "Sem anotações narrativas.", hint: "Passado, segredos e ganchos do personagem." },
+  narrative_notes: { title: "Anotações narrativas", empty: "Sem anotações narrativas.", hint: "Passado, ganchos e anotações da história do personagem (visível para todos)." },
 };
 const grow = (s: string) => Math.min(30, Math.max(4, s.split("\n").length + Math.ceil(s.length / 90)));
 
-/** Um card por campo de texto da ficha: mostra o texto COMPLETO e edita no próprio card. O Mestre edita os três; o jogador edita descrição e inventário. */
+/** Um card por campo de texto da ficha: mostra o texto COMPLETO e edita no próprio card. O Mestre e o dono da ficha editam os três campos; as anotações narrativas são públicas. */
 export function SheetTextCard({ sheet, field, canEdit, gm }: { sheet: Sheet; field: Field; canEdit: boolean; gm: boolean }) {
   const { run, busy, msg } = useRpc();
   const [editing, setEditing] = useState(false);
   const m = META[field]; const value = (sheet as unknown as Record<string, string>)[field] ?? "";
   async function save(text: string) {
     const r = gm ? await run("gm_edit_sheet", { p_char: sheet.id, p_fields: { [field]: text } }, "Salvo.")
-      : await run("update_my_sheet", { p_char: sheet.id, ...(field === "description" ? { p_description: text } : { p_inventory_text: text }) }, "Salvo.");
+      : await run("update_my_sheet", { p_char: sheet.id, ...(field === "description" ? { p_description: text } : field === "inventory_text" ? { p_inventory_text: text } : { p_narrative_notes: text }) }, "Salvo.");
     if (r.ok) setEditing(false);
   }
   return (

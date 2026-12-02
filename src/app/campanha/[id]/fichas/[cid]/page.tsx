@@ -41,7 +41,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
   const [{ data: cs }, { data: cb }, { data: ci }, { data: cc }, { data: lg }, { data: rc }, { data: vr }, { data: bl0 }, { data: ab0 }, { data: gr }] = await Promise.all([
     sb.from("character_spells").select("*").eq("character_id", cid), sb.from("character_blessings").select("*").eq("character_id", cid),
     sb.from("character_items").select("*").eq("character_id", cid), sb.from("character_contracts").select("*").eq("character_id", cid).order("granted_at"),
-    sb.from("action_log").select("*").eq("character_id", cid).order("created_at", { ascending: false }).limit(40),
+    gm ? sb.from("action_log").select("*").eq("character_id", cid).order("created_at", { ascending: false }).limit(40) : Promise.resolve({ data: [] }),
     sb.from("races").select("*").eq("slug", effRaceSlug).maybeSingle(),
     sheet.variant_slug ? sb.from("race_variants").select("*").eq("race_slug", sheet.race_slug).eq("slug", sheet.variant_slug).maybeSingle() : Promise.resolve({ data: null }),
     sb.from("character_bleedings").select("*").eq("character_id", cid).order("started_turn", { ascending: false }).limit(30),
@@ -154,18 +154,18 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         { key: "contratos", node: <Card title="Contrato individual"><ContractsSection sheet={sheet} owned={(cc ?? []) as CharContract[]} gm={gm} /></Card> },
         { key: "descricao", node: <SheetTextCard sheet={sheet} field="description" gm={gm} canEdit={gm || canEditText} /> },
         { key: "mochila", node: <SheetTextCard sheet={sheet} field="inventory_text" gm={gm} canEdit={gm || canEditText} /> },
-        ...(gm || !!sheet.narrative_notes ? [{ key: "narrativa", node: <SheetTextCard sheet={sheet} field="narrative_notes" gm={gm} canEdit={gm} /> }] : []),
-        { key: "historico", node: <Card title="Histórico de alterações"><LogSection log={(lg ?? []) as LogRow[]} gm={gm} turnBase={sessionStart} /></Card> },
+        { key: "narrativa", node: <SheetTextCard sheet={sheet} field="narrative_notes" gm={gm} canEdit={gm || canEditText} /> },
       ]} />
       {gm && (
         <section aria-labelledby="gm-tools" className="space-y-2 pt-2">
           <h2 id="gm-tools" className="text-lg text-gold-300">Mecanismos e ajustes do Mestre</h2>
           <GmTool title="Vida, mana e sanidade"><ResourcePanel sheet={sheet} race={ctx} /></GmTool>
           <GmTool title="Conceder XP"><XpPanel sheet={sheet} /></GmTool>
-          <GmTool title="Estado da ficha"><StatusPanel sheet={sheet} /></GmTool>
-          <GmTool title="Dono da ficha"><SheetOwnership sheet={sheet} players={players} limit={campaign.max_sheets_per_player} ownerName={owner?.display_name ?? null} /></GmTool>
           {hasBar && <GmTool title="Sangramento"><BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} /></GmTool>}
           {ctx.manaIsLife && <GmTool title="Forjado — absorção de mana e núcleo"><ForgedPanel sheet={sheet} absorptions={(ab0 ?? []) as Absorption[]} others={others} turnSeconds={campaign.turn_seconds} /></GmTool>}
+          <GmTool title="Histórico de alterações"><LogSection log={(lg ?? []) as LogRow[]} gm={gm} turnBase={sessionStart} /></GmTool>
+          <GmTool title="Dono da ficha e importação"><SheetOwnership sheet={sheet} players={players} limit={campaign.max_sheets_per_player} ownerName={owner?.display_name ?? null} /></GmTool>
+          <GmTool title="Estado da ficha"><StatusPanel sheet={sheet} /></GmTool>
         </section>
       )}
     </div>
