@@ -47,11 +47,9 @@ export function StatusPanel({ sheet }: { sheet: Sheet }) {
 export function ResourcePanel({ sheet, race }: { sheet: Sheet; race: RaceCtx }) {
   const { run, busy, msg, setMsg } = useRpc();
   const [dmg, setDmg] = useState(""); const [heal, setHeal] = useState(""); const [mana, setMana] = useState(""); const [san, setSan] = useState("");
-  const [kind, setKind] = useState("fisico"); const [ovr, setOvr] = useState(false);
   const dead = sheet.status === "morta";
   const shared = race.manaIsLife && sheet.hp_current === null;       // Forjado: uma única barra (Mana = Vida)
   const noHp = sheet.hp_current === null && !shared;
-  const blocked = (race.immuneSupernatural && kind !== "fisico") ? "Forjados são imunes a Feitos Mágicos e efeitos sobrenaturais." : (race.physicalIgnored && kind === "fisico") ? "Ataques físicos comuns não afetam os PV de Profanos." : "";
   async function go(fn: string, v: string, label: string, reset: () => void, extra: Record<string, unknown> = {}) {
     const n = Number(v);
     if (!Number.isInteger(n) || n < 0) return setMsg({ kind: "erro", text: "Informe um número inteiro maior ou igual a zero." });
@@ -72,10 +70,7 @@ export function ResourcePanel({ sheet, race }: { sheet: Sheet; race: RaceCtx }) 
       <div className="grid gap-3 sm:grid-cols-2">
         <div><label className="label" htmlFor="dmg">Aplicar dano (final)</label>
           <div className="flex gap-1"><input id="dmg" className="input" inputMode="numeric" value={dmg} onChange={(e) => setDmg(e.target.value)} disabled={dead || noHp} />
-            <button className="btn btn-danger" disabled={busy || dead || noHp || dmg === "" || (!!blocked && !ovr)} onClick={() => go("apply_damage", dmg, "Dano", () => setDmg(""), { p_kind: kind, p_override: ovr })}>Aplicar</button></div>
-          <label className="label mt-1" htmlFor="dkind">Tipo de dano</label>
-          <select id="dkind" className="input !py-1" value={kind} onChange={(e) => setKind(e.target.value)}><option value="fisico">Físico</option><option value="magico">Mágico</option><option value="sobrenatural">Sobrenatural</option></select>
-          {blocked && <p className="mt-1 text-xs text-amber-300">{blocked} <label className="ml-1 inline-flex items-center gap-1"><input type="checkbox" checked={ovr} onChange={(e) => setOvr(e.target.checked)} /> exceção do Mestre</label></p>}</div>
+            <button className="btn btn-danger" disabled={busy || dead || noHp || dmg === ""} onClick={() => go("apply_damage", dmg, "Dano", () => setDmg(""), { p_kind: "fisico", p_override: true })}>Aplicar</button></div></div>
         <div><label className="label" htmlFor="heal">Restaurar {shared ? "barra" : "vida"}</label>
           <div className="flex gap-1"><input id="heal" className="input" inputMode="numeric" value={heal} onChange={(e) => setHeal(e.target.value)} disabled={dead || noHp} />
             <button className="btn" disabled={busy || dead || noHp || heal === ""} onClick={() => go("heal", heal, "Cura", () => setHeal(""))}>Curar</button></div></div>
