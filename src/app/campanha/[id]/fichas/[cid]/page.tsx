@@ -15,14 +15,9 @@ import { SheetTextCard } from "@/components/SheetTextCards";
 import { SheetOwnership, type PlayerOption } from "@/components/SheetOwnership";
 import type { Absorption, Bleeding, BleedGradeRow, Blessing, CharBlessing, CharContract, CharItem, CharSpell, Item, LogRow, Race, Sheet, Spell, Variant } from "@/lib/types";
 
-/** Ferramenta do Mestre: uma barra recolhida (como um botão) que abre o painel. */
+/** Painel do Mestre: um card como os outros (sem recolher). */
 function GmTool({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <details className="card group">
-      <summary className="flex cursor-pointer list-none items-center justify-between font-display text-lg">{title}<span aria-hidden className="text-sm text-parch-500 group-open:rotate-180">▾</span></summary>
-      <div className="mt-3">{children}</div>
-    </details>
-  );
+  return <Card title={title}>{children}</Card>;
 }
 
 const TABLES = ["characters", "character_spells", "character_blessings", "character_items", "character_contracts", "character_modifiers", "character_bleedings", "mana_absorptions", "action_log"];
@@ -157,15 +152,15 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         { key: "narrativa", node: <SheetTextCard sheet={sheet} field="narrative_notes" gm={gm} canEdit={gm || canEditText} /> },
       ]} />
       {gm && (
-        <section aria-labelledby="gm-tools" className="space-y-2 pt-2">
+        <section aria-labelledby="gm-tools" className="space-y-4 pt-2">
           <h2 id="gm-tools" className="text-lg text-gold-300">Mecanismos e ajustes do Mestre</h2>
           <GmTool title="Vida, mana e sanidade"><ResourcePanel sheet={sheet} race={ctx} /></GmTool>
           <GmTool title="Conceder XP"><XpPanel sheet={sheet} /></GmTool>
           {hasBar && <GmTool title="Sangramento"><BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} /></GmTool>}
           {ctx.manaIsLife && <GmTool title="Forjado — absorção de mana e núcleo"><ForgedPanel sheet={sheet} absorptions={(ab0 ?? []) as Absorption[]} others={others} turnSeconds={campaign.turn_seconds} /></GmTool>}
-          <GmTool title="Histórico de alterações"><LogSection log={(lg ?? []) as LogRow[]} gm={gm} turnBase={sessionStart} /></GmTool>
           <GmTool title="Dono da ficha e importação"><SheetOwnership sheet={sheet} players={players} limit={campaign.max_sheets_per_player} ownerName={owner?.display_name ?? null} /></GmTool>
           <GmTool title="Estado da ficha"><StatusPanel sheet={sheet} /></GmTool>
+          <GmTool title="Histórico de alterações"><LogSection log={(lg ?? []) as LogRow[]} gm={gm} turnBase={sessionStart} /></GmTool>
         </section>
       )}
     </div>
