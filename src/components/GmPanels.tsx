@@ -108,15 +108,26 @@ export function XpPanel({ sheet }: { sheet: Sheet }) {
 function Picker({ items, label, onPick, busy, extra }: { items: { id: string; name: string; sub?: string }[]; label: string; onPick: (id: string) => void; busy: boolean; extra?: React.ReactNode }) {
   const [q, setQ] = useState(""); const [sel, setSel] = useState("");
   const shown = useMemo(() => items.filter((i) => i.name.toLowerCase().includes(q.toLowerCase())).slice(0, 80), [items, q]);
+  const chosen = items.find((i) => i.id === sel);
+  // Lista de botões (e não um <select>): um clique simples escolhe o item; Enter na pesquisa escolhe o primeiro resultado.
   return (
     <div className="space-y-2 rounded-md border border-ink-600 p-2">
       <label className="label" htmlFor={`pk-${label}`}>{label}</label>
-      <input className="input" placeholder="Pesquisar pelo nome…" value={q} onChange={(e) => setQ(e.target.value)} aria-label={`Pesquisar ${label}`} />
-      <select id={`pk-${label}`} className="input" size={Math.min(6, Math.max(2, shown.length))} value={sel} onChange={(e) => setSel(e.target.value)}>
-        {shown.map((i) => <option key={i.id} value={i.id}>{i.name}{i.sub ? ` — ${i.sub}` : ""}</option>)}
-      </select>
+      <input id={`pk-${label}`} className="input" placeholder="Pesquisar pelo nome…" value={q} onChange={(e) => setQ(e.target.value)} aria-label={`Pesquisar ${label}`}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (shown[0]) setSel(shown[0].id); } }} />
+      <ul role="listbox" aria-label={label} className="max-h-48 overflow-y-auto rounded-md border border-ink-600 bg-ink-900">
+        {shown.length === 0 && <li className="px-2 py-1 text-sm text-parch-500">Nada encontrado.</li>}
+        {shown.map((i) => (
+          <li key={i.id} role="option" aria-selected={i.id === sel}>
+            <button type="button" onClick={() => setSel(i.id)} onDoubleClick={() => { setSel(i.id); if (!busy) onPick(i.id); }}
+              className={`block w-full px-2 py-1 text-left text-sm ${i.id === sel ? "bg-gold-600/30 text-gold-300" : "text-parch-300 hover:bg-ink-700"}`}>
+              {i.name}{i.sub ? <span className="text-parch-500"> — {i.sub}</span> : null}
+            </button>
+          </li>))}
+      </ul>
       {extra}
-      <button className="btn btn-primary btn-sm" disabled={busy || !sel} onClick={() => onPick(sel)}>Adicionar à ficha</button>
+      <p className="text-xs text-parch-500">{chosen ? <>Selecionado: <b className="text-parch-300">{chosen.name}</b></> : "Clique em um item da lista para selecioná-lo."}</p>
+      <button type="button" className="btn btn-primary btn-sm" disabled={busy || !sel} onClick={() => onPick(sel)}>Adicionar à ficha</button>
     </div>
   );
 }

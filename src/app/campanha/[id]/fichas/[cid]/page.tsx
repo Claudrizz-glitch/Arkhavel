@@ -15,6 +15,16 @@ import { SheetTextCard } from "@/components/SheetTextCards";
 import { SheetOwnership, type PlayerOption } from "@/components/SheetOwnership";
 import type { Absorption, Bleeding, BleedGradeRow, Blessing, CharBlessing, CharContract, CharItem, CharSpell, Item, LogRow, Race, Sheet, Spell, Variant } from "@/lib/types";
 
+/** Ferramenta do Mestre: uma barra recolhida (como um botão) que abre o painel. */
+function GmTool({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="card group">
+      <summary className="flex cursor-pointer list-none items-center justify-between font-display text-lg">{title}<span aria-hidden className="text-sm text-parch-500 group-open:rotate-180">▾</span></summary>
+      <div className="mt-3">{children}</div>
+    </details>
+  );
+}
+
 const TABLES = ["characters", "character_spells", "character_blessings", "character_items", "character_contracts", "character_modifiers", "character_bleedings", "mana_absorptions", "action_log"];
 export default async function FichaPage({ params }: { params: Promise<{ id: string; cid: string }> }) {
   const { id, cid } = await params;
@@ -137,12 +147,6 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
       {/* Um único encaixe para todos os cards: cada um sobe até o de cima, sem buracos entre blocos. */}
       <Masonry maxCols={2} items={[
         { key: "retrato", node: <Card title="Retrato"><SheetPortrait sheet={sheet} gm={gm} canEdit={gm || canEditText} /></Card> },
-        ...(gm ? [{ key: "dono", node: <Card title="Dono da ficha"><SheetOwnership sheet={sheet} players={players} limit={campaign.max_sheets_per_player} ownerName={owner?.display_name ?? null} /></Card> }] : []),
-        ...(gm ? [{ key: "estado", node: <Card title="Estado da ficha"><StatusPanel sheet={sheet} /></Card> }] : []),
-        ...(gm ? [{ key: "recursos", node: <Card title="Vida, mana e sanidade"><ResourcePanel sheet={sheet} race={ctx} /></Card> }] : []),
-        ...(gm ? [{ key: "xp", node: <Card title="Conceder XP"><XpPanel sheet={sheet} /></Card> }] : []),
-        ...(gm && hasBar ? [{ key: "sangramento", node: <Card title="Sangramento"><BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} /></Card> }] : []),
-        ...(gm && ctx.manaIsLife ? [{ key: "forjado", node: <Card title="Forjado — absorção de mana e núcleo"><ForgedPanel sheet={sheet} absorptions={(ab0 ?? []) as Absorption[]} others={others} turnSeconds={campaign.turn_seconds} /></Card> }] : []),
         ...(!gm && hasBar && bleedings.some((b) => b.active) ? [{ key: "sangrando", node: <Card title="Sangramentos ativos"><ul className="text-sm">{bleedings.filter((b) => b.active).map((b) => <li key={b.id}>{b.kind === "queimadura" ? `Queimadura — ${b.flat_damage} por turno${b.turns_left ? ` (${b.turns_left} turno(s) restantes)` : " (até ser tratada)"}` : b.kind === "privacao" ? "Privação de mana (5%/turno)" : `Grau ${b.grade}${b.rate_percent ? ` — ${b.rate_percent}%/turno` : " — morte iminente"}`}</li>)}</ul></Card> }] : []),
         { key: "feiticos", node: <Card title="Arcanismo"><SpellsSection sheet={sheet} owned={ownedSpells} catalog={spellCat} gm={gm} race={ctx} deck={ownedItems.some((x) => x.item.properties?.mechanic === "baralho_arcano")} /></Card> },
         { key: "bencaos", node: <Card title="Bênçãos"><BlessingsSection sheet={sheet} owned={ownedBless} catalog={blessCat} gm={gm} rights={rights} groupNames={groupTitles(gn)} /></Card> },
@@ -153,6 +157,17 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         ...(gm || !!sheet.narrative_notes ? [{ key: "narrativa", node: <SheetTextCard sheet={sheet} field="narrative_notes" gm={gm} canEdit={gm} /> }] : []),
         { key: "historico", node: <Card title="Histórico de alterações"><LogSection log={(lg ?? []) as LogRow[]} gm={gm} turnBase={sessionStart} /></Card> },
       ]} />
+      {gm && (
+        <section aria-labelledby="gm-tools" className="space-y-2 pt-2">
+          <h2 id="gm-tools" className="text-lg text-gold-300">Mecanismos e ajustes do Mestre</h2>
+          <GmTool title="Vida, mana e sanidade"><ResourcePanel sheet={sheet} race={ctx} /></GmTool>
+          <GmTool title="Conceder XP"><XpPanel sheet={sheet} /></GmTool>
+          <GmTool title="Estado da ficha"><StatusPanel sheet={sheet} /></GmTool>
+          <GmTool title="Dono da ficha"><SheetOwnership sheet={sheet} players={players} limit={campaign.max_sheets_per_player} ownerName={owner?.display_name ?? null} /></GmTool>
+          {hasBar && <GmTool title="Sangramento"><BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} /></GmTool>}
+          {ctx.manaIsLife && <GmTool title="Forjado — absorção de mana e núcleo"><ForgedPanel sheet={sheet} absorptions={(ab0 ?? []) as Absorption[]} others={others} turnSeconds={campaign.turn_seconds} /></GmTool>}
+        </section>
+      )}
     </div>
   );
 }
