@@ -113,23 +113,23 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
             {sheet.status === "morta" && <p className="mt-1 text-xs text-red-300">✝ Personagem morto — ficha preservada.</p>}</div>
         </div>
         <div className="divider" />
-        <div className="grid gap-4 md:grid-cols-4">
-          <div className="space-y-3 md:col-span-2">
+        <div className="grid gap-4 md:grid-cols-5">
+          <div className="space-y-3 md:col-span-2 md:self-start">
             {shared ? <EditableBar sheet={sheet} which="mana" label="Barra única — Mana e Vida" gm={gm} /> : (<><EditableBar sheet={sheet} which="hp" label="Vida" gm={gm} /><EditableBar sheet={sheet} which="mana" label="Mana" gm={gm} /></>)}
             {shared && <p className="text-xs text-arcane-400">A Mana do Forjado é também a sua Vida (barra compartilhada).</p>}
             {priv && <p className="text-xs text-red-300">🩸 Sangrando mana por privação: −5% do máximo por turno até a barra voltar a 100%.</p>}
             {sheet.mana_blocked && <p className="text-xs text-amber-300">⚠ Mana bloqueada por um efeito ativo.</p>}
           </div>
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm md:col-span-2">
+          <dl className="grid grid-cols-[auto_1fr_auto_1fr] items-baseline gap-x-3 gap-y-1 text-sm md:col-span-3">
             <dt className="text-parch-500">Nível</dt><dd><EditableLevel sheet={sheet} gm={gm} /></dd>
             <dt className="text-parch-500">XP</dt><dd><EditableXp sheet={sheet} gm={gm} needed={xpNeeded} /></dd>
             <dt className="text-parch-500">Sanidade</dt><dd><EditableSanity sheet={sheet} gm={gm} /></dd>
             <dt className="text-parch-500">Dado de AA</dt><dd>{sheet.aa_dice_count}d{sheet.aa_dice_sides}</dd>
-            <dt className="text-parch-500">Velocidade</dt><dd>{sheet.speed_mps} m/s <span className="text-xs text-parch-500">({sheet.speed_mps * campaign.turn_seconds} m/turno)</span></dd>
             <dt className="text-parch-500">Força de Massa</dt><dd>{sheet.mass_force ?? "—"}</dd>
             <dt className="text-parch-500">Alcance padrão</dt><dd><EditableField sheet={sheet} field="reach_m" gm={gm} suffix=" m" /></dd>
-            <dt className="text-parch-500">Regeneração</dt><dd>{campaign.regen_hp} PV e {campaign.regen_mana} Mana / {campaign.regen_interval_turns === 1 ? "turno" : `${campaign.regen_interval_turns} turnos`}</dd>
-            {(gm || sheet.title_line) && (<><dt className="text-parch-500">Epíteto</dt><dd><EditableField sheet={sheet} field="title_line" gm={gm} empty="Adicionar epíteto" /></dd></>)}
+            <dt className="text-parch-500">Velocidade</dt><dd className="col-span-3">{sheet.speed_mps} m/s <span className="text-xs text-parch-500">({sheet.speed_mps * campaign.turn_seconds} m/turno)</span></dd>
+            <dt className="text-parch-500">Regeneração</dt><dd className="col-span-3">{campaign.regen_hp} PV e {campaign.regen_mana} Mana / {campaign.regen_interval_turns === 1 ? "turno" : `${campaign.regen_interval_turns} turnos`}</dd>
+            {(gm || sheet.title_line) && (<><dt className="text-parch-500">Epíteto</dt><dd className="col-span-3"><EditableField sheet={sheet} field="title_line" gm={gm} empty="Adicionar epíteto" /></dd></>)}
           </dl>
         </div>
         {race && (
