@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { campaignContext } from "@/lib/data";
-import { Bar, Card, StatusBadge } from "@/components/ui";
+import { Card, StatusBadge } from "@/components/ui";
+import { EditableBar, EditableField, EditableLevel, EditableSanity } from "@/components/EditableStats";
 import { RealtimeRefresh } from "@/components/client";
-import { BlessingsSection, ContractsSection, GmEditForm, ItemsSection, LevelPanel, LogSection, ModifiersSection, ResourcePanel, SpellsSection, StatusPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
+import { BlessingsSection, ContractsSection, ItemsSection, LevelPanel, LogSection, ModifiersSection, ResourcePanel, SpellsSection, StatusPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
 import { BleedingPanel, ForgedPanel } from "@/components/BodyPanels";
 import { Masonry } from "@/components/Masonry";
 import { groupTitles } from "@/lib/blessing-groups";
@@ -100,8 +101,8 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-3xl">{sheet.name}</h1>
-            {sheet.title_line && <p className="text-parch-300">{sheet.title_line}</p>}
+            <h1 className="text-3xl"><EditableField sheet={sheet} field="name" gm={gm} /></h1>
+            {(gm || sheet.title_line) && <p className="text-parch-300"><EditableField sheet={sheet} field="title_line" gm={gm} empty="Adicionar epíteto" /></p>}
             <p className="mt-1 text-sm text-parch-500">{ctx.name}{sheet.progression_slug === "druida_puro" && sheet.race_slug !== "druida_puro" ? ` (origem: ${sheet.race_slug})` : ""}{variant ? ` · ${variant.name}` : sheet.variant_slug ? ` · ${sheet.variant_slug}` : ""} · {sheet.kind === "mestre" ? (sheet.player_template ? "Ficha de jogador reservada (com o Mestre)" : "NPC privado do Mestre") : `Jogador: ${owner?.display_name ?? "—"}`}</p>
           </div>
           <div className="text-right"><StatusBadge status={sheet.status} />
@@ -111,21 +112,21 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         <div className="divider" />
         <div className="grid gap-4 md:grid-cols-4">
           <div className="space-y-3 md:col-span-2">
-            {shared ? <Bar label="Barra única — Mana e Vida" current={sheet.mana_current} max={sheet.max_mana} tone="mana" /> : (<><Bar label="Vida" current={sheet.hp_current} max={sheet.max_hp} tone="hp" /><Bar label="Mana" current={sheet.mana_current} max={sheet.max_mana} tone="mana" /></>)}
+            {shared ? <EditableBar sheet={sheet} which="mana" label="Barra única — Mana e Vida" gm={gm} /> : (<><EditableBar sheet={sheet} which="hp" label="Vida" gm={gm} /><EditableBar sheet={sheet} which="mana" label="Mana" gm={gm} /></>)}
             {shared && <p className="text-xs text-arcane-400">A Mana do Forjado é também a sua Vida (barra compartilhada).</p>}
             {priv && <p className="text-xs text-red-300">🩸 Sangrando mana por privação: −5% do máximo por turno até a barra voltar a 100%.</p>}
             {sheet.mana_blocked && <p className="text-xs text-amber-300">⚠ Mana bloqueada por um efeito ativo.</p>}
           </div>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm md:col-span-2">
-            <dt className="text-parch-500">Nível</dt><dd className="font-semibold">{sheet.level === 0 ? "0 (especial)" : sheet.level}</dd>
+            <dt className="text-parch-500">Nível</dt><dd><EditableLevel sheet={sheet} gm={gm} /></dd>
             <dt className="text-parch-500">XP</dt><dd className="tabular-nums">{xpNeeded === null ? sheet.xp : `${sheet.xp} / ${xpNeeded}`}</dd>
-            <dt className="text-parch-500">Sanidade</dt><dd className="tabular-nums">{sheet.sanity_current} / 30</dd>
+            <dt className="text-parch-500">Sanidade</dt><dd><EditableSanity sheet={sheet} gm={gm} /></dd>
             <dt className="text-parch-500">Dado de AA</dt><dd>{sheet.aa_dice_count}d{sheet.aa_dice_sides}</dd>
             <dt className="text-parch-500">Velocidade</dt><dd>{sheet.speed_mps} m/s <span className="text-xs text-parch-500">({sheet.speed_mps * campaign.turn_seconds} m/turno)</span></dd>
             <dt className="text-parch-500">Força de Massa</dt><dd>{sheet.mass_force ?? "—"}</dd>
-            <dt className="text-parch-500">Alcance padrão</dt><dd>{sheet.reach_m} m</dd>
+            <dt className="text-parch-500">Alcance padrão</dt><dd><EditableField sheet={sheet} field="reach_m" gm={gm} suffix=" m" /></dd>
             <dt className="text-parch-500">Regeneração</dt><dd>{campaign.regen_hp} PV e {campaign.regen_mana} Mana / {campaign.regen_interval_turns === 1 ? "turno" : `${campaign.regen_interval_turns} turnos`}</dd>
-            {sheet.special_combat_notes && (<><dt className="text-parch-500">Condições</dt><dd>{sheet.special_combat_notes}</dd></>)}
+            {(gm || sheet.special_combat_notes) && (<><dt className="text-parch-500">Condições</dt><dd><EditableField sheet={sheet} field="special_combat_notes" gm={gm} empty="Adicionar" /></dd></>)}
           </dl>
         </div>
         {race && (
@@ -150,7 +151,6 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         { key: "bencaos", node: <Card title="Bênçãos"><BlessingsSection sheet={sheet} owned={ownedBless} catalog={blessCat} gm={gm} rights={rights} groupNames={groupTitles(gn)} /></Card> },
         { key: "itens", node: <Card title="Equipamentos e itens"><ItemsSection sheet={sheet} owned={ownedItems} catalog={itemCat} gm={gm} targets={targets} turnSeconds={campaign.turn_seconds} turn={campaign.current_turn} turnBase={sessionStart} blessings={blessCat.map((b) => b.name)} /></Card> },
         { key: "contratos", node: <Card title="Contratos"><ContractsSection sheet={sheet} owned={(cc ?? []) as CharContract[]} gm={gm} /></Card> },
-        ...(gm ? [{ key: "dados", node: <Card title="Dados da ficha"><GmEditForm sheet={sheet} /></Card> }] : []),
         { key: "descricao", node: <SheetTextCard sheet={sheet} field="description" gm={gm} canEdit={gm || canEditText} /> },
         { key: "mochila", node: <SheetTextCard sheet={sheet} field="inventory_text" gm={gm} canEdit={gm || canEditText} /> },
         ...(gm || !!sheet.narrative_notes ? [{ key: "narrativa", node: <SheetTextCard sheet={sheet} field="narrative_notes" gm={gm} canEdit={gm} /> }] : []),

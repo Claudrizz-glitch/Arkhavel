@@ -76,20 +76,7 @@ export function ResourcePanel({ sheet, race }: { sheet: Sheet; race: RaceCtx }) 
           <div className="flex gap-1"><input id="rmana" className="input" inputMode="numeric" value={mana} onChange={(e) => setMana(e.target.value)} disabled={dead || sheet.mana_current === null} />
             <button className="btn" disabled={busy || dead || sheet.mana_current === null || mana === ""} onClick={() => go("restore_mana", mana, "Mana", () => setMana(""))}>Restaurar</button></div></div>
       </div>
-      <p className="text-xs text-parch-500">O dano informado é o valor FINAL já resolvido por você; nenhuma mitigação é aplicada de novo.{noHp ? " Esta raça não tem Vida (regra de dano não documentada)." : ""}</p>
-      <details className="rounded-md border border-ink-600 p-2">
-        <summary className="cursor-pointer text-sm text-gold-300">Correção manual (Vida, Mana, Sanidade)</summary>
-        <form className="mt-2 grid gap-2 sm:grid-cols-4" onSubmit={async (e) => {
-          e.preventDefault(); const f = new FormData(e.currentTarget); const num = (k: string) => (String(f.get(k)).trim() === "" ? null : Number(f.get(k)));
-          await run("set_resources", { p_character: sheet.id, p_hp: num("hp"), p_mana: num("mana"), p_sanity: num("san"), p_reason: String(f.get("reason") ?? "") }, "Correção registrada.");
-        }}>
-          {!shared && <div><label className="label" htmlFor="chp">Vida</label><input id="chp" name="hp" className="input" inputMode="numeric" placeholder={String(sheet.hp_current ?? "—")} /></div>}
-          <div><label className="label" htmlFor="cmana">{shared ? "Barra (Mana = Vida)" : "Mana"}</label><input id="cmana" name="mana" className="input" inputMode="numeric" placeholder={String(sheet.mana_current ?? "—")} /></div>
-          <div><label className="label" htmlFor="csan">Sanidade (0–30)</label><input id="csan" name="san" className="input" inputMode="numeric" placeholder={String(sheet.sanity_current)} /></div>
-          <div><label className="label" htmlFor="creason">Motivo</label><input id="creason" name="reason" className="input" /></div>
-          <div className="sm:col-span-4"><button className="btn" disabled={busy}>Aplicar correção</button><span className="ml-2 text-xs text-parch-500">Operação administrativa: não é bloqueada por imunidades e não gera regeneração extra.</span></div>
-        </form>
-      </details>
+      <p className="text-xs text-parch-500">O dano informado é o valor FINAL já resolvido por você; nenhuma mitigação é aplicada de novo. Para corrigir Vida, Mana ou Sanidade direto, clique no valor na parte de cima da ficha.{noHp ? " Esta raça não tem Vida (regra de dano não documentada)." : ""}</p>
       <Msg m={msg} />
     </div>
   );
@@ -130,7 +117,7 @@ export function LevelPanel({ sheet, xpNeeded, canConvert }: { sheet: Sheet; xpNe
         <div><label className="label" htmlFor="xp">Conceder XP</label><input id="xp" className="input w-28" inputMode="numeric" value={xp} onChange={(e) => setXp(e.target.value)} /></div>
         <button className="btn" disabled={busy || xp === ""} onClick={async () => { const r = await run("add_xp", { p_char: sheet.id, p_amount: Number(xp), p_source: "Concessão do Mestre", p_key: newKey() }); if (r.ok) { setXp(""); setMsg({ kind: "ok", text: r.data.level_up ? `XP concedido — subiu para o nível ${r.data.level}!` : `XP concedido (${r.data.xp}${r.data.xp_required ? "/" + r.data.xp_required : ""}).` }); } }}>Conceder</button>
       </div>
-      <p className="text-xs text-parch-500">A evolução de nível é controlada pelo Mestre, a menos que a campanha use evolução automática.</p>
+      <p className="text-xs text-parch-500">O nível sobe automaticamente quando o XP atinge o necessário; a mudança manual de nível é só para correções.</p>
       {canConvert && (
         <div className="rounded-md border border-ink-600 p-2">
           <p className="text-sm">Converter em <b>Druída Puro</b> (Semente da Natureza): transformação <b>permanente</b>, independente da raça original. Passa a usar a tabela do Druída Puro, ganha todos os feitiços druídicos e registra a raça anterior.</p>
@@ -646,19 +633,6 @@ export function PlayerEditForm({ sheet }: { sheet: Sheet }) {
       <div><label className="label" htmlFor="pinv">Inventário (mochila livre)</label><textarea id="pinv" name="inventory" className="input" rows={5} defaultValue={sheet.inventory_text} /></div>
       <p className="text-xs text-parch-500">Você edita apenas descrição e inventário livre. Nível, recursos, feitiços, bênçãos e equipamentos são do Mestre.</p>
       <button className="btn btn-primary" disabled={busy}>Salvar</button><Msg m={msg} />
-    </form>
-  );
-}
-export function GmEditForm({ sheet }: { sheet: Sheet }) {
-  const { run, busy, msg } = useRpc();
-  return (
-    <form className="grid gap-2 sm:grid-cols-2" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.currentTarget);
-      await run("gm_edit_sheet", { p_char: sheet.id, p_fields: { name: String(f.get("name")), title_line: String(f.get("title")), reach_m: Number(f.get("reach")), special_combat_notes: String(f.get("combat")) } }, "Ficha salva."); }}>
-      <div><label className="label" htmlFor="gname">Nome</label><input id="gname" name="name" className="input" defaultValue={sheet.name} required /></div>
-      <div><label className="label" htmlFor="gtitle">Epíteto / apresentação</label><input id="gtitle" name="title" className="input" defaultValue={sheet.title_line} /></div>
-      <div><label className="label" htmlFor="greach">Alcance padrão (m)</label><input id="greach" name="reach" type="number" step="0.5" min={0} className="input" defaultValue={sheet.reach_m} /></div>
-      <div><label className="label" htmlFor="gcombat">Condições especiais de combate</label><input id="gcombat" name="combat" className="input" defaultValue={sheet.special_combat_notes} /></div>
-      <div className="sm:col-span-2"><button className="btn btn-primary" disabled={busy}>Salvar</button> <Msg m={msg} /></div>
     </form>
   );
 }

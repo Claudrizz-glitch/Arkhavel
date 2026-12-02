@@ -11,10 +11,25 @@ const LINKS = [
 ];
 // Lembra o estado entre trocas de página, para os botões não piscarem.
 let known: boolean | null = null;
+/** Última página de campanha visitada (guardada no navegador): permite voltar dela depois de consultar Itens, Arcanismo etc. */
+export const LAST_CAMPAIGN_KEY = "arkhavel.ultima_pagina_campanha";
+
+/** Montado no layout da campanha: grava a página atual. */
+export function LastCampaignTracker() {
+  const path = usePathname();
+  useEffect(() => { try { if (path.startsWith("/campanha/")) localStorage.setItem(LAST_CAMPAIGN_KEY, path); } catch { /* armazenamento indisponível */ } }, [path]);
+  return null;
+}
 
 export function SiteHeader() {
   const path = usePathname();
   const [logged, setLogged] = useState<boolean | null>(known);
+  const [back, setBack] = useState<string | null>(null);
+  // Fora da campanha e do painel, oferece voltar para onde o usuário estava (ex.: a ficha).
+  useEffect(() => {
+    const outside = !path.startsWith("/campanha/") && !path.startsWith("/painel");
+    try { setBack(outside ? localStorage.getItem(LAST_CAMPAIGN_KEY) : null); } catch { setBack(null); }
+  }, [path]);
   useEffect(() => {
     // Lê a sessão no navegador (sem ida ao servidor). A segurança real está no RLS e no middleware.
     const { data } = createClient().auth.onAuthStateChange((_event, session) => { known = !!session; setLogged(known); });
@@ -32,7 +47,7 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="flex min-h-8 min-w-40 items-center justify-end gap-2">
-          {logged === null ? null : logged ? (<><Link className="btn btn-sm no-underline" href="/painel">Meu painel</Link><SignOutButton /></>)
+          {logged === null ? null : logged ? (<>{back && <Link className="btn btn-sm btn-primary no-underline" href={back} title="Voltar para a página da campanha onde você estava">↩ {/\/fichas\/[^/]+$/.test(back) ? "Voltar à ficha" : "Voltar à campanha"}</Link>}<Link className="btn btn-sm no-underline" href="/painel">Meu painel</Link><SignOutButton /></>)
             : (<><Link className="btn btn-sm no-underline" href="/entrar">Entrar</Link><Link className="btn btn-sm btn-primary no-underline" href="/cadastrar">Criar conta</Link></>)}
         </div>
       </div>

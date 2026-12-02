@@ -33,7 +33,7 @@ export function StatusBadge({ status }: { status: string }) {
   return <span className={`badge ${STATUS[status] ?? ""}`}>{STATUS_ICON[status]} {STATUS_LABEL[status] ?? status[0].toUpperCase() + status.slice(1)}</span>;
 }
 /** Barra de recurso: não depende só de cor (mostra números e rótulo de estado). */
-export function Bar({ label, current, max, tone }: { label: string; current: number | null; max: number | null; tone: "hp" | "mana" }) {
+export function Bar({ label, current, max, tone, currentSlot }: { label: string; current: number | null; max: number | null; tone: "hp" | "mana"; currentSlot?: ReactNode }) {
   if (max === null || current === null) return <p className="text-sm text-parch-500">{label}: — <span className="text-xs">(a raça não possui)</span></p>;
   const pct = max === 0 ? 0 : Math.max(0, Math.min(100, (current / max) * 100));
   const low = pct <= 25;
@@ -42,7 +42,7 @@ export function Bar({ label, current, max, tone }: { label: string; current: num
     <div>
       <div className="mb-1 flex items-baseline justify-between text-sm">
         <span className="text-parch-300">{label}</span>
-        <span className="font-semibold tabular-nums">{current} / {max}{low && <span className="ml-2 badge border-wine-400 text-red-300">baixa</span>}</span>
+        <span className="font-semibold tabular-nums">{currentSlot ?? current} / {max}{low && <span className="ml-2 badge border-wine-400 text-red-300">baixa</span>}</span>
       </div>
       <div className="h-3 overflow-hidden rounded bg-ink-900 ring-1 ring-ink-600" role="progressbar" aria-label={label} aria-valuenow={current} aria-valuemin={0} aria-valuemax={max}>
         <div className={`h-full ${fill} transition-all`} style={{ width: `${pct}%` }} />

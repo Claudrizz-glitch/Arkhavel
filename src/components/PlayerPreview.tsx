@@ -25,13 +25,13 @@ export function PreviewSheetButton({ campaignId, sheetId }: { campaignId: string
   return <button type="button" className="btn btn-sm" onClick={() => { setPreview(`${campaignId}.s.${sheetId}`); router.refresh(); }}>👁 Ver esta ficha como jogador</button>;
 }
 
-export function PreviewBanner({ campaignId, name }: { campaignId: string; name: string }) {
+export function PreviewBanner({ name }: { name: string }) {
   const router = useRouter();
   return (
     <div role="status" className="sticky top-0 z-30 border-b border-arcane-500 bg-ink-900 px-4 py-2 text-sm text-arcane-400">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
         <span>👁 Vendo a campanha como <b>{name}</b>. Somente leitura: nada é alterado.</span>
-        <button type="button" className="btn btn-sm btn-primary" onClick={() => { setPreview(null); router.push(`/campanha/${campaignId}`); router.refresh(); }}>Voltar a ser Mestre</button>
+        <button type="button" className="btn btn-sm btn-primary" onClick={() => { setPreview(null); router.refresh(); }}>Voltar a ser Mestre</button>
       </div>
     </div>
   );

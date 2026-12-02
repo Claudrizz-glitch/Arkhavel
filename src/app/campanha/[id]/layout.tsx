@@ -2,7 +2,7 @@ import Link from "next/link";
 import { campaignContext } from "@/lib/data";
 import { CampaignInfoButton, ClockButton, DuplicateCampaignButton } from "@/components/CampaignEdit";
 import { configFromJson } from "@/domain/calendar";
-import { SiteHeader } from "@/components/SiteHeader";
+import { SiteHeader, LastCampaignTracker } from "@/components/SiteHeader";
 import { CampaignNav } from "@/components/CampaignNav";
 import { PreviewSwitch, PreviewBanner } from "@/components/PlayerPreview";
 import { RealtimeRefresh } from "@/components/client";
@@ -32,7 +32,8 @@ export default async function CampaignLayout({ children, params }: { children: R
   return (
     <>
       <SiteHeader />
-      {preview && <PreviewBanner campaignId={id} name={previewName} />}
+      <LastCampaignTracker />
+      {preview && <PreviewBanner name={previewName} />}
       <div className="border-b border-ink-700 bg-ink-900/60">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
           <div>
