@@ -4,7 +4,7 @@ import { campaignContext } from "@/lib/data";
 import { Card, StatusBadge } from "@/components/ui";
 import { EditableBar, EditableField, EditableLevel, EditableSanity, EditableXp } from "@/components/EditableStats";
 import { RealtimeRefresh } from "@/components/client";
-import { BlessingsSection, ContractsSection, ItemsSection, LogSection, ModifiersSection, ResourcePanel, SpellsSection, StatusPanel, XpPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
+import { BlessingsSection, ContractsSection, ItemsSection, LogSection, ResourcePanel, SpellsSection, StatusPanel, XpPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
 import { BleedingPanel, ForgedPanel } from "@/components/BodyPanels";
 import { Masonry } from "@/components/Masonry";
 import { groupTitles } from "@/lib/blessing-groups";
@@ -13,7 +13,7 @@ import { visibleSheets } from "@/lib/preview";
 import { SheetPortrait } from "@/components/SheetPortrait";
 import { SheetTextCard } from "@/components/SheetTextCards";
 import { SheetOwnership, type PlayerOption } from "@/components/SheetOwnership";
-import type { Absorption, Bleeding, BleedGradeRow, Blessing, CharBlessing, CharContract, CharItem, CharModifier, CharSpell, Item, LogRow, Race, Sheet, Spell, Variant } from "@/lib/types";
+import type { Absorption, Bleeding, BleedGradeRow, Blessing, CharBlessing, CharContract, CharItem, CharSpell, Item, LogRow, Race, Sheet, Spell, Variant } from "@/lib/types";
 
 const TABLES = ["characters", "character_spells", "character_blessings", "character_items", "character_contracts", "character_modifiers", "character_bleedings", "mana_absorptions", "action_log"];
 export default async function FichaPage({ params }: { params: Promise<{ id: string; cid: string }> }) {
@@ -28,10 +28,9 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
   const mine = sheet.owner_id === user.id || preview?.sheetId === sheet.id;
 
   const effRaceSlug = sheet.progression_slug === "druida_puro" ? "druida_puro" : sheet.race_slug;
-  const [{ data: cs }, { data: cb }, { data: ci }, { data: cc }, { data: cm }, { data: lg }, { data: rc }, { data: vr }, { data: bl0 }, { data: ab0 }, { data: gr }] = await Promise.all([
+  const [{ data: cs }, { data: cb }, { data: ci }, { data: cc }, { data: lg }, { data: rc }, { data: vr }, { data: bl0 }, { data: ab0 }, { data: gr }] = await Promise.all([
     sb.from("character_spells").select("*").eq("character_id", cid), sb.from("character_blessings").select("*").eq("character_id", cid),
     sb.from("character_items").select("*").eq("character_id", cid), sb.from("character_contracts").select("*").eq("character_id", cid).order("granted_at"),
-    sb.from("character_modifiers").select("*").eq("character_id", cid).eq("active", true),
     sb.from("action_log").select("*").eq("character_id", cid).order("created_at", { ascending: false }).limit(40),
     sb.from("races").select("*").eq("slug", effRaceSlug).maybeSingle(),
     sheet.variant_slug ? sb.from("race_variants").select("*").eq("race_slug", sheet.race_slug).eq("slug", sheet.variant_slug).maybeSingle() : Promise.resolve({ data: null }),
@@ -102,7 +101,6 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-3xl"><EditableField sheet={sheet} field="name" gm={gm} /></h1>
-            {(gm || sheet.title_line) && <p className="text-parch-300"><EditableField sheet={sheet} field="title_line" gm={gm} empty="Adicionar epíteto" /></p>}
             <p className="mt-1 text-sm text-parch-500">{ctx.name}{sheet.progression_slug === "druida_puro" && sheet.race_slug !== "druida_puro" ? ` (origem: ${sheet.race_slug})` : ""}{variant ? ` · ${variant.name}` : sheet.variant_slug ? ` · ${sheet.variant_slug}` : ""} · {sheet.kind === "mestre" ? (sheet.player_template ? "Ficha de jogador reservada (com o Mestre)" : "NPC privado do Mestre") : `Jogador: ${owner?.display_name ?? "—"}`}</p>
           </div>
           <div className="text-right"><StatusBadge status={sheet.status} />
@@ -126,7 +124,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
             <dt className="text-parch-500">Força de Massa</dt><dd>{sheet.mass_force ?? "—"}</dd>
             <dt className="text-parch-500">Alcance padrão</dt><dd><EditableField sheet={sheet} field="reach_m" gm={gm} suffix=" m" /></dd>
             <dt className="text-parch-500">Regeneração</dt><dd>{campaign.regen_hp} PV e {campaign.regen_mana} Mana / {campaign.regen_interval_turns === 1 ? "turno" : `${campaign.regen_interval_turns} turnos`}</dd>
-            {(gm || sheet.special_combat_notes) && (<><dt className="text-parch-500">Condições</dt><dd><EditableField sheet={sheet} field="special_combat_notes" gm={gm} empty="Adicionar" /></dd></>)}
+            {(gm || sheet.title_line) && (<><dt className="text-parch-500">Epíteto</dt><dd><EditableField sheet={sheet} field="title_line" gm={gm} empty="Adicionar epíteto" /></dd></>)}
           </dl>
         </div>
         {race && (
@@ -143,14 +141,13 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         ...(gm ? [{ key: "estado", node: <Card title="Estado da ficha"><StatusPanel sheet={sheet} /></Card> }] : []),
         ...(gm ? [{ key: "recursos", node: <Card title="Vida, mana e sanidade"><ResourcePanel sheet={sheet} race={ctx} /></Card> }] : []),
         ...(gm ? [{ key: "xp", node: <Card title="Conceder XP"><XpPanel sheet={sheet} /></Card> }] : []),
-        ...(gm ? [{ key: "modificadores", node: <Card title="Modificadores e efeitos"><ModifiersSection sheet={sheet} mods={(cm ?? []) as CharModifier[]} /></Card> }] : []),
         ...(gm && hasBar ? [{ key: "sangramento", node: <Card title="Sangramento"><BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} /></Card> }] : []),
         ...(gm && ctx.manaIsLife ? [{ key: "forjado", node: <Card title="Forjado — absorção de mana e núcleo"><ForgedPanel sheet={sheet} absorptions={(ab0 ?? []) as Absorption[]} others={others} turnSeconds={campaign.turn_seconds} /></Card> }] : []),
         ...(!gm && hasBar && bleedings.some((b) => b.active) ? [{ key: "sangrando", node: <Card title="Sangramentos ativos"><ul className="text-sm">{bleedings.filter((b) => b.active).map((b) => <li key={b.id}>{b.kind === "queimadura" ? `Queimadura — ${b.flat_damage} por turno${b.turns_left ? ` (${b.turns_left} turno(s) restantes)` : " (até ser tratada)"}` : b.kind === "privacao" ? "Privação de mana (5%/turno)" : `Grau ${b.grade}${b.rate_percent ? ` — ${b.rate_percent}%/turno` : " — morte iminente"}`}</li>)}</ul></Card> }] : []),
-        { key: "feiticos", node: <Card title="Feitiços"><SpellsSection sheet={sheet} owned={ownedSpells} catalog={spellCat} gm={gm} race={ctx} deck={ownedItems.some((x) => x.item.properties?.mechanic === "baralho_arcano")} /></Card> },
+        { key: "feiticos", node: <Card title="Arcanismo"><SpellsSection sheet={sheet} owned={ownedSpells} catalog={spellCat} gm={gm} race={ctx} deck={ownedItems.some((x) => x.item.properties?.mechanic === "baralho_arcano")} /></Card> },
         { key: "bencaos", node: <Card title="Bênçãos"><BlessingsSection sheet={sheet} owned={ownedBless} catalog={blessCat} gm={gm} rights={rights} groupNames={groupTitles(gn)} /></Card> },
         { key: "itens", node: <Card title="Equipamentos e itens"><ItemsSection sheet={sheet} owned={ownedItems} catalog={itemCat} gm={gm} targets={targets} turnSeconds={campaign.turn_seconds} turn={campaign.current_turn} turnBase={sessionStart} blessings={blessCat.map((b) => b.name)} /></Card> },
-        { key: "contratos", node: <Card title="Contratos"><ContractsSection sheet={sheet} owned={(cc ?? []) as CharContract[]} gm={gm} /></Card> },
+        { key: "contratos", node: <Card title="Contrato individual"><ContractsSection sheet={sheet} owned={(cc ?? []) as CharContract[]} gm={gm} /></Card> },
         { key: "descricao", node: <SheetTextCard sheet={sheet} field="description" gm={gm} canEdit={gm || canEditText} /> },
         { key: "mochila", node: <SheetTextCard sheet={sheet} field="inventory_text" gm={gm} canEdit={gm || canEditText} /> },
         ...(gm || !!sheet.narrative_notes ? [{ key: "narrativa", node: <SheetTextCard sheet={sheet} field="narrative_notes" gm={gm} canEdit={gm} /> }] : []),

@@ -85,8 +85,8 @@ export function EditableXp({ sheet, gm, needed }: { sheet: Sheet; gm: boolean; n
   );
 }
 
-type TextField = "name" | "title_line" | "special_combat_notes" | "reach_m";
-const LABEL: Record<TextField, string> = { name: "Nome", title_line: "Epíteto", special_combat_notes: "Condições", reach_m: "Alcance padrão" };
+type TextField = "name" | "title_line" | "reach_m";
+const LABEL: Record<TextField, string> = { name: "Nome", title_line: "Epíteto", reach_m: "Alcance padrão" };
 /** Nome, epíteto, alcance e condições: texto normal para o jogador, editável no lugar para o Mestre. */
 export function EditableField({ sheet, field, gm, empty = "—", suffix = "" }: { sheet: Sheet; field: TextField; gm: boolean; empty?: string; suffix?: string }) {
   const { run, msg, setMsg } = useRpc();

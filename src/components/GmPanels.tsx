@@ -46,7 +46,7 @@ export function StatusPanel({ sheet }: { sheet: Sheet }) {
 /* ---------- vida, mana, sanidade ---------- */
 export function ResourcePanel({ sheet, race }: { sheet: Sheet; race: RaceCtx }) {
   const { run, busy, msg, setMsg } = useRpc();
-  const [dmg, setDmg] = useState(""); const [heal, setHeal] = useState(""); const [mana, setMana] = useState("");
+  const [dmg, setDmg] = useState(""); const [heal, setHeal] = useState(""); const [mana, setMana] = useState(""); const [san, setSan] = useState("");
   const [kind, setKind] = useState("fisico"); const [ovr, setOvr] = useState(false);
   const dead = sheet.status === "morta";
   const shared = race.manaIsLife && sheet.hp_current === null;       // Forjado: uma única barra (Mana = Vida)
@@ -59,10 +59,17 @@ export function ResourcePanel({ sheet, race }: { sheet: Sheet; race: RaceCtx }) 
     if (r.ok) { const d = r.data as Record<string, number>; reset();
       setMsg({ kind: "ok", text: `${label}: ${d.hp_before !== undefined ? `Vida ${d.hp_before} → ${d.hp_after}` : `${shared ? "Barra" : "Mana"} ${d.mana_before} → ${d.mana_after}`} (aplicado ${d.applied}).` }); }
   }
+  async function sanity(dir: 1 | -1) {
+    const n = Number(san);
+    if (!Number.isInteger(n) || n < 0) return setMsg({ kind: "erro", text: "Informe um número inteiro maior ou igual a zero." });
+    const before = sheet.sanity_current; const after = Math.max(0, Math.min(30, before + dir * n));
+    const r = await run("set_resources", { p_character: sheet.id, p_sanity: after, p_reason: dir === 1 ? "Cura de sanidade" : "Gasto de sanidade" });
+    if (r.ok) { setSan(""); setMsg({ kind: "ok", text: `${dir === 1 ? "Sanidade curada" : "Sanidade gasta"}: ${before} → ${after}.` }); }
+  }
   return (
     <div className="space-y-3">
       {shared && <p className="rounded-md border border-arcane-500/50 bg-ink-900 p-2 text-xs text-arcane-400">Barra única: a Mana do Forjado é também a sua Vida. Dano, cura e sangramento atuam sobre ela.</p>}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div><label className="label" htmlFor="dmg">Aplicar dano (final)</label>
           <div className="flex gap-1"><input id="dmg" className="input" inputMode="numeric" value={dmg} onChange={(e) => setDmg(e.target.value)} disabled={dead || noHp} />
             <button className="btn btn-danger" disabled={busy || dead || noHp || dmg === "" || (!!blocked && !ovr)} onClick={() => go("apply_damage", dmg, "Dano", () => setDmg(""), { p_kind: kind, p_override: ovr })}>Aplicar</button></div>
@@ -75,8 +82,12 @@ export function ResourcePanel({ sheet, race }: { sheet: Sheet; race: RaceCtx }) 
         <div><label className="label" htmlFor="rmana">Restaurar mana</label>
           <div className="flex gap-1"><input id="rmana" className="input" inputMode="numeric" value={mana} onChange={(e) => setMana(e.target.value)} disabled={dead || sheet.mana_current === null} />
             <button className="btn" disabled={busy || dead || sheet.mana_current === null || mana === ""} onClick={() => go("restore_mana", mana, "Mana", () => setMana(""))}>Restaurar</button></div></div>
+        <div><label className="label" htmlFor="san">Sanidade</label>
+          <div className="flex gap-1"><input id="san" className="input" inputMode="numeric" value={san} onChange={(e) => setSan(e.target.value)} disabled={dead} />
+            <button className="btn" disabled={busy || dead || san === ""} onClick={() => sanity(1)}>Curar</button>
+            <button className="btn btn-danger" disabled={busy || dead || san === ""} onClick={() => sanity(-1)}>Gastar</button></div></div>
       </div>
-      <p className="text-xs text-parch-500">O dano informado é o valor FINAL já resolvido por você; nenhuma mitigação é aplicada de novo. Para corrigir Vida, Mana ou Sanidade direto, clique no valor na parte de cima da ficha.{noHp ? " Esta raça não tem Vida (regra de dano não documentada)." : ""}</p>
+      <p className="text-xs text-parch-500">O dano informado é o valor FINAL já resolvido por você; nenhuma mitigação é aplicada de novo. Para corrigir um valor direto, clique nele na parte de cima da ficha.{noHp ? " Esta raça não tem Vida (regra de dano não documentada)." : ""}</p>
       <Msg m={msg} />
     </div>
   );
@@ -123,7 +134,7 @@ export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false }:
   const ctx = { raceSlug: sheet.race_slug, progression: sheet.progression_slug, effectiveRaceCanCast: race.canCast, effectiveRaceName: race.name };
   const block = (s: Spell) => spellBlock(ctx, { druidic: s.druidic, harmonic: s.harmonic, passive: s.passive, name: s.name, contract: s.kind === "contrato", category: s.category });
   const available = catalog.filter((c) => !owned.some((o) => o.id === c.id));
-  const ok = available.filter((s) => !block(s)); const no = available.filter((s) => block(s) && s.kind !== "contrato");
+  const ok = available.filter((s) => s.kind === "contrato" || !block(s)); const no = available.filter((s) => s.kind !== "contrato" && block(s));
   const n = Number(roll); const rollOk = Number.isInteger(n) && n >= 1 && n <= (deck ? 6 : 20);
   // Baralho Arcano: o resultado do teste é sempre 15 + 1d6 (acima de 20 conta como 20 para o custo).
   const featRoll = deck ? Math.min(20, 15 + n) : n; const invN = Number(inv);
@@ -133,16 +144,16 @@ export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false }:
   }
   return (
     <div className="space-y-3">
-      {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum feitiço concedido.</p> : (
+      {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum feitiço ou contrato geral concedido.</p> : (
         <ul className="space-y-2">{owned.map((s) => {
-          const why = block(s); const stepOk = !s.cost_step || (Number.isInteger(invN) && invN >= s.cost_step && invN % s.cost_step === 0); const cost = s.cost_step ? (stepOk ? invN : null) : s.mana_cost; const fc = casting === s.id && rollOk && cost !== null ? featCost(cost, featRoll, race.featBonus, s.cd) : null;
+          const isContract = s.kind === "contrato"; const why = isContract ? null : block(s); const stepOk = !s.cost_step || (Number.isInteger(invN) && invN >= s.cost_step && invN % s.cost_step === 0); const cost = s.cost_step ? (stepOk ? invN : null) : s.mana_cost; const fc = casting === s.id && rollOk && cost !== null ? featCost(cost, featRoll, race.featBonus, s.cd) : null;
           return (
           <li key={s.id} className="rounded-md border border-ink-600 p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div><b className="font-display text-lg text-gold-300">{s.name}</b> <span className="text-xs text-parch-500">{s.category}</span></div>
+              <div><b className="font-display text-lg text-gold-300">{s.name}</b> <span className="text-xs text-parch-500">{s.category}</span>{isContract && <span className="badge ml-2 border-gold-600/60">Contrato geral</span>}</div>
               <div className="flex gap-1">
-                {gm && !s.passive && <button className="btn btn-primary btn-sm" disabled={busy || sheet.status === "morta" || !!why} title={why ?? undefined} onClick={() => { setCasting(casting === s.id ? null : s.id); setRoll(""); setInv(""); }}>Usar feitiço</button>}
-                {gm && <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(`Remover “${s.name}” desta ficha? O feitiço continua no catálogo.`)) await run("revoke_spell", { p_char: sheet.id, p_spell: s.id }, "Feitiço removido da ficha."); }}>Remover</button>}
+                {gm && !s.passive && !isContract && <button className="btn btn-primary btn-sm" disabled={busy || sheet.status === "morta" || !!why} title={why ?? undefined} onClick={() => { setCasting(casting === s.id ? null : s.id); setRoll(""); setInv(""); }}>Usar feitiço</button>}
+                {gm && <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(`Remover “${s.name}” desta ficha? Ele continua no catálogo.`)) await run("revoke_spell", { p_char: sheet.id, p_spell: s.id }, "Removido da ficha."); }}>Remover</button>}
               </div>
             </div>
             <p className="mt-1 flex flex-wrap gap-2 text-xs"><SpellTags s={s} />{s.passive && <span className="badge border-gold-600/60">Regra passiva — resolvida manualmente</span>}</p>
@@ -166,7 +177,7 @@ export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false }:
           </li>); })}</ul>)}
       {gm && (
         <>
-          <Picker label="Conceder feitiço" busy={busy} items={ok.map((s) => ({ id: s.id, name: s.name, sub: `${s.category}${s.mana_cost !== null ? ` · ${s.mana_cost} mana` : ""}` }))} onPick={(id) => run("grant_spell", { p_char: sheet.id, p_spell: id, p_note: "" }, "Feitiço concedido.")} />
+          <Picker label="Conceder feitiço ou contrato geral" busy={busy} items={ok.map((s) => ({ id: s.id, name: s.name, sub: `${s.category}${s.mana_cost !== null ? ` · ${s.mana_cost} mana` : ""}` }))} onPick={(id) => run("grant_spell", { p_char: sheet.id, p_spell: id, p_note: "" }, "Concedido.")} />
           {no.length > 0 && (
             <details className="rounded-md border border-ink-600 p-2 text-sm"><summary className="cursor-pointer text-parch-300">Indisponíveis para esta ficha ({no.length}) — por quê?</summary>
               <ul className="mt-2 space-y-1 text-xs">{no.map((s) => <li key={s.id}><b>{s.name}</b>: <span className="text-parch-500">{block(s)}</span></li>)}</ul></details>)}
@@ -523,18 +534,18 @@ function SacrificeForm({ charItem }: { charItem: string }) {
     <button className="btn btn-sm btn-danger" disabled={busy || v === ""} onClick={async () => { const r = await run("sacrifice_life", { p_char_item: charItem, p_amount: Number(v), p_key: newKey() }); if (r.ok) { setV(""); setMsg({ kind: "ok", text: `Sacrificou ${r.data.sacrificed_now} de Vida (total ${r.data.sacrificed_total}): +${r.data.extra_magic_damage} de dano mágico, esfera +${r.data.sphere_extra_cm} cm.` }); } }}>Sacrificar Vida</button><Msg m={msg} /></span>);
 }
 
-/* ---------- contratos ---------- */
+/* ---------- contratos individuais ---------- */
 export function ContractsSection({ sheet, owned, gm }: { sheet: Sheet; owned: CharContract[]; gm: boolean }) {
   const { run, busy, msg } = useRpc();
   return (
     <div className="space-y-3">
-      {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum contrato.</p> : (
+      {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum contrato individual.</p> : (
         <ul className="space-y-2">{owned.map((c) => (
           <li key={c.id} className="rounded-md border border-ink-600 p-3"><b className="font-display text-gold-300">{c.name}</b>
             <span className="badge ml-2 border-ink-600">{c.origin}</span>{c.periculosidade && <span className="badge ml-1 border-wine-400">Periculosidade {c.periculosidade}</span>}
             <p className="mt-1 whitespace-pre-line text-sm text-parch-300">{c.description}</p></li>))}</ul>)}
       {gm && (
-        <details className="rounded-md border border-ink-600 p-2"><summary className="cursor-pointer text-sm text-gold-300">Adicionar contrato</summary>
+        <details className="rounded-md border border-ink-600 p-2"><summary className="cursor-pointer text-sm text-gold-300">Adicionar contrato individual</summary>
           <form className="mt-2 space-y-2" onSubmit={async (e) => { e.preventDefault(); const form = e.currentTarget; const f = new FormData(form);
             const r = await run("grant_contract", { p_char: sheet.id, p_name: String(f.get("name")), p_description: String(f.get("desc") ?? ""), p_periculosidade: f.get("per") ? Number(f.get("per")) : null, p_origin: String(f.get("origin")) }, "Contrato registrado."); if (r.ok) form.reset(); }}>
             <div><label className="label" htmlFor="cname">Nome</label><input id="cname" name="name" className="input" required /></div>
@@ -549,29 +560,6 @@ export function ContractsSection({ sheet, owned, gm }: { sheet: Sheet; owned: Ch
 }
 
 /* ---------- modificadores ---------- */
-export function ModifiersSection({ sheet, mods }: { sheet: Sheet; mods: CharModifier[] }) {
-  const { run, busy, msg } = useRpc();
-  return (
-    <div className="space-y-3">
-      {mods.length === 0 ? <p className="text-sm text-parch-500">Nenhum modificador ativo. Modificadores nunca sobrescrevem o valor-base da ficha.</p> : (
-        <ul className="space-y-2">{mods.map((m) => (
-          <li key={m.id} className="flex items-center justify-between rounded-md border border-ink-600 p-2 text-sm">
-            <span><b className="text-gold-300">{m.source}</b> {m.kind === "condicional" && <span className="badge border-emerald-600/60 text-emerald-300">condicional (item)</span>}{m.kind === "maldicao" && <span className="badge border-wine-400 text-red-300">maldição persistente</span>} — Vida ×{m.hp_multiplier} · dados de AA ×{m.aa_dice_count_multiplier}{m.blocks_mana ? " · bloqueia Mana" : ""}{m.note ? <span className="block text-xs text-parch-500">{m.note}</span> : null}</span>
-            {m.kind !== "condicional" && <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(`Remover o modificador “${m.source}”? A Vida atual será limitada ao novo máximo.`)) await run("remove_modifier", { p_modifier: m.id }, "Modificador removido."); }}>Remover</button>}</li>))}</ul>)}
-      <details className="rounded-md border border-ink-600 p-2"><summary className="cursor-pointer text-sm text-gold-300">Modificador personalizado</summary>
-        <form className="mt-2 grid gap-2 sm:grid-cols-4" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.currentTarget);
-          await run("add_modifier", { p_char: sheet.id, p_source: String(f.get("src")), p_hp_mult: Number(f.get("hp")), p_aa_mult: Number(f.get("aa")), p_blocks_mana: f.get("bm") === "on", p_note: "", p_supernatural: f.get("sn") === "on" }, "Modificador adicionado."); }}>
-          <div><label className="label" htmlFor="msrc">Origem</label><input id="msrc" name="src" className="input" required /></div>
-          <div><label className="label" htmlFor="mhp">Vida ×</label><input id="mhp" name="hp" type="number" step="0.1" min="0.1" defaultValue={1} className="input" /></div>
-          <div><label className="label" htmlFor="maa">Dados de AA ×</label><input id="maa" name="aa" type="number" min={1} defaultValue={1} className="input" /></div>
-          <label className="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" name="bm" /> Bloqueia Mana</label>
-          <label className="flex items-end gap-2 pb-2 text-sm sm:col-span-4"><input type="checkbox" name="sn" /> Efeito sobrenatural/mágico (Forjados são imunes)</label>
-          <div className="sm:col-span-4"><button className="btn" disabled={busy}>Adicionar</button></div></form></details>
-      <Msg m={msg} />
-    </div>
-  );
-}
-
 /* ---------- histórico ---------- */
 export function LogSection({ log, gm, turnBase = 0 }: { log: LogRow[]; gm: boolean; turnBase?: number }) {
   const { run, busy, msg } = useRpc();

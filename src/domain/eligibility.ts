@@ -2,7 +2,7 @@ export type RaceInfo = { slug: string; progression: string; canCast: boolean; na
 export type SpellInfo = { druidic: boolean; harmonic: boolean | null; passive: boolean; name: string; contract?: boolean; category?: string };
 /** Espelho (apenas para a interface) da validação do servidor `_spell_block`. Retorna o motivo do bloqueio ou null. */
 export function spellBlock(char: { raceSlug: string; progression: string; effectiveRaceCanCast: boolean; effectiveRaceName: string }, s: SpellInfo): string | null {
-  if (s.contract) return `${s.name} é um contrato geral: registre-o na seção Contratos da ficha.`;
+  if (s.contract) return `${s.name} é um contrato geral: ele fica registrado no Arcanismo da ficha, mas não é conjurado com Mana.`;
   if (s.passive) return `${s.name} é uma regra passiva, não um feitiço conjurável.`;
   if (!char.effectiveRaceCanCast) return `${char.effectiveRaceName} não pode realizar magia.`;
   if (char.progression === "druida_puro") return null; // Druída Puro: qualquer feitiço
