@@ -2,9 +2,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { campaignContext } from "@/lib/data";
 import { Card, StatusBadge } from "@/components/ui";
-import { EditableBar, EditableField, EditableLevel, EditableSanity } from "@/components/EditableStats";
+import { EditableBar, EditableField, EditableLevel, EditableSanity, EditableXp } from "@/components/EditableStats";
 import { RealtimeRefresh } from "@/components/client";
-import { BlessingsSection, ContractsSection, ItemsSection, LevelPanel, LogSection, ModifiersSection, ResourcePanel, SpellsSection, StatusPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
+import { BlessingsSection, ContractsSection, ItemsSection, LogSection, ModifiersSection, ResourcePanel, SpellsSection, StatusPanel, XpPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
 import { BleedingPanel, ForgedPanel } from "@/components/BodyPanels";
 import { Masonry } from "@/components/Masonry";
 import { groupTitles } from "@/lib/blessing-groups";
@@ -119,7 +119,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
           </div>
           <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm md:col-span-2">
             <dt className="text-parch-500">Nível</dt><dd><EditableLevel sheet={sheet} gm={gm} /></dd>
-            <dt className="text-parch-500">XP</dt><dd className="tabular-nums">{xpNeeded === null ? sheet.xp : `${sheet.xp} / ${xpNeeded}`}</dd>
+            <dt className="text-parch-500">XP</dt><dd><EditableXp sheet={sheet} gm={gm} needed={xpNeeded} /></dd>
             <dt className="text-parch-500">Sanidade</dt><dd><EditableSanity sheet={sheet} gm={gm} /></dd>
             <dt className="text-parch-500">Dado de AA</dt><dd>{sheet.aa_dice_count}d{sheet.aa_dice_sides}</dd>
             <dt className="text-parch-500">Velocidade</dt><dd>{sheet.speed_mps} m/s <span className="text-xs text-parch-500">({sheet.speed_mps * campaign.turn_seconds} m/turno)</span></dd>
@@ -142,7 +142,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         ...(gm ? [{ key: "dono", node: <Card title="Dono da ficha"><SheetOwnership sheet={sheet} players={players} limit={campaign.max_sheets_per_player} ownerName={owner?.display_name ?? null} /></Card> }] : []),
         ...(gm ? [{ key: "estado", node: <Card title="Estado da ficha"><StatusPanel sheet={sheet} /></Card> }] : []),
         ...(gm ? [{ key: "recursos", node: <Card title="Vida, mana e sanidade"><ResourcePanel sheet={sheet} race={ctx} /></Card> }] : []),
-        ...(gm ? [{ key: "nivel", node: <Card title="Nível e experiência"><LevelPanel sheet={sheet} xpNeeded={xpNeeded} canConvert={sheet.progression_slug !== "druida_puro" && sheet.status !== "morta"} /></Card> }] : []),
+        ...(gm ? [{ key: "xp", node: <Card title="Conceder XP"><XpPanel sheet={sheet} /></Card> }] : []),
         ...(gm ? [{ key: "modificadores", node: <Card title="Modificadores e efeitos"><ModifiersSection sheet={sheet} mods={(cm ?? []) as CharModifier[]} /></Card> }] : []),
         ...(gm && hasBar ? [{ key: "sangramento", node: <Card title="Sangramento"><BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} /></Card> }] : []),
         ...(gm && ctx.manaIsLife ? [{ key: "forjado", node: <Card title="Forjado — absorção de mana e núcleo"><ForgedPanel sheet={sheet} absorptions={(ab0 ?? []) as Absorption[]} others={others} turnSeconds={campaign.turn_seconds} /></Card> }] : []),

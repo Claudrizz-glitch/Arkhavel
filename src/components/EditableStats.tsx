@@ -73,6 +73,18 @@ export function EditableLevel({ sheet, gm }: { sheet: Sheet; gm: boolean }) {
   );
 }
 
+export function EditableXp({ sheet, gm, needed }: { sheet: Sheet; gm: boolean; needed: number | null }) {
+  const { run, msg, setMsg } = useRpc();
+  return (
+    <span>
+      <Inline editable={gm} label="XP" initial={String(sheet.xp)} display={<span className="tabular-nums">{needed === null ? sheet.xp : `${sheet.xp} / ${needed}`}</span>}
+        onCommit={async (raw) => { const n = parse(raw, 0, 1_000_000, "XP", setMsg); if (n === null) return false;
+          return (await run("set_xp", { p_char: sheet.id, p_xp: n, p_reason: REASON }, "XP atualizado.")).ok; }} />
+      <Msg m={msg} />
+    </span>
+  );
+}
+
 type TextField = "name" | "title_line" | "special_combat_notes" | "reach_m";
 const LABEL: Record<TextField, string> = { name: "Nome", title_line: "Epíteto", special_combat_notes: "Condições", reach_m: "Alcance padrão" };
 /** Nome, epíteto, alcance e condições: texto normal para o jogador, editável no lugar para o Mestre. */

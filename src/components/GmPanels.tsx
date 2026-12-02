@@ -82,48 +82,17 @@ export function ResourcePanel({ sheet, race }: { sheet: Sheet; race: RaceCtx }) 
   );
 }
 
-/* ---------- nível, XP, conversão ---------- */
-export function LevelPanel({ sheet, xpNeeded, canConvert }: { sheet: Sheet; xpNeeded: number | null; canConvert: boolean }) {
-  const { run, busy, msg, setMsg, sb } = useRpc();
-  const [lvl, setLvl] = useState(String(sheet.level)); const [prev, setPrev] = useState<any>(null); const [xp, setXp] = useState("");
-  async function preview() {
-    const n = Number(lvl); setPrev(null);
-    const { data, error } = await sb.rpc("preview_level_change", { p_char: sheet.id, p_level: n });
-    if (error) return setMsg({ kind: "erro", text: error.message.includes("tabela_sem_nivel") ? "A tabela não possui esse nível." : error.message.includes("nivel_invalido") ? "Nível inválido (0 a 21)." : error.message });
-    setMsg(null); setPrev(data);
-  }
+/* ---------- conceder XP ---------- */
+export function XpPanel({ sheet }: { sheet: Sheet }) {
+  const { run, busy, msg, setMsg } = useRpc();
+  const [xp, setXp] = useState("");
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-end gap-2">
-        <div><label className="label" htmlFor="lvl">Novo nível (0–21)</label><input id="lvl" className="input w-24" type="number" min={0} max={21} value={lvl} onChange={(e) => { setLvl(e.target.value); setPrev(null); }} /></div>
-        <button className="btn" onClick={preview} disabled={busy}>Ver prévia</button>
-      </div>
-      <p className="text-xs text-parch-500">Nível 0 é uma condição especial depois do 21: dobra Vida, Mana (se houver), dados de ataque, Força de Massa e Velocidade do nível 21.</p>
-      {prev && (
-        <div className="rounded-md border border-arcane-500/60 bg-ink-900 p-3 text-sm">
-          <p className="mb-1 font-semibold text-arcane-400">Prévia: nível {prev.from_level} → {prev.to_level}{prev.special_level_zero ? " (nível especial 0)" : ""}</p>
-          <ul className="space-y-0.5">
-            <li>Vida máxima: {prev.max_hp[0] ?? "—"} → <b>{prev.max_hp[1] ?? "—"}</b> (atual ficará em {prev.hp_current_after ?? "—"})</li>
-            <li>Mana máxima: {prev.max_mana[0] ?? "—"} → <b>{prev.max_mana[1] ?? "—"}</b> (atual ficará em {prev.mana_current_after ?? "—"})</li>
-            <li>Dado de AA: {prev.aa_dice[0]} → <b>{prev.aa_dice[1]}</b></li>
-          </ul>
-          <p className="mt-1 text-xs text-parch-500">A Vida e a Mana atuais NÃO são restauradas — só limitadas ao novo máximo.{sheet.status === "pendente" ? " Como a ficha está pendente, os recursos serão iniciados no máximo." : ""}</p>
-          <button className="btn btn-primary mt-2" disabled={busy} onClick={async () => { await run("set_level", { p_char: sheet.id, p_level: Number(lvl), p_expected_version: sheet.version, p_reset_resources: false }, "Nível atualizado."); setPrev(null); }}>Confirmar alteração de nível</button>
-        </div>
-      )}
-      <div className="divider" />
-      <p className="text-sm">XP: <b>{sheet.xp}</b>{xpNeeded === null ? " (nível 0: sem evolução por XP)" : <> / {xpNeeded} para o nível {sheet.level + 1} <span className="text-xs text-parch-500">(50 × nível)</span></>}</p>
+    <div className="space-y-2">
       <div className="flex flex-wrap items-end gap-2">
         <div><label className="label" htmlFor="xp">Conceder XP</label><input id="xp" className="input w-28" inputMode="numeric" value={xp} onChange={(e) => setXp(e.target.value)} /></div>
         <button className="btn" disabled={busy || xp === ""} onClick={async () => { const r = await run("add_xp", { p_char: sheet.id, p_amount: Number(xp), p_source: "Concessão do Mestre", p_key: newKey() }); if (r.ok) { setXp(""); setMsg({ kind: "ok", text: r.data.level_up ? `XP concedido — subiu para o nível ${r.data.level}!` : `XP concedido (${r.data.xp}${r.data.xp_required ? "/" + r.data.xp_required : ""}).` }); } }}>Conceder</button>
       </div>
-      <p className="text-xs text-parch-500">O nível sobe automaticamente quando o XP atinge o necessário; a mudança manual de nível é só para correções.</p>
-      {canConvert && (
-        <div className="rounded-md border border-ink-600 p-2">
-          <p className="text-sm">Converter em <b>Druída Puro</b> (Semente da Natureza): transformação <b>permanente</b>, independente da raça original. Passa a usar a tabela do Druída Puro, ganha todos os feitiços druídicos e registra a raça anterior.</p>
-          <button className="btn mt-2" disabled={busy} onClick={async () => { if (window.confirm("Converter PERMANENTEMENTE este personagem em Druída Puro? Vida/Mana atuais serão apenas limitadas ao novo máximo; nada é apagado.")) await run("convert_progression", { p_char: sheet.id, p_progression: "druida_puro" }, "Conversão aplicada."); }}>Converter em Druída Puro</button>
-        </div>
-      )}
+      <p className="text-xs text-parch-500">O nível sobe sozinho ao atingir o XP necessário. Para corrigir o XP atual, clique nele no topo da ficha.</p>
       <Msg m={msg} />
     </div>
   );
