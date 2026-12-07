@@ -45,6 +45,7 @@ export default async function Bestiario() {
         <div className="mt-2 flex justify-end"><ItemControls kind="criaturas" id={cr.id} name={cr.name} /></div>
         <p className="mt-2 whitespace-pre-line text-sm text-parch-300">{strip(cr.name, cr.description)}</p>
         {cr.category === "animal" && cr.peculiarity && <p className="mt-2 text-sm"><b className="text-gold-300">Peculiaridade:</b> {cr.peculiarity}</p>}
+        {cr.category === "animal" && cr.damage && <p className="mt-1 text-sm"><b className="text-gold-300">Dano:</b> {cr.damage}</p>}
         <ExtraFields fields={cr.extra_fields} />
         {[["Características", cr.traits], ["Habilidades", cr.abilities], ["Fraquezas", cr.weaknesses], ["Habitat", cr.habitat], ["Comportamento", cr.behavior], ["Observações", cr.notes]].filter(([, v]) => v).map(([k, v]) => <p key={k} className="mt-2 text-sm"><b className="text-gold-300">{k}:</b> {v}</p>)}
       </details>

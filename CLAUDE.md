@@ -211,3 +211,8 @@ Animais e Profanos. Pet profano tem nível (migração 0053) e segue a tabela do
 o contrato aparece só para o Mestre. O dono só vê; só o Mestre
 adiciona, renomeia, remove, causa dano, cura e muda a Vida máxima (pet_add / pet_edit / pet_remove). Regeneram com a regra
 da campanha (trigger animals_regen), menos abatidos (0) e em ficha morta. São copiados ao duplicar a campanha.
+
+## Dano dos animais (2026-12-07, migração 0054)
+creatures.damage (texto curto, editável no card; vazio = não luta). Valores propostos pelo Claude a pedido do Mestre; o
+Erumpente tem grande dano na explosão (3d20, a "catastrófica" da tabela de explosões). Aparece no bestiário, no combate
+e no pet. O site não rola nem aplica sozinho.

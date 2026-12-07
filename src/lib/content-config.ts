@@ -31,7 +31,7 @@ export const KIND_DEFS: Record<string, KindDef> = {
       { key: "restrictions", label: "Requisitos / restrições", type: "textarea", wide: true }, { key: "notes", label: "Observações", type: "textarea", wide: true }] },
   criaturas: { kind: "criaturas", table: "creatures", label: "Bestiário (criaturas)", singular: "criatura", nameKey: "name", hasSource: true, listCols: ["category", "periculosidade"],
     fields: [{ key: "category", label: "Categoria", type: "select", options: [["animal", "Animal"], ["profano", "Profano"], ["outra", "Outra"]] },
-      { key: "base_hp", label: "Animal: Vida base", type: "number" }, { key: "peculiarity", label: "Animal: peculiaridade", type: "text" },
+      { key: "base_hp", label: "Animal: Vida base", type: "number" }, { key: "peculiarity", label: "Animal: peculiaridade", type: "text" }, { key: "damage", label: "Animal: dano", type: "text" },
       { key: "periculosidade", label: "Periculosidade (só se a fonte informar)", type: "select", options: [["", "— não informada —"], ["1", "I"], ["2", "II"], ["3", "III"], ["4", "IV"], ["5", "V"]] },
       { key: "region_id", label: "Região / bioma principal", type: "select", lookup: "regions" }, { key: "is_secret", label: "Entrada secreta (oculta dos jogadores)", type: "bool" },
       { key: "description", label: "Descrição completa", type: "textarea", wide: true }, { key: "traits", label: "Características", type: "textarea", wide: true },

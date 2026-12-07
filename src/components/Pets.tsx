@@ -4,7 +4,7 @@ import { Msg, useRpc } from "./client";
 import { Bar } from "./ui";
 
 // level preenchido = pet profano (segue a tabela do Profano); vazio = animal
-export type Pet = { id: string; name: string; level: number | null; hp_current: number; hp_max: number; creatures: { name: string; peculiarity: string; periculosidade: number | null; contract?: string } | null };
+export type Pet = { id: string; name: string; level: number | null; hp_current: number; hp_max: number; creatures: { name: string; peculiarity: string; damage?: string; periculosidade: number | null; contract?: string } | null };
 export type PetOption = { id: string; name: string; category: "animal" | "profano"; base_hp: number | null; periculosidade: number | null };
 const ROMAN = ["", "I", "II", "III", "IV", "V"];
 
@@ -61,6 +61,7 @@ function PetRow({ pet, gm }: { pet: Pet; gm: boolean }) {
         )}
       </div>
       <Bar label="Vida" current={pet.hp_current} max={pet.hp_max} tone="hp" />
+      {!profano && pet.creatures?.damage && <p className="text-sm"><b className="text-gold-300">Ataca:</b> {pet.creatures.damage}</p>}
       {!profano && pet.creatures?.peculiarity && <p className="text-xs text-parch-500">{pet.creatures.peculiarity}</p>}
       {gm && profano && pet.creatures?.contract && <p className="whitespace-pre-line text-xs text-parch-500">{pet.creatures.contract}</p>}
       {gm && (

@@ -101,7 +101,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
   }
   // pets: animais e profanos do bestiário anexados à ficha (o dono só vê; o contrato é só do Mestre)
   const [{ data: pt }, { data: an }] = await Promise.all([
-    sb.from("character_pets").select(`id,name,level,hp_current,hp_max,creatures(name,peculiarity,periculosidade${gm ? ",contract" : ""})`).eq("character_id", cid).order("created_at"),
+    sb.from("character_pets").select(`id,name,level,hp_current,hp_max,creatures(name,peculiarity,damage,periculosidade${gm ? ",contract" : ""})`).eq("character_id", cid).order("created_at"),
     gm ? sb.from("creatures").select("id,name,category,base_hp,periculosidade").in("category", ["animal", "profano"]).neq("status", "archived").or(`campaign_id.is.null,campaign_id.eq.${id}`).order("name") : Promise.resolve({ data: [] }),
   ]);
   const pets = (pt ?? []) as unknown as Pet[];

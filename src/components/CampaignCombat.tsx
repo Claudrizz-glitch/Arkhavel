@@ -47,7 +47,7 @@ export async function CampaignCombat({ campaignId }: { campaignId: string }) {
   // animais do bestiário no combate (só o Mestre)
   const [{ data: an }, { data: op }] = gm && active.length ? await Promise.all([
     sb.from("encounter_animals").select("*").in("encounter_id", active.map((e) => e.id)).order("created_at").order("name"),
-    sb.from("creatures").select("id,name,base_hp,peculiarity").eq("category", "animal").neq("status", "archived").not("base_hp", "is", null).or(`campaign_id.is.null,campaign_id.eq.${campaignId}`).order("name"),
+    sb.from("creatures").select("id,name,base_hp,peculiarity,damage").eq("category", "animal").neq("status", "archived").not("base_hp", "is", null).or(`campaign_id.is.null,campaign_id.eq.${campaignId}`).order("name"),
   ]) : [{ data: [] }, { data: [] }];
   const animals = (an ?? []) as CombatAnimal[]; const options = (op ?? []) as AnimalOption[];
   if (!gm && active.length === 0) return null;
