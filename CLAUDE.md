@@ -177,8 +177,7 @@ apóstrofo do caminho "MVP's" quebra o carregador de ícones do Next; original e
 Cards grandes: componente Collapsible (limite de ~26 rem, fade e botão "Mostrar tudo/Recolher"; só aparece se o conteúdo passar do limite).
 Já aplicado em Card (ui.tsx), tópicos de /regras, Enredo (NotesManager) e cards de texto da ficha (SheetTextCards).
 Grades de cards (2026-11-27): cards curtos (raças, início, bênçãos, listas de fichas) com a mesma altura em cada linha;
-catálogos usam o componente Masonry, num único bloco contínuo.
-Sem vazios ao abrir um card (2026-12-07): o Masonry usa a altura real e redistribui os cards seguintes (sem travar colunas).
-Não montar tela com duas colunas independentes (`lg:col-span-*`) nem barra lateral: usar Masonry (Visão geral, Turnos,
-Painel, Enredo) ou uma coluna só (Fichas, Diário). Na ficha (SheetGrid), só Retrato, sangramentos e contrato ficam lado a lado. Não usar `grid items-start` em grade de
+catálogos e a ficha (alturas muito diferentes) usam o componente Masonry, num único bloco contínuo.
+Na ficha o limite de altura vale sempre (`Card scroll`: rola dentro do card, sem "Mostrar tudo"). O Mestre recusou cards
+em largura total (2026-12-07): manter duas colunas. Não usar `grid items-start` em grade de
 cards: deixa buracos entre as linhas.

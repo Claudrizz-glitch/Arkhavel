@@ -27,16 +27,16 @@ export default async function Diario({ params, searchParams }: { params: Promise
   const hint = "Aceita **negrito**, ## títulos, - listas e imagens numa linha própria: ![legenda](/img/…).";
 
   return (
-    <div className="space-y-4">
-      <nav aria-label="Sessões" className="card">
+    <div className="grid gap-4 lg:grid-cols-4">
+      <nav aria-label="Sessões" className="card space-y-1 lg:col-span-1">
         <h2 className="card-title">Sessões</h2>
         {started.length === 0 ? <p className="text-sm text-parch-500">Nenhuma sessão iniciada.</p> : (
-          <ul className="flex flex-wrap gap-2 text-sm">{started.map((x) => (
+          <ul className="space-y-1 text-sm">{started.map((x) => (
             <li key={x.id}><Link href={`${base}?s=${x.id}`} aria-current={x.id === sel?.id ? "page" : undefined}
               className={`block rounded-md px-2 py-1 no-underline ${x.id === sel?.id ? "bg-gold-600/30 text-gold-300" : "text-parch-300 hover:bg-ink-700"}`}>
               {name(x)}<span className="block text-xs text-parch-500">{x.date_label}</span></Link></li>))}</ul>)}
       </nav>
-      <div className="space-y-4">
+      <div className="space-y-4 lg:col-span-3">
         {gm && (
           <NextSession key={draft?.id ?? "novo"} campaignId={id} base={base} title={draft?.title ?? ""} script={draft ? gmOf(draft.id)?.script ?? "" : ""} nextNumber={nextNumber} />)}
         {!sel ? <Empty>{gm ? "Escreva o roteiro acima e clique em “Iniciar próxima sessão”." : "O Mestre ainda não iniciou nenhuma sessão."}</Empty> : (

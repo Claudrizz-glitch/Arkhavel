@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Collapsible } from "./Collapsible";
 
-export function Card({ title, children, className = "", actions }: { title?: string; children: ReactNode; className?: string; actions?: ReactNode }) {
+export function Card({ title, children, className = "", actions, scroll }: { title?: string; children: ReactNode; className?: string; actions?: ReactNode; scroll?: boolean }) {
   return (
     <section className={`card ${className}`}>
       {(title || actions) && (
@@ -11,7 +11,7 @@ export function Card({ title, children, className = "", actions }: { title?: str
           {actions}
         </div>
       )}
-      <Collapsible>{children}</Collapsible>
+      <Collapsible scroll={scroll}>{children}</Collapsible>
     </section>
   );
 }

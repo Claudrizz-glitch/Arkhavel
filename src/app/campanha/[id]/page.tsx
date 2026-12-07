@@ -2,7 +2,6 @@ import { campaignContext } from "@/lib/data";
 import { Card, Empty, Bar, StatusBadge } from "@/components/ui";
 import { CampaignCards, CampaignInfoButton, type CampaignCard } from "@/components/CampaignEdit";
 import { Markdown } from "@/components/Markdown";
-import { Masonry } from "@/components/Masonry";
 import { SettingsForm } from "@/components/CampaignForms";
 import { dateLabel, eclipseLabel, fictionalDate } from "@/lib/format";
 import Link from "next/link";
@@ -26,48 +25,51 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
   const { data: cd } = await sb.from("campaign_cards").select("*").eq("campaign_id", id).is("session_id", null).order("sort_order").order("created_at");
   const cards = ((cd ?? []) as CampaignCard[]).filter((c) => gm || c.visible);
   return (
-    <Masonry maxCols={2} items={[
-      { key: "estado", node: (
+    <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="space-y-4 lg:col-span-2">
         <Card title="Estado da campanha" actions={gm ? <CampaignInfoButton campaignId={id} name={campaign.name} description={campaign.description ?? ""} label="✎ Editar" /> : undefined}>
           <div className="text-sm text-parch-300"><Markdown source={campaign.description || "Sem descrição."} /></div>
           {(() => { const fd = fictionalDate(campaign.current_turn, campaign.turn_seconds, campaign.calendar_config); return (<>
             <p className="mt-3 text-sm">Data de Arkhavel: <b className="text-gold-300">{dateLabel(fd)}</b> · {fd.time}</p>
             <p className="mt-1 text-sm text-parch-300">{eclipseLabel(fd)} · turno {sessionTurn}{sessionNumber ? ` da sessão ${sessionNumber}` : ""} (1 turno = {campaign.turn_seconds} s)</p></>); })()}
         </Card>
-      ) },
-      ...(gm || cards.length ? [{ key: "cards", node: <div className="space-y-4"><CampaignCards campaignId={id} cards={cards} gm={gm} /></div> }] : []),
-      ...(gm && pend.length > 0 ? [{ key: "pendentes", node: (
-        <Card title={`Fichas aguardando aprovação (${pend.length})`}>
+        <CampaignCards campaignId={id} cards={cards} gm={gm} />
+        {gm && pend.length > 0 && (
+          <Card title={`Fichas aguardando aprovação (${pend.length})`}>
             <ul className="space-y-1">{pend.map((s) => <li key={s.id}><Link href={`/campanha/${id}/fichas/${s.id}`}>{s.name}</Link> <span className="text-xs text-parch-500">— {names.get(s.owner_id ?? "") ?? "jogador"}</span></li>)}</ul>
           </Card>
-      ) }] : []),
-      ...(gm ? [{ key: "convite", node: <Card title="Convite"><p className="text-sm text-parch-300">Envie este código aos jogadores:</p><p className="mt-2 select-all rounded bg-ink-900 p-2 text-center font-mono text-lg tracking-widest text-gold-300">{campaign.invite_code}</p></Card> }] : []),
-      { key: "personagens", node: (
+        )}
         <Card title={gm ? "Personagens em jogo" : "Meus personagens ativos"}>
           {active.length === 0 ? <Empty>Nenhum personagem ativo no momento.</Empty> : (
             <ul className="grid gap-3 sm:grid-cols-2">{active.map((s) => (
               <li key={s.id} className="rounded-md border border-ink-600 p-3">
-                <Link href={`/campanha/${id}/fichas/${s.id}`} className="font-display text-lg no-underline">{s.name}</Link>
-                <p className="mb-2 text-xs text-parch-500">Nível {s.level} · {s.race_slug}{s.kind === "mestre" ? " · NPC (privado)" : ""}</p>
+                <div className="mb-2 flex items-start gap-3">
+                  {s.portrait_url && <img src={s.portrait_url} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-md border border-gold-600/30 object-cover object-top" />}
+                  <div className="min-w-0">
+                    <Link href={`/campanha/${id}/fichas/${s.id}`} className="font-display text-lg no-underline">{s.name}</Link>
+                    <p className="text-xs text-parch-500">Nível {s.level} · {s.race_slug}{s.kind === "mestre" ? " · NPC (privado)" : ""}</p>
+                  </div>
+                </div>
                 <div className="space-y-2"><Bar label="Vida" current={s.hp_current} max={s.max_hp} tone="hp" /><Bar label="Mana" current={s.mana_current} max={s.max_mana} tone="mana" /></div>
               </li>))}</ul>)}
         </Card>
-      ) },
-      { key: "membros", node: (
+        {gm && gaps && gaps.length > 0 && (
+          <Card title={`Regras incompletas (${gaps.length})`}>
+            <p className="mb-2 text-xs text-parch-500">Lacunas do documento oficial — nenhum valor foi inventado para elas.</p>
+            <ul className="space-y-2 text-sm">{gaps.map((g: { id: string; topic: string; description: string }) => <li key={g.id}><b className="text-gold-300">{g.topic}.</b> {g.description}</li>)}</ul>
+          </Card>
+        )}
+      </div>
+      <div className="space-y-4">
+        {gm && <Card title="Convite"><p className="text-sm text-parch-300">Envie este código aos jogadores:</p><p className="mt-2 select-all rounded bg-ink-900 p-2 text-center font-mono text-lg tracking-widest text-gold-300">{campaign.invite_code}</p></Card>}
         <Card title={`Membros (${members.length})`}>
           <ul className="space-y-1 text-sm">{members.map((m) => <li key={m.user_id} className="flex items-center justify-between gap-2"><span>{names.get(m.user_id) ?? "—"}{m.user_id === user.id ? " (você)" : ""}</span>
             <span className="flex items-center gap-2"><span className="badge border-ink-600">{m.role === "mestre" ? "Mestre" : "Jogador"}</span>
               {gm && m.role !== "mestre" && <RpcButton fn="remove_member" args={{ p_campaign: id, p_user: m.user_id }} label="Remover" className="btn btn-sm btn-danger" ok="Jogador removido."
                 confirm={`Remover ${names.get(m.user_id) ?? "este jogador"} da campanha? As fichas dele voltam para você como fichas reservadas. Ele pode entrar de novo com o código de convite.`} />}</span></li>)}</ul>
         </Card>
-      ) },
-      ...(gm && gaps && gaps.length > 0 ? [{ key: "lacunas", node: (
-        <Card title={`Regras incompletas (${gaps.length})`}>
-            <p className="mb-2 text-xs text-parch-500">Lacunas do documento oficial — nenhum valor foi inventado para elas.</p>
-            <ul className="space-y-2 text-sm">{gaps.map((g: { id: string; topic: string; description: string }) => <li key={g.id}><b className="text-gold-300">{g.topic}.</b> {g.description}</li>)}</ul>
-          </Card>
-      ) }] : []),
-      ...(gm ? [{ key: "config", node: <Card title="Configurações"><SettingsForm campaign={campaign} /></Card> }] : []),
-    ]} />
+        {gm && <Card title="Configurações"><SettingsForm campaign={campaign} /></Card>}
+      </div>
+    </div>
   );
 }
