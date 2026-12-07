@@ -2,7 +2,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Msg, useRpc } from "./client";
-import type { Race, Variant } from "@/lib/types";
+import type { Creature, Race, Variant } from "@/lib/types";
+
+const ROMAN = ["I", "II", "III", "IV", "V"];
 
 export function JoinCampaignForm() {
   const { run, busy, msg } = useRpc(); const router = useRouter(); const [code, setCode] = useState("");
@@ -47,7 +49,7 @@ function RaceFields({ races, variants, onRace, race }: { races: Race[]; variants
       <div><label className="label" htmlFor="race">Raça</label>
         <select id="race" name="race" className="input" value={race} onChange={(e) => onRace(e.target.value)} required>{races.map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}</select></div>
       {vs.length > 0 && (<div><label className="label" htmlFor="variant">Variante</label>
-        <select id="variant" name="variant" className="input" defaultValue=""><option value="">— nenhuma —</option>{vs.map((v) => <option key={v.slug} value={v.slug}>{v.name}</option>)}</select></div>)}
+        <select key={race} id="variant" name="variant" className="input" defaultValue=""><option value="">— nenhuma —</option>{vs.map((v) => <option key={v.slug} value={v.slug}>{v.name}</option>)}</select></div>)}
     </>
   );
 }
@@ -70,21 +72,57 @@ export function CreateSheetForm({ campaignId, races, variants, limit, used }: { 
     </form>
   );
 }
-/** Mestre: ficha privada de NPC (nunca aparece para jogadores). */
-export function CreateNpcForm({ campaignId, races, variants }: { campaignId: string; races: Race[]; variants: Variant[] }) {
+/** Mestre: ficha privada de NPC (nunca aparece para jogadores).
+ *  Profano: escolhe um do bestiário (o contrato dele vai para a ficha) ou "Original", com contrato único. */
+export function CreateNpcForm({ campaignId, races, variants, creatures }: { campaignId: string; races: Race[]; variants: Variant[]; creatures: Creature[] }) {
   const { run, busy, msg } = useRpc(); const router = useRouter(); const [race, setRace] = useState(races[0]?.slug ?? "");
+  const [creatureId, setCreatureId] = useState(""); const [name, setName] = useState(""); const [title, setTitle] = useState("");
+  const profane = race === "profano";
+  const creature = profane ? creatures.find((c) => c.id === creatureId) : undefined;
+  const titleOf = (c?: Creature) => (c?.periculosidade ? `Periculosidade ${ROMAN[c.periculosidade - 1]}` : "");
+  function pick(id: string) {
+    const next = creatures.find((c) => c.id === id);
+    // preenche nome e epíteto, sem apagar o que o Mestre escreveu
+    if (!name || name === creature?.name) setName(next?.name ?? "");
+    if (!title || title === titleOf(creature)) setTitle(titleOf(next));
+    setCreatureId(id);
+  }
   return (
     <form className="space-y-2" onSubmit={async (e) => {
       e.preventDefault(); const f = new FormData(e.currentTarget);
-      const r = await run("create_npc_sheet", { p_campaign: campaignId, p_name: String(f.get("name")), p_race: race, p_variant: String(f.get("variant") ?? "") || null, p_level: Number(f.get("level")), p_title: String(f.get("title") ?? ""), p_description: String(f.get("description") ?? "") });
+      const text = (k: string) => String(f.get(k) ?? "");
+      const original = profane && !creature;
+      const r = await run("create_npc_sheet", {
+        p_campaign: campaignId, p_name: name, p_race: race, p_variant: text("variant") || null, p_level: Number(f.get("level")),
+        p_title: title, p_description: text("description"), p_creature: creature?.id ?? null,
+        p_contract_name: original ? text("contractName") || null : null, p_contract: original ? text("contract") || null : null,
+        p_periculosidade: original && text("periculosidade") ? Number(text("periculosidade")) : null });
       if (r.ok) router.push(`/campanha/${campaignId}/fichas/${r.data}`);
     }}>
       <div className="grid gap-2 sm:grid-cols-2">
-        <div><label className="label" htmlFor="nn">Nome</label><input id="nn" name="name" className="input" required maxLength={120} /></div>
-        <div><label className="label" htmlFor="nt">Epíteto / linha de apresentação</label><input id="nt" name="title" className="input" /></div>
-        <RaceFields races={races} variants={variants} race={race} onRace={setRace} />
+        <RaceFields races={races} variants={variants} race={race} onRace={(v) => { setRace(v); setCreatureId(""); }} />
+        {profane && (
+          <div><label className="label" htmlFor="ncr">Profano</label>
+            <select id="ncr" className="input" value={creatureId} onChange={(e) => pick(e.target.value)}>
+              <option value="">Original (único)</option>
+              {creatures.map((c) => <option key={c.id} value={c.id}>{c.name}{c.periculosidade ? ` — ${ROMAN[c.periculosidade - 1]}` : ""}</option>)}
+            </select></div>)}
+        <div><label className="label" htmlFor="nn">Nome</label><input id="nn" className="input" required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div><label className="label" htmlFor="nt">Epíteto / linha de apresentação</label><input id="nt" className="input" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
         <div><label className="label" htmlFor="nl">Nível (1–21)</label><input id="nl" name="level" type="number" min={1} max={21} defaultValue={1} className="input" required /></div>
       </div>
+      {creature && (
+        <div className="rounded-md border border-ink-600 p-2 text-sm">
+          <b className="text-gold-300">{creature.contract_name || `Contrato — ${creature.name}`}</b>
+          <p className="mt-1 whitespace-pre-line text-parch-300">{creature.contract || "Sem contrato escrito no bestiário."}</p>
+        </div>)}
+      {profane && !creature && (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <div><label className="label" htmlFor="ncn">Nome do contrato</label><input id="ncn" name="contractName" className="input" maxLength={120} /></div>
+          <div><label className="label" htmlFor="npe">Periculosidade</label>
+            <select id="npe" name="periculosidade" className="input" defaultValue=""><option value="">—</option>{ROMAN.map((r, i) => <option key={r} value={i + 1}>{r}</option>)}</select></div>
+          <div className="sm:col-span-2"><label className="label" htmlFor="nct">Contrato</label><textarea id="nct" name="contract" className="input" rows={3} /></div>
+        </div>)}
       <div><label className="label" htmlFor="nd">Descrição</label><textarea id="nd" name="description" className="input" rows={2} /></div>
       <button className="btn btn-primary" disabled={busy}>Gerar ficha privada</button><Msg m={msg} />
     </form>

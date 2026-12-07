@@ -8,6 +8,7 @@ import Link from "next/link";
 import { RpcButton } from "@/components/client";
 import type { Member, Sheet } from "@/lib/types";
 import { visibleSheets } from "@/lib/preview";
+import { sheetGroups } from "@/lib/sheet-groups";
 
 export default async function Visao({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -43,9 +44,10 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
             <ul className="space-y-1">{pend.map((s) => <li key={s.id}><Link href={`/campanha/${id}/fichas/${s.id}`}>{s.name}</Link> <span className="text-xs text-parch-500">— {names.get(s.owner_id ?? "") ?? "jogador"}</span></li>)}</ul>
           </Card>
         )}
-        <Card title={gm ? "Personagens em jogo" : "Meus personagens ativos"}>
-          {active.length === 0 ? <Empty>Nenhum personagem ativo no momento.</Empty> : (
-            <ul className="grid gap-3 sm:grid-cols-2">{active.map((s) => (
+        {(gm ? sheetGroups(active).filter((g) => g.sheets.length > 0) : [{ key: "meus", title: "Meus personagens ativos", sheets: active }]).map((g) => (
+          <Card key={g.key} title={gm ? `${g.title} (${g.sheets.length})` : g.title}>
+            {g.sheets.length === 0 ? <Empty>Nenhum personagem ativo no momento.</Empty> : (
+              <ul className="grid gap-3 sm:grid-cols-2">{g.sheets.map((s) => (
               <li key={s.id} className="rounded-md border border-ink-600 p-3">
                 <div className="mb-2 flex items-start gap-3">
                   {s.portrait_url && <img src={s.portrait_url} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-md border border-gold-600/30 object-cover object-top" />}
@@ -56,7 +58,8 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
                 </div>
                 <div className="space-y-2"><Bar label="Vida" current={s.hp_current} max={s.max_hp} tone="hp" /><Bar label="Mana" current={s.mana_current} max={s.max_mana} tone="mana" /></div>
               </li>))}</ul>)}
-        </Card>
+          </Card>))}
+        {gm && active.length === 0 && <Card title="Personagens em jogo"><Empty>Nenhum personagem ativo no momento.</Empty></Card>}
         {gm && gaps && gaps.length > 0 && (
           <Card title={`Regras incompletas (${gaps.length})`}>
             <p className="mb-2 text-xs text-parch-500">Lacunas do documento oficial — nenhum valor foi inventado para elas.</p>

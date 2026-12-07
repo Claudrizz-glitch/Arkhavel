@@ -44,6 +44,9 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
     sb.from("bleeding_grades").select("*").order("grade"),
   ]);
   const race = (rc ?? null) as Race | null; const variant = (vr ?? null) as Variant | null;
+  // profano ligado ao bestiário (a visão v_characters não traz a ligação)
+  const { data: link } = sheet.race_slug === "profano" ? await sb.from("characters").select("creatures(name)").eq("id", cid).maybeSingle() : { data: null };
+  const creatureName = (link as unknown as { creatures: { name: string } | null } | null)?.creatures?.name;
   const ctx: RaceCtx = { name: race?.name ?? sheet.race_slug, canCast: race?.can_cast ?? true, featBonus: race?.feat_bonus ?? 0, immuneSupernatural: race?.immune_supernatural ?? false, physicalIgnored: race?.physical_attacks_ignored ?? false, manaIsLife: race?.mana_is_life ?? false };
   const shared = ctx.manaIsLife && sheet.hp_current === null;
   const bleedings = (bl0 ?? []) as Bleeding[]; const lethal = bleedings.some((b) => b.active && b.grade === 8);
@@ -106,7 +109,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-3xl"><EditableField sheet={sheet} field="name" gm={gm} /></h1>
-            <p className="mt-1 text-sm text-parch-500">{ctx.name}{sheet.progression_slug === "druida_puro" && sheet.race_slug !== "druida_puro" ? ` (origem: ${sheet.race_slug})` : ""}{variant ? ` · ${variant.name}` : sheet.variant_slug ? ` · ${sheet.variant_slug}` : ""} · {sheet.kind === "mestre" ? (sheet.player_template ? "Ficha de jogador reservada (com o Mestre)" : "NPC privado do Mestre") : `Jogador: ${owner?.display_name ?? "—"}`}</p>
+            <p className="mt-1 text-sm text-parch-500">{ctx.name}{sheet.progression_slug === "druida_puro" && sheet.race_slug !== "druida_puro" ? ` (origem: ${sheet.race_slug})` : ""}{variant ? ` · ${variant.name}` : sheet.variant_slug ? ` · ${sheet.variant_slug}` : ""}{creatureName ? ` · ${creatureName}` : ""} · {sheet.kind === "mestre" ? (sheet.player_template ? "Ficha de jogador reservada (com o Mestre)" : "NPC privado do Mestre") : `Jogador: ${owner?.display_name ?? "—"}`}</p>
           </div>
           <div className="text-right"><StatusBadge status={sheet.status} />
             {sheet.status === "pendente" && !gm && <p className="mt-1 max-w-[16rem] text-xs text-amber-300">O Mestre precisa revisar e ativar esta ficha antes do uso.</p>}

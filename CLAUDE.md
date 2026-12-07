@@ -189,3 +189,12 @@ Limite (2026-12-07): cards recolhem com "Mostrar tudo" só se passarem do limite
 usa a altura real: ao abrir um card, os seguintes vão para a coluna com espaço. O Mestre recusou cards em largura total e
 rolagem dentro do card: manter duas colunas com "Mostrar tudo". Não usar `grid items-start` em grade de
 cards: deixa buracos entre as linhas.
+
+## Profanos e subcategorias de NPC (2026-12-07, migração 0050)
+- Todo profano segue a tabela do Profano (máx. 83 de Vida no nível 21): para mais Vida, aumentar o nível, nunca somar
+  modificador de Vida. Periculosidade e habilidades principais vêm do contrato; habilidades de contrato podem passar da
+  tabela (ex.: Retornado faminto ganha +15 de Vida por refeição).
+- Contrato de cada profano: creatures.contract / contract_name (editável no card do Bestiário; textos só no banco).
+  create_npc_sheet com p_creature copia o contrato para a ficha e grava characters.creature_id; sem criatura
+  ("Original"), o Mestre escreve um contrato único.
+- Druída Puro: variante disponível só na criação de NPC; convert_progression sempre dá a Semente da Natureza consumida.

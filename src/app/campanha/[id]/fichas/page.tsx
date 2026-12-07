@@ -2,8 +2,9 @@ import Link from "next/link";
 import { campaignContext } from "@/lib/data";
 import { Card, Empty, StatusBadge, Bar } from "@/components/ui";
 import { CreateNpcForm, CreateSheetForm } from "@/components/CampaignForms";
-import type { Race, Sheet, Variant } from "@/lib/types";
+import type { Creature, Race, Sheet, Variant } from "@/lib/types";
 import { visibleSheets } from "@/lib/preview";
+import { sheetGroups } from "@/lib/sheet-groups";
 
 export default async function Fichas({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ s?: string; k?: string }> }) {
   const { id } = await params; const { s, k } = await searchParams;
@@ -13,18 +14,17 @@ export default async function Fichas({ params, searchParams }: { params: Promise
     sb.from("v_characters").select("*").eq("campaign_id", id).order("name"),
     sb.from("races").select("*").order("name"), sb.from("race_variants").select("*").order("name"),
   ]);
+  // profanos do bestiário, para gerar a ficha com o contrato (só o Mestre cria NPC)
+  const { data: cr } = gm ? await sb.from("creatures").select("*").eq("category", "profano").neq("status", "archived").or(`campaign_id.is.null,campaign_id.eq.${id}`).order("name") : { data: [] };
   const all = visibleSheets((sh ?? []) as Sheet[], preview);
   const selectable = ((rs ?? []) as Race[]).filter((r) => r.slug !== "druida_puro");
   let list = all;
   if (s) list = list.filter((x) => x.status === s);
   if (k === "reservada") list = list.filter((x) => x.kind === "mestre" && x.player_template);
-  else if (k) list = list.filter((x) => x.kind === k && !(k === "mestre" && x.player_template));
+  else if (k === "npcs" || k === "profanos") list = sheetGroups(list).find((g) => g.key === k)!.sheets;
   const mine = all.filter((x) => x.owner_id === user.id);
   const order = { pendente: 0, ativa: 1, morta: 2 } as const;
   list = [...list].sort((a, b) => order[a.status] - order[b.status] || a.name.localeCompare(b.name));
-  // Jogadores = fichas de jogador (inclui as reservadas com o Mestre); NPCs = fichas privadas do Mestre.
-  const isNpc = (x: Sheet) => x.kind === "mestre" && !x.player_template;
-  const players = list.filter((x) => !isNpc(x)); const npcs = list.filter(isNpc);
   return (
     <div className="grid items-start gap-4 lg:grid-cols-3">
       <div className="space-y-4 lg:col-span-2">
@@ -32,21 +32,21 @@ export default async function Fichas({ params, searchParams }: { params: Promise
           <p className="flex flex-wrap gap-2 text-sm">
             {[["", "Todas"], ["pendente", "Pendentes"], ["ativa", "Ativas"], ["morta", "Mortas"]].map(([v, l]) => (
               <Link key={v} href={`/campanha/${id}/fichas${v ? `?s=${v}` : ""}`} className={`badge no-underline ${(s ?? "") === v ? "border-gold-400" : "border-ink-600"}`}>{l}</Link>))}
-            <Link href={`/campanha/${id}/fichas?k=mestre`} className={`badge no-underline ${k === "mestre" ? "border-gold-400" : "border-ink-600"}`}>Só NPCs</Link>
+            <Link href={`/campanha/${id}/fichas?k=npcs`} className={`badge no-underline ${k === "npcs" ? "border-gold-400" : "border-ink-600"}`}>Só NPCs</Link>
+            <Link href={`/campanha/${id}/fichas?k=profanos`} className={`badge no-underline ${k === "profanos" ? "border-gold-400" : "border-ink-600"}`}>Só profanos</Link>
             <Link href={`/campanha/${id}/fichas?k=reservada`} className={`badge no-underline ${k === "reservada" ? "border-gold-400" : "border-ink-600"}`}>Fichas de jogador reservadas</Link>
           </p>
         )}
         {list.length === 0 ? <Empty>{gm ? "Nenhuma ficha encontrada. Crie um NPC ao lado ou aguarde os jogadores criarem fichas." : "Você ainda não tem fichas. Crie a primeira ao lado — o Mestre a revisará e ativará."}</Empty> : gm ? (
           <>
-            <section aria-labelledby="sec-jogadores"><h2 id="sec-jogadores" className="mb-2 text-lg">Jogadores <span className="text-sm text-parch-500">({players.length})</span></h2>
-              {players.length === 0 ? <Empty>Nenhuma ficha de jogador neste filtro.</Empty> : <SheetGrid sheets={players} campaignId={id} gm={gm} />}</section>
-            <section aria-labelledby="sec-npcs"><h2 id="sec-npcs" className="mb-2 text-lg">NPCs e criaturas <span className="text-sm text-parch-500">({npcs.length})</span></h2>
-              {npcs.length === 0 ? <Empty>Nenhum NPC neste filtro.</Empty> : <SheetGrid sheets={npcs} campaignId={id} gm={gm} />}</section>
+            {sheetGroups(list).filter((g) => g.sheets.length > 0).map((g) => (
+              <section key={g.key} aria-labelledby={`sec-${g.key}`}><h2 id={`sec-${g.key}`} className="mb-2 text-lg">{g.title} <span className="text-sm text-parch-500">({g.sheets.length})</span></h2>
+                <SheetGrid sheets={g.sheets} campaignId={id} gm={gm} /></section>))}
           </>
         ) : <SheetGrid sheets={list} campaignId={id} gm={gm} />}
       </div>
       <div>
-        {gm ? <Card title="Novo NPC / criatura (privado)"><CreateNpcForm campaignId={id} races={selectable} variants={((vs ?? []) as Variant[]).filter((v) => v.slug !== "druida_puro")} /></Card>
+        {gm ? <Card title="Novo NPC / criatura (privado)"><CreateNpcForm campaignId={id} races={selectable} variants={(vs ?? []) as Variant[]} creatures={(cr ?? []) as Creature[]} /></Card>
           : <Card title="Nova ficha"><CreateSheetForm campaignId={id} races={selectable.filter((r) => r.slug !== "druida_puro")} variants={((vs ?? []) as Variant[]).filter((v) => v.slug !== "druida_puro")} limit={campaign.max_sheets_per_player} used={mine.length} /></Card>}
       </div>
     </div>
