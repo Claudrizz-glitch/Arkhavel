@@ -105,6 +105,12 @@ sangramentos e absorções; relógio e turno; sessões com roteiro; cards; comba
 sheet_snapshots (apontam para as fichas originais). Conteúdo com campaign_id (itens, feitiços etc.) não é copiado: as fichas
 copiadas usam os mesmos registros. Botão "⧉ Duplicar" no cabeçalho da campanha (DuplicateCampaignButton).
 
+## Combate na Visão geral (2026-12-07, migração 0049)
+A aba Turnos saiu (rotas antigas redirecionam). Tempo no topo da campanha (HeaderTime); combate na Visão geral
+(CampaignCombat): "Iniciar combate" abre o formulário em janela; cada participante tem dano, cura, Mana, feitiço e
+"Vida máx." (CombatQuick; adjust_max_hp). Fichas de criatura: raça profano, nível 14, Vida ajustada por modificador;
+ataques e brecha em special_combat_notes.
+
 ## Membros e defesas (2026-11-16)
 remove_member(campanha, usuário): só o Mestre; as fichas do jogador voltam ao Mestre como reservadas. defense_wear: armaduras e
 escudos perdem 1d4 de mitigação por uso (estado em character_items.state.mit). Todas as lacunas de regra (rule_gaps) estão resolvidas.

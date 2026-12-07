@@ -3,6 +3,7 @@ import { Card, Empty, Bar, StatusBadge } from "@/components/ui";
 import { CampaignCards, CampaignInfoButton, type CampaignCard } from "@/components/CampaignEdit";
 import { Markdown } from "@/components/Markdown";
 import { SettingsForm } from "@/components/CampaignForms";
+import { CampaignCombat } from "@/components/CampaignCombat";
 import { dateLabel, eclipseLabel, fictionalDate } from "@/lib/format";
 import Link from "next/link";
 import { RpcButton } from "@/components/client";
@@ -25,6 +26,8 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
   const { data: cd } = await sb.from("campaign_cards").select("*").eq("campaign_id", id).is("session_id", null).order("sort_order").order("created_at");
   const cards = ((cd ?? []) as CampaignCard[]).filter((c) => gm || c.visible);
   return (
+    <div className="space-y-4">
+    <CampaignCombat campaignId={id} />
     <div className="grid items-start gap-4 lg:grid-cols-3">
       <div className="space-y-4 lg:col-span-2">
         <Card title="Estado da campanha" actions={gm ? <CampaignInfoButton campaignId={id} name={campaign.name} description={campaign.description ?? ""} label="✎ Editar" /> : undefined}>
@@ -70,6 +73,7 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
         </Card>
         {gm && <Card title="Configurações"><SettingsForm campaign={campaign} /></Card>}
       </div>
+    </div>
     </div>
   );
 }

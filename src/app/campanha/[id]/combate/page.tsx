@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
-// Combate e Tempo foram unidos na seção Turnos.
+// Turnos, Combate e Tempo agora ficam na Visão geral e no topo da campanha.
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  redirect(`/campanha/${id}/turnos`);
+  redirect(`/campanha/${id}`);
 }

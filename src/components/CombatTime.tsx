@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Msg, newKey, useRpc } from "./client";
 import { Modal } from "./edit/Modal";
 import { Bar } from "./ui";
+import { QuickActions, type CombatSpells } from "./CombatQuick";
 import type { Encounter, Participant, Sheet } from "@/lib/types";
 
 /* ---------- avançar turno ---------- */
@@ -46,7 +47,7 @@ export function TimePanel({ campaignId, turn, turnSeconds, sessionStart = 0, ses
 }
 
 /* ---------- encontros ---------- */
-export function CreateEncounterForm({ campaignId, sheets }: { campaignId: string; sheets: Sheet[] }) {
+export function CreateEncounterForm({ campaignId, sheets, onDone }: { campaignId: string; sheets: Sheet[]; onDone?: () => void }) {
   const { run, busy, msg } = useRpc();
   const [sel, setSel] = useState<Record<string, { on: boolean; init: string; revealed: boolean }>>({});
   const upd = (id: string, p: Partial<{ on: boolean; init: string; revealed: boolean }>) => setSel((s) => { const base = s[id] ?? { on: false, init: "", revealed: false }; return { ...s, [id]: { ...base, ...p } }; });
@@ -56,7 +57,7 @@ export function CreateEncounterForm({ campaignId, sheets }: { campaignId: string
       e.preventDefault(); const f = new FormData(e.currentTarget);
       const parts = [...chosen].sort((a, b) => Number(sel[b.id].init || -1e9) - Number(sel[a.id].init || -1e9)).map((s) => ({ character_id: s.id, initiative: sel[s.id].init === "" ? null : Number(sel[s.id].init), revealed: sel[s.id].revealed }));
       const r = await run("create_encounter", { p_campaign: campaignId, p_name: String(f.get("name") ?? ""), p_participants: parts }, "Encontro criado.");
-      if (r.ok) setSel({});
+      if (r.ok) { setSel({}); onDone?.(); }
     }}>
       <div><label className="label" htmlFor="en">Nome do encontro</label><input id="en" name="name" className="input" placeholder="Emboscada na estrada" /></div>
       <fieldset><legend className="label">Participantes</legend>
@@ -74,6 +75,17 @@ export function CreateEncounterForm({ campaignId, sheets }: { campaignId: string
 }
 
 type PRow = Participant & { sheet?: Sheet };
+
+/** Botão que abre o formulário de novo encontro numa janela: ele só ocupa espaço quando é usado. */
+export function NewEncounterButton({ campaignId, sheets, label = "⚔ Iniciar combate", className = "btn btn-primary" }: { campaignId: string; sheets: Sheet[]; label?: string; className?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className={className} onClick={() => setOpen(true)}>{label}</button>
+      {open && <Modal title="Novo encontro" onClose={() => setOpen(false)}><CreateEncounterForm campaignId={campaignId} sheets={sheets} onDone={() => setOpen(false)} /></Modal>}
+    </>
+  );
+}
 /** Nome, rodada, reabrir e excluir um combate (também os já encerrados). */
 export function EncounterAdmin({ encounter }: { encounter: Encounter }) {
   const { run, busy, msg } = useRpc(); const [open, setOpen] = useState(false);
@@ -135,8 +147,9 @@ function AddParticipant({ encounterId, sheets }: { encounterId: string; sheets: 
   );
 }
 
-export function EncounterBoard({ encounter, parts, gm, sheets = [] }: { encounter: Encounter; parts: PRow[]; gm: boolean; sheets?: Sheet[] }) {
+export function EncounterBoard({ encounter, parts, gm, sheets = [], spellsBy = {} }: { encounter: Encounter; parts: PRow[]; gm: boolean; sheets?: Sheet[]; spellsBy?: Record<string, CombatSpells> }) {
   const { run, busy, msg } = useRpc();
+  const [tools, setTools] = useState<string | null>(null);
   const sorted = useMemo(() => [...parts].sort((a, b) => a.position - b.position), [parts]);
   const active = encounter.status === "ativo";
   async function reorder(from: number, to: number) {
@@ -155,28 +168,32 @@ export function EncounterBoard({ encounter, parts, gm, sheets = [] }: { encounte
             <button className="btn btn-danger" disabled={busy} onClick={async () => { if (window.confirm("Encerrar o encontro? Vida e Mana NÃO são restauradas.")) await run("end_encounter", { p_encounter: encounter.id }, "Encontro encerrado."); }}>Encerrar</button>
           </div>)}
       </div>
-      {gm && <p className="text-xs text-parch-500">“Próximo da ordem” só move o ponteiro de iniciativa. O tempo da campanha avança apenas em <b>Passar o tempo</b>, para nunca avançar duas vezes.</p>}
       {sorted.length === 0 ? <p className="text-sm text-parch-500">Nenhum participante visível.</p> : (
         <ol className="space-y-2">{sorted.map((p, i) => {
           const cur = active && i === encounter.current_position;
           return (
-            <li key={p.id} aria-current={cur ? "step" : undefined} className={`rounded-md border p-3 ${cur ? "border-gold-400 bg-gold-600/10" : "border-ink-600"}`}>
+            <li key={p.id} aria-current={cur ? "step" : undefined} className={`rounded-md border p-2 ${cur ? "border-gold-400 bg-gold-600/10" : "border-ink-600"}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p><span className="mr-2 text-parch-500">{i + 1}.</span><b className="font-display text-lg">{p.display_name}</b>{cur && <span className="badge ml-2 border-gold-400 text-gold-300">▶ agora</span>}{active && i === (encounter.current_position + 1) % sorted.length && sorted.length > 1 && <span className="badge ml-2 border-ink-600">próximo</span>}
                   {p.sheet ? <span className="ml-2 text-xs text-parch-500">{p.sheet.kind === "mestre" ? "NPC" : "Jogador"}</span> : null}
                   {p.initiative !== null && <span className="ml-2 text-xs text-parch-500">Inic. {p.initiative}</span>}</p>
                 {gm && active && (
                   <div className="flex flex-wrap gap-1">
+                    <button className="btn btn-sm" aria-expanded={tools === p.id} aria-label={`Organizar ${p.display_name}`} title="Organizar (ordem, nome, tirar, revelar)" onClick={() => setTools(tools === p.id ? null : p.id)}>⋯</button>
+                    {tools === p.id && <>
                     {!cur && <button className="btn btn-sm" disabled={busy} onClick={() => run("encounter_edit", { p_encounter: encounter.id, p_position: i })}>É a vez</button>}
                     <ParticipantEdit encounterId={encounter.id} p={p} />
                     <button className="btn btn-sm btn-danger" aria-label={`Tirar ${p.display_name} do combate`} title="Tirar do combate" disabled={busy} onClick={() => { if (window.confirm(`Tirar ${p.display_name} deste combate? A ficha não muda.`)) run("encounter_remove_participant", { p_encounter: encounter.id, p_character: p.character_id }); }}>✕</button>
                     <button className="btn btn-sm" aria-label="Subir na ordem" disabled={busy || i === 0} onClick={() => reorder(i, i - 1)}>▲</button>
                     <button className="btn btn-sm" aria-label="Descer na ordem" disabled={busy || i === sorted.length - 1} onClick={() => reorder(i, i + 1)}>▼</button>
                     {p.sheet?.kind === "mestre" && <button className="btn btn-sm" disabled={busy} onClick={() => run("reveal_participant", { p_encounter: encounter.id, p_character: p.character_id, p_revealed: !p.revealed })}>{p.revealed ? "Ocultar" : "Revelar"}</button>}
+                    </>}
                   </div>)}
               </div>
-              {gm && p.sheet && <div className="mt-2 grid gap-2 sm:grid-cols-2"><Bar label="Vida" current={p.sheet.hp_current} max={p.sheet.max_hp} tone="hp" /><Bar label="Mana" current={p.sheet.mana_current} max={p.sheet.max_mana} tone="mana" /></div>}
-              {gm && p.sheet?.kind === "mestre" && <p className="mt-1 text-xs text-parch-500">{p.revealed ? "Visível aos jogadores (só o nome)" : "Oculto dos jogadores"}</p>}
+              {gm && p.sheet && <div className="mt-1 grid gap-2 sm:grid-cols-2"><Bar label="Vida" current={p.sheet.hp_current} max={p.sheet.max_hp} tone="hp" /><Bar label="Mana" current={p.sheet.mana_current} max={p.sheet.max_mana} tone="mana" /></div>}
+              {gm && active && p.sheet && <QuickActions sheet={p.sheet} data={spellsBy[p.character_id]} />}
+              {gm && p.sheet?.special_combat_notes && <details className="mt-1 text-xs text-parch-500"><summary className="cursor-pointer text-gold-300">Ataques e brecha</summary><p className="mt-1 whitespace-pre-line">{p.sheet.special_combat_notes}</p></details>}
+              {gm && tools === p.id && p.sheet?.kind === "mestre" && <p className="mt-1 text-xs text-parch-500">{p.revealed ? "Visível aos jogadores (só o nome)" : "Oculto dos jogadores"}</p>}
             </li>);
         })}</ol>)}
       {gm && active && <AddParticipant encounterId={encounter.id} sheets={sheets.filter((s) => !parts.some((p) => p.character_id === s.id))} />}
