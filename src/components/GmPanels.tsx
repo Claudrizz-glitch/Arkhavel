@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { WolfPanel } from "./WolfPanel";
 import { ItemText } from "./ItemText";
+import { Masonry } from "./Masonry";
 import { BlessingTags, SpellTags } from "./Tags";
 import { GROUP_TITLES } from "@/lib/blessing-groups";
 import { OmenTable, useOmens } from "./OmenTable";
@@ -151,10 +152,10 @@ export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false }:
   return (
     <div className="space-y-3">
       {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum feitiço ou contrato geral concedido.</p> : (
-        <ul className="space-y-2">{owned.map((s) => {
+        <Masonry maxCols={2} items={owned.map((s) => {
           const isContract = s.kind === "contrato"; const why = isContract ? null : block(s); const stepOk = !s.cost_step || (Number.isInteger(invN) && invN >= s.cost_step && invN % s.cost_step === 0); const cost = s.cost_step ? (stepOk ? invN : null) : s.mana_cost; const fc = casting === s.id && rollOk && cost !== null ? featCost(cost, featRoll, race.featBonus, s.cd) : null;
-          return (
-          <li key={s.id} className="rounded-md border border-ink-600 p-3">
+          return { key: s.id, node: (
+          <div className="rounded-md border border-ink-600 p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div><b className="font-display text-lg text-gold-300">{s.name}</b> <span className="text-xs text-parch-500">{s.category}</span>{isContract && <span className="badge ml-2 border-gold-600/60">Contrato geral</span>}</div>
               <div className="flex gap-1">
@@ -180,7 +181,7 @@ export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false }:
                   : <p className="mt-2 text-parch-500">Informe o resultado do dado para calcular o custo.</p>}
                 <button className="btn btn-primary mt-2" disabled={busy || !rollOk || cost === null || (fc !== null && (sheet.mana_current ?? 0) < fc.cost)} onClick={() => confirm(s)}>Confirmar uso do feitiço</button>
               </div>)}
-          </li>); })}</ul>)}
+          </div>) }; })} />)}
       {gm && (
         <>
           <Picker label="Conceder feitiço ou contrato geral" busy={busy} items={ok.map((s) => ({ id: s.id, name: s.name, sub: `${s.category}${s.mana_cost !== null ? ` · ${s.mana_cost} mana` : ""}` }))} onPick={(id) => run("grant_spell", { p_char: sheet.id, p_spell: id, p_note: "" }, "Concedido.")} />
@@ -204,14 +205,14 @@ export function BlessingsSection({ sheet, owned, catalog, gm, rights, groupNames
     <div className="space-y-3">
       <p className="text-sm">Bênçãos fragmentadas: <b>{commons}</b> de <b>{rights}</b> slot(s) por nível. <span className="text-xs text-parch-500">A extra do grupo é concedida automaticamente ao completar todas as comuns do grupo e não conta no limite. Bênçãos Completas (Arcanos e Bispos) não ocupam slot.</span></p>
       {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhuma bênção concedida.</p> : (
-        <ul className="space-y-2">{owned.map((b) => (
-          <li key={b.id} className="flex items-start justify-between gap-2 rounded-md border border-ink-600 p-3">
+        <Masonry maxCols={2} items={owned.map((b) => ({ key: b.id, node: (
+          <div className="flex items-start justify-between gap-2 rounded-md border border-ink-600 p-3">
             <div><b className="font-display text-gold-300">{b.name}</b> <span className="badge ml-1 border-ink-600">{groupNames[b.grp] ?? b.grp}</span>{b.complete ? <span className="badge ml-1 border-arcane-500 text-arcane-400">☀ Completa</span> : b.is_extra && <span className="badge ml-1 border-gold-400 text-gold-300">✦ Extra automática</span>}
               <div className="mt-1"><BlessingTags b={b} /></div>
               <p className="text-sm text-parch-300">{b.effect || b.description}</p>
               {b.complete && b.completeText && <p className="mt-2 whitespace-pre-line rounded-md border border-arcane-500/50 bg-ink-900 p-2 text-sm text-parch-100"><b className="text-arcane-400">☀ Como Bênção Completa:</b> {b.completeText}</p>}</div>
             {gm && (!b.is_extra || b.complete) && <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(`Remover a bênção “${b.name}”?`)) await run("revoke_blessing", { p_char: sheet.id, p_blessing: b.id }, "Bênção removida."); }}>Remover</button>}
-          </li>))}</ul>)}
+          </div>) }))} />)}
       {gm && <Picker label={complete ? "Conceder Bênção Completa" : "Conceder bênção fragmentada"} busy={busy} items={available.map((b) => ({ id: b.id, name: b.name, sub: `${groupNames[b.grp] ?? b.grp}${b.is_extra ? " · extra" : ""}` }))}
         extra={<label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={complete} onChange={(e) => setComplete(e.target.checked)} /> Bênção Completa (só Arcanos e Bispos — sem limite, não ocupa slot)</label>}
         onPick={(id) => run("grant_blessing", { p_char: sheet.id, p_blessing: id, p_note: "", p_complete: complete }, complete ? "Bênção Completa concedida." : "Bênção concedida.")} />}
@@ -259,8 +260,8 @@ export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeco
   return (
     <div className="space-y-3">
       {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum item concedido pelo Mestre.</p> : (
-        <ul className="space-y-2">{owned.map((o) => (
-          <li key={o.id} className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-ink-600 p-3">
+        <Masonry maxCols={2} items={owned.map((o) => ({ key: o.id, node: (
+          <div className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-ink-600 p-3">
             <div><b className="text-gold-300">{o.item.name}</b> <span className="text-xs text-parch-500">×{o.quantity} · {o.item.kind}</span>{o.equipped && <span className="badge ml-2 border-emerald-500 text-emerald-300">● equipado</span>}
               {o.note && <p className="text-xs text-parch-500">Obs.: {o.note}</p>}
               <ItemText text={o.item.description} />
@@ -281,7 +282,7 @@ export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeco
             {gm && <div className="flex gap-1">
               {!o.item.properties?.mechanic && <button className="btn btn-sm" disabled={busy} onClick={() => run("set_equipped", { p_char_item: o.id, p_equipped: !o.equipped })}>{o.equipped ? "Desequipar" : "Equipar"}</button>}
               <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(PERMANENT.includes(String(o.item.properties?.mechanic)) ? `“${o.item.name}” é permanente pelas regras (para o jogador). Remover mesmo assim (apaga contadores e estado)?` : `Remover “${o.item.name}” da ficha?`)) await run("revoke_item", { p_char_item: o.id }, "Item removido."); }}>Remover</button></div>}
-          </li>))}</ul>)}
+          </div>) }))} />)}
       {gm && <Picker label="Conceder item" busy={busy} items={catalog.map((i) => ({ id: i.id, name: i.name, sub: i.kind }))}
         extra={<div><label className="label" htmlFor="qty">Quantidade</label><input id="qty" className="input w-24" type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} /></div>}
         onPick={(id) => run("grant_item", { p_char: sheet.id, p_item: id, p_qty: Number(qty) || 1, p_note: "" }, "Item concedido.")} />}

@@ -26,8 +26,8 @@ export default async function Fichas({ params, searchParams }: { params: Promise
   const isNpc = (x: Sheet) => x.kind === "mestre" && !x.player_template;
   const players = list.filter((x) => !isNpc(x)); const npcs = list.filter(isNpc);
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-3">
-      <div className="space-y-4 lg:col-span-2">
+    <div className="space-y-4">
+      <div className="space-y-4">
         {gm && (
           <p className="flex flex-wrap gap-2 text-sm">
             {[["", "Todas"], ["pendente", "Pendentes"], ["ativa", "Ativas"], ["morta", "Mortas"]].map(([v, l]) => (
@@ -36,7 +36,7 @@ export default async function Fichas({ params, searchParams }: { params: Promise
             <Link href={`/campanha/${id}/fichas?k=reservada`} className={`badge no-underline ${k === "reservada" ? "border-gold-400" : "border-ink-600"}`}>Fichas de jogador reservadas</Link>
           </p>
         )}
-        {list.length === 0 ? <Empty>{gm ? "Nenhuma ficha encontrada. Crie um NPC ao lado ou aguarde os jogadores criarem fichas." : "Você ainda não tem fichas. Crie a primeira ao lado — o Mestre a revisará e ativará."}</Empty> : gm ? (
+        {list.length === 0 ? <Empty>{gm ? "Nenhuma ficha encontrada. Crie um NPC abaixo ou aguarde os jogadores criarem fichas." : "Você ainda não tem fichas. Crie a primeira abaixo — o Mestre a revisará e ativará."}</Empty> : gm ? (
           <>
             <section aria-labelledby="sec-jogadores"><h2 id="sec-jogadores" className="mb-2 text-lg">Jogadores <span className="text-sm text-parch-500">({players.length})</span></h2>
               {players.length === 0 ? <Empty>Nenhuma ficha de jogador neste filtro.</Empty> : <SheetGrid sheets={players} campaignId={id} gm={gm} />}</section>
@@ -55,7 +55,7 @@ export default async function Fichas({ params, searchParams }: { params: Promise
 
 function SheetGrid({ sheets, campaignId, gm }: { sheets: Sheet[]; campaignId: string; gm: boolean }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">{sheets.map((x) => (
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{sheets.map((x) => (
       <li key={x.id} className="card">
         <div className="flex items-start justify-between gap-2">
           {x.portrait_url && <img src={x.portrait_url} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-md border border-gold-600/30 object-cover object-top" />}

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { friendly } from "@/lib/errors";
 import { Msg } from "./client";
 import { Markdown } from "./Markdown";
+import { Masonry } from "./Masonry";
 import { Collapsible } from "./Collapsible";
 import type { Note } from "@/lib/types";
 
@@ -55,9 +56,8 @@ export function NotesManager({ userId, notes }: { userId: string; notes: Note[] 
       <Msg m={msg} />
       {editing === "novo" && form(null)}
       {shown.length === 0 && editing !== "novo" ? <p className="rounded-md border border-dashed border-ink-600 p-8 text-center text-sm text-parch-500">Nenhuma anotação{arch ? " arquivada" : ""}. Use este espaço para o enredo do mundo: segredos, pistas, antagonistas e o que ainda vai acontecer — só você pode ler.</p> : (
-        <div className="columns-1 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
-          {shown.map((n) => editing !== "novo" && editing?.id === n.id ? <div key={n.id}>{form(n)}</div> : (
-            <article key={n.id} className="card">
+        <Masonry maxCols={2} items={shown.map((n) => ({ key: n.id, node: editing !== "novo" && editing?.id === n.id ? <div>{form(n)}</div> : (
+            <article className="card">
               <header className="card-title flex items-start justify-between gap-2">
                 <span>{n.title || "(sem título)"}</span>
                 <span className="shrink-0 text-xs font-sans text-parch-500">{new Date(n.updated_at).toLocaleDateString("pt-BR")}</span>
@@ -69,8 +69,7 @@ export function NotesManager({ userId, notes }: { userId: string; notes: Note[] 
                 <button className="btn btn-sm" onClick={() => toggleArchive(n)}>{n.archived ? "Desarquivar" : "Arquivar"}</button>
                 <button className="btn btn-sm btn-danger ml-auto" onClick={() => del(n)}>Excluir</button>
               </footer>
-            </article>))}
-        </div>)}
+            </article>) }))} />)}
     </div>
   );
 }
