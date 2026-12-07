@@ -178,6 +178,7 @@ Cards grandes: componente Collapsible (limite de ~26 rem, fade e botão "Mostrar
 Já aplicado em Card (ui.tsx), tópicos de /regras, Enredo (NotesManager) e cards de texto da ficha (SheetTextCards).
 Grades de cards (2026-11-27): cards curtos (raças, início, bênçãos, listas de fichas) com a mesma altura em cada linha;
 catálogos e a ficha (alturas muito diferentes) usam o componente Masonry, num único bloco contínuo.
-Na ficha o limite de altura vale sempre (`Card scroll`: rola dentro do card, sem "Mostrar tudo"). O Mestre recusou cards
-em largura total (2026-12-07): manter duas colunas. Não usar `grid items-start` em grade de
+Limite (2026-12-07): cards recolhem com "Mostrar tudo" só se passarem do limite por mais de 160 px (Collapsible). O Masonry
+usa a altura real: ao abrir um card, os seguintes vão para a coluna com espaço. O Mestre recusou cards em largura total e
+rolagem dentro do card: manter duas colunas com "Mostrar tudo". Não usar `grid items-start` em grade de
 cards: deixa buracos entre as linhas.

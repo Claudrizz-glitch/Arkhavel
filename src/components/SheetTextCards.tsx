@@ -34,7 +34,7 @@ export function SheetTextCard({ sheet, field, canEdit, gm }: { sheet: Sheet; fie
         </form>
       ) : (
         <div className="space-y-2">
-          {value ? <Collapsible scroll><div className="text-sm text-parch-100/90"><Markdown source={value} /></div></Collapsible> : <p className="text-sm text-parch-500">{m.empty}</p>}
+          {value ? <Collapsible><div className="text-sm text-parch-100/90"><Markdown source={value} /></div></Collapsible> : <p className="text-sm text-parch-500">{m.empty}</p>}
           {canEdit && <button className="btn btn-sm" onClick={() => setEditing(true)}>{value ? "Editar" : "Escrever"}</button>}
         </div>
       )}
