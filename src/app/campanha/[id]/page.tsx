@@ -2,7 +2,6 @@ import { campaignContext } from "@/lib/data";
 import { Card, Empty, Bar, StatusBadge } from "@/components/ui";
 import { CampaignCards, CampaignInfoButton, type CampaignCard } from "@/components/CampaignEdit";
 import { Markdown } from "@/components/Markdown";
-import { SettingsForm } from "@/components/CampaignForms";
 import { CampaignCombat } from "@/components/CampaignCombat";
 import { dateLabel, eclipseLabel, fictionalDate } from "@/lib/format";
 import Link from "next/link";
@@ -30,11 +29,13 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
     <CampaignCombat campaignId={id} />
     <div className="grid items-start gap-4 lg:grid-cols-3">
       <div className="space-y-4 lg:col-span-2">
-        <Card title="Estado da campanha" actions={gm ? <CampaignInfoButton campaignId={id} name={campaign.name} description={campaign.description ?? ""} label="✎ Editar" /> : undefined}>
+        <Card title="Estado da campanha" actions={gm ? <CampaignInfoButton campaign={campaign} label="✎ Editar" /> : undefined}>
           <div className="text-sm text-parch-300"><Markdown source={campaign.description || "Sem descrição."} /></div>
           {(() => { const fd = fictionalDate(campaign.current_turn, campaign.turn_seconds, campaign.calendar_config); return (<>
             <p className="mt-3 text-sm">Data de Arkhavel: <b className="text-gold-300">{dateLabel(fd)}</b> · {fd.time}</p>
             <p className="mt-1 text-sm text-parch-300">{eclipseLabel(fd)} · turno {sessionTurn}{sessionNumber ? ` da sessão ${sessionNumber}` : ""} (1 turno = {campaign.turn_seconds} s)</p></>); })()}
+          <p className="mt-1 text-sm text-parch-300">Regeneração a cada {campaign.regen_interval_turns} turnos: {campaign.regen_hp} PV e {campaign.regen_mana} de Mana</p>
+          <p className="mt-1 text-sm text-parch-300">Fichas por jogador: até {campaign.max_sheets_per_player} · Bênçãos comuns: até {campaign.max_common_blessings} · O nível sobe sozinho com 50 × nível de XP</p>
         </Card>
         <CampaignCards campaignId={id} cards={cards} gm={gm} />
         {gm && pend.length > 0 && (
@@ -71,7 +72,6 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
               {gm && m.role !== "mestre" && <RpcButton fn="remove_member" args={{ p_campaign: id, p_user: m.user_id }} label="Remover" className="btn btn-sm btn-danger" ok="Jogador removido."
                 confirm={`Remover ${names.get(m.user_id) ?? "este jogador"} da campanha? As fichas dele voltam para você como fichas reservadas. Ele pode entrar de novo com o código de convite.`} />}</span></li>)}</ul>
         </Card>
-        {gm && <Card title="Configurações"><SettingsForm campaign={campaign} /></Card>}
       </div>
     </div>
     </div>

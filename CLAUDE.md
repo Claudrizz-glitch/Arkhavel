@@ -97,6 +97,7 @@ O Mestre edita tudo dentro da campanha (components/CampaignEdit.tsx e CombatTime
 (set_session_turn muda sessions.start_turn); sessões (session_edit / session_delete); combates (encounter_edit, reabrir,
 excluir, adicionar/tirar/editar participante); cards livres da campanha e de cada sessão (tabela campaign_cards,
 visíveis ou só do Mestre). Campos novos da campanha devem nascer editáveis pelo Mestre na própria tela.
+O card "Configurações" saiu (2026-12-07): regeneração e limites aparecem em "Estado da campanha" e se editam no mesmo ✎.
 
 ## Duplicar campanha (2026-11-29, migração 0044)
 fork_campaign(campanha, nome): só o Mestre. Cria uma campanha nova e independente no ponto atual (usada para os dois presentes

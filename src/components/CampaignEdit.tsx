@@ -8,25 +8,37 @@ import { Msg, useRpc } from "./client";
 import { Modal } from "./edit/Modal";
 import { Markdown } from "./Markdown";
 import { Card } from "./ui";
+import type { Campaign } from "@/lib/types";
 
 /** Edição do Mestre dentro da campanha. As páginas só desenham estes controles para o Mestre; quem barra é o banco. */
 
-/* ---------- nome e descrição ---------- */
-export function CampaignInfoButton({ campaignId, name, description, label = "✎" }: { campaignId: string; name: string; description: string; label?: string }) {
+/* ---------- dados e configurações da campanha ---------- */
+export function CampaignInfoButton({ campaign, label = "✎" }: { campaign: Campaign; label?: string }) {
   const { run, busy, msg } = useRpc(); const [open, setOpen] = useState(false);
+  const num = (key: "regen_interval_turns" | "regen_hp" | "regen_mana" | "max_sheets_per_player" | "max_common_blessings", text: string, min: number) => (
+    <div><label className="label" htmlFor={`ci-${key}`}>{text}</label><input id={`ci-${key}`} name={key} type="number" min={min} required className="input" defaultValue={campaign[key]} /></div>);
   return (
     <>
-      <button type="button" className="btn btn-sm font-sans" aria-label="Editar nome e descrição da campanha" title="Editar nome e descrição" onClick={() => setOpen(true)}>{label}</button>
+      <button type="button" className="btn btn-sm font-sans" aria-label="Editar campanha" title="Editar campanha" onClick={() => setOpen(true)}>{label}</button>
       {open && (
         <Modal title="Editar campanha" onClose={() => setOpen(false)}>
-          <form className="space-y-3" onSubmit={async (e) => {
+          <form className="grid gap-3 sm:grid-cols-2" onSubmit={async (e) => {
             e.preventDefault(); const f = new FormData(e.currentTarget);
-            const r = await run("update_campaign_settings", { p_campaign: campaignId, p_settings: { name: String(f.get("name")).trim(), description: String(f.get("description")) } });
+            const n = (k: string) => Number(f.get(k));
+            const r = await run("update_campaign_settings", { p_campaign: campaign.id, p_settings: {
+              name: String(f.get("name")).trim(), description: String(f.get("description")),
+              regen_interval_turns: n("regen_interval_turns"), regen_hp: n("regen_hp"), regen_mana: n("regen_mana"),
+              max_sheets_per_player: n("max_sheets_per_player"), max_common_blessings: n("max_common_blessings") } });
             if (r.ok) setOpen(false);
           }}>
-            <div><label className="label" htmlFor="ci-n">Nome</label><input id="ci-n" name="name" className="input" defaultValue={name} required maxLength={120} /></div>
-            <div><label className="label" htmlFor="ci-d">Descrição (os jogadores veem)</label><textarea id="ci-d" name="description" className="input" rows={10} defaultValue={description} /></div>
-            <button className="btn btn-primary" disabled={busy}>Salvar</button><Msg m={msg} />
+            <div className="sm:col-span-2"><label className="label" htmlFor="ci-n">Nome</label><input id="ci-n" name="name" className="input" defaultValue={campaign.name} required maxLength={120} /></div>
+            <div className="sm:col-span-2"><label className="label" htmlFor="ci-d">Descrição (os jogadores veem)</label><textarea id="ci-d" name="description" className="input" rows={10} defaultValue={campaign.description ?? ""} /></div>
+            {num("regen_interval_turns", "Regeneração a cada (turnos)", 1)}
+            {num("regen_hp", "PV por regeneração", 0)}
+            {num("regen_mana", "Mana por regeneração", 0)}
+            {num("max_sheets_per_player", "Máx. de fichas por jogador", 1)}
+            {num("max_common_blessings", "Máx. de bênçãos comuns", 0)}
+            <div className="sm:col-span-2"><button className="btn btn-primary" disabled={busy}>Salvar</button> <Msg m={msg} /></div>
           </form>
         </Modal>)}
     </>

@@ -90,23 +90,3 @@ export function CreateNpcForm({ campaignId, races, variants }: { campaignId: str
     </form>
   );
 }
-export function SettingsForm({ campaign }: { campaign: { id: string; name: string; regen_interval_turns: number; regen_hp: number; regen_mana: number; max_sheets_per_player: number; max_common_blessings: number } }) {
-  const { run, busy, msg } = useRpc();
-  return (
-    <form className="grid gap-2 sm:grid-cols-2" onSubmit={async (e) => {
-      e.preventDefault(); const f = new FormData(e.currentTarget);
-      await run("update_campaign_settings", { p_campaign: campaign.id, p_settings: {
-        name: String(f.get("name")), regen_interval_turns: Number(f.get("ri")), regen_hp: Number(f.get("rh")), regen_mana: Number(f.get("rm")),
-        max_sheets_per_player: Number(f.get("ms")), max_common_blessings: Number(f.get("mb")) } }, "Configurações salvas.");
-    }}>
-      <div className="sm:col-span-2"><label className="label" htmlFor="sn">Nome</label><input id="sn" name="name" className="input" defaultValue={campaign.name} required /></div>
-      <div><label className="label" htmlFor="ri">Regeneração a cada (turnos)</label><input id="ri" name="ri" type="number" min={1} className="input" defaultValue={campaign.regen_interval_turns} /></div>
-      <div><label className="label" htmlFor="rh">PV por regeneração</label><input id="rh" name="rh" type="number" min={0} className="input" defaultValue={campaign.regen_hp} /></div>
-      <div><label className="label" htmlFor="rm">Mana por regeneração</label><input id="rm" name="rm" type="number" min={0} className="input" defaultValue={campaign.regen_mana} /></div>
-      <div><label className="label" htmlFor="ms">Máx. de fichas por jogador</label><input id="ms" name="ms" type="number" min={1} className="input" defaultValue={campaign.max_sheets_per_player} /></div>
-      <div><label className="label" htmlFor="mb">Máx. de bênçãos comuns</label><input id="mb" name="mb" type="number" min={0} className="input" defaultValue={campaign.max_common_blessings} /></div>
-      <p className="text-xs text-parch-500 sm:col-span-2">O nível sobe automaticamente ao atingir o XP necessário (50 × nível).</p>
-      <div className="sm:col-span-2"><button className="btn btn-primary" disabled={busy}>Salvar</button> <Msg m={msg} /></div>
-    </form>
-  );
-}

@@ -39,7 +39,7 @@ export default async function CampaignLayout({ children, params }: { children: R
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
           <div>
             <Link href="/painel" className="text-xs">← Meu painel</Link>
-            <h1 className="text-xl">{campaign.name} <span className="badge ml-2 border-gold-600/50 align-middle text-xs">{gm ? "Mestre" : "Jogador"}</span>{gm && <span className="ml-2 align-middle"><CampaignInfoButton campaignId={id} name={campaign.name} description={campaign.description ?? ""} /></span>}</h1>
+            <h1 className="text-xl">{campaign.name} <span className="badge ml-2 border-gold-600/50 align-middle text-xs">{gm ? "Mestre" : "Jogador"}</span>{gm && <span className="ml-2 align-middle"><CampaignInfoButton campaign={campaign} /></span>}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm text-parch-300">
             <span title={`Turno ${sessionTurn} ${sessionNumber ? `da sessão ${sessionNumber}` : ""} (1 turno = ${campaign.turn_seconds} s)`}><b className="text-gold-300">{dateLabel(fd)}</b> · {fd.time} · turno {sessionTurn}<span className="ml-2 text-xs text-parch-500">{eclipseLabel(fd)}</span></span>
