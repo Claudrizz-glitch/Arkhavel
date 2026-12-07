@@ -34,7 +34,7 @@ const MAP: Record<string, string> = {
   bencao_ja_concedida: "Esta bênção já foi concedida.", bencao_nao_encontrada: "Bênção não encontrada.",
   item_nao_encontrado: "Item não encontrado.", nivel_invalido: "Nível inválido (1 a 21).",
   conversao_exige_druida: "Conversão exige um Druída (o Mestre pode usar a exceção).",
-  encontro_encerrado: "O encontro já foi encerrado.", participante_fora_da_campanha: "Participante não pertence à campanha.",
+  animal_sem_vida_base: "Este animal não tem Vida base no bestiário.", animal_nao_encontrado: "Animal não encontrado.", pet_nao_encontrado: "Pet não encontrado.", vida_invalida: "Valor de Vida inválido.", encontro_encerrado: "O encontro já foi encerrado.", participante_fora_da_campanha: "Participante não pertence à campanha.",
   "row-level security": "Operação bloqueada pelas regras de acesso.",
   "permission denied": "Operação bloqueada pelas regras de acesso.",
   "violates foreign key": "Este registro está em uso (ficha ou histórico). Arquive em vez de excluir.",

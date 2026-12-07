@@ -9,7 +9,7 @@ import { PreviewSwitch, PreviewBanner } from "@/components/PlayerPreview";
 import { RealtimeRefresh } from "@/components/client";
 import { dateLabel, eclipseLabel, fictionalDate } from "@/lib/format";
 
-const TABLES = ["campaigns", "characters", "encounters", "encounter_participants", "encounter_animals", "character_spells", "character_blessings", "character_items", "character_contracts", "character_modifiers", "campaign_cards"];
+const TABLES = ["campaigns", "characters", "encounters", "encounter_participants", "encounter_animals", "character_pets", "character_spells", "character_blessings", "character_items", "character_contracts", "character_modifiers", "campaign_cards"];
 export default async function CampaignLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { sb, campaign, role, realRole, preview, sessionTurn, sessionNumber, sessionStart } = await campaignContext(id);

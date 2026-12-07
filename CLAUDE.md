@@ -204,3 +204,8 @@ Categorias do bestiário: profano e animal (antes "fauna_flora"). Animal não te
 (creatures.base_hp) e peculiaridade, editáveis no card. Em combate entram por encounter_animals (bloco "Animais", só do
 Mestre, fora da ordem de iniciativa); regeneram com a regra da campanha quando o tempo passa (trigger animals_regen).
 Na tela de Fichas a seção das fichas profanas chama-se "Criaturas" (só esse título; pedido do Mestre).
+
+## Pets (2026-12-07, migração 0052)
+Animal do bestiário (com Vida base) anexado a uma ficha: character_pets, card "Pets" na ficha. O dono só vê; só o Mestre
+adiciona, renomeia, remove, causa dano, cura e muda a Vida máxima (pet_add / pet_edit / pet_remove). Regeneram com a regra
+da campanha (trigger animals_regen), menos abatidos (0) e em ficha morta. São copiados ao duplicar a campanha.
