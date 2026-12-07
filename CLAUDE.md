@@ -206,6 +206,8 @@ Mestre, fora da ordem de iniciativa); regeneram com a regra da campanha quando o
 Na tela de Fichas a seção das fichas profanas chama-se "Criaturas" (só esse título; pedido do Mestre).
 
 ## Pets (2026-12-07, migração 0052)
-Animal do bestiário (com Vida base) anexado a uma ficha: character_pets, card "Pets" na ficha. O dono só vê; só o Mestre
+Animal (com Vida base) ou profano do bestiário anexado a uma ficha: character_pets, card "Pets" na ficha, separados em
+Animais e Profanos. Pet profano tem nível (migração 0053) e segue a tabela do Profano: Vida máxima só muda pelo nível;
+o contrato aparece só para o Mestre. O dono só vê; só o Mestre
 adiciona, renomeia, remove, causa dano, cura e muda a Vida máxima (pet_add / pet_edit / pet_remove). Regeneram com a regra
 da campanha (trigger animals_regen), menos abatidos (0) e em ficha morta. São copiados ao duplicar a campanha.

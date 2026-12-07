@@ -7,8 +7,7 @@ import { RealtimeRefresh } from "@/components/client";
 import { BlessingsSection, ContractsSection, ItemsSection, LogSection, ResourcePanel, SpellsSection, StatusPanel, XpPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
 import { BleedingPanel, ForgedPanel } from "@/components/BodyPanels";
 import { Masonry } from "@/components/Masonry";
-import { Pets, type Pet } from "@/components/Pets";
-import type { AnimalOption } from "@/components/CombatAnimals";
+import { Pets, type Pet, type PetOption } from "@/components/Pets";
 import { groupTitles } from "@/lib/blessing-groups";
 import { PreviewSheetButton } from "@/components/PlayerPreview";
 import { visibleSheets } from "@/lib/preview";
@@ -100,10 +99,10 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
       players = ((pf ?? []) as { id: string; display_name: string }[]).map((p) => ({ id: p.id, name: p.display_name, sheets: ((owned ?? []) as { owner_id: string }[]).filter((o) => o.owner_id === p.id).length }));
     }
   }
-  // pets: animais do bestiário anexados à ficha (o dono só vê)
+  // pets: animais e profanos do bestiário anexados à ficha (o dono só vê; o contrato é só do Mestre)
   const [{ data: pt }, { data: an }] = await Promise.all([
-    sb.from("character_pets").select("id,name,hp_current,hp_max,creatures(name,peculiarity)").eq("character_id", cid).order("created_at"),
-    gm ? sb.from("creatures").select("id,name,base_hp,peculiarity").eq("category", "animal").neq("status", "archived").not("base_hp", "is", null).or(`campaign_id.is.null,campaign_id.eq.${id}`).order("name") : Promise.resolve({ data: [] }),
+    sb.from("character_pets").select(`id,name,level,hp_current,hp_max,creatures(name,peculiarity,periculosidade${gm ? ",contract" : ""})`).eq("character_id", cid).order("created_at"),
+    gm ? sb.from("creatures").select("id,name,category,base_hp,periculosidade").in("category", ["animal", "profano"]).neq("status", "archived").or(`campaign_id.is.null,campaign_id.eq.${id}`).order("name") : Promise.resolve({ data: [] }),
   ]);
   const pets = (pt ?? []) as unknown as Pet[];
   const hasBar = sheet.hp_current !== null || shared;
@@ -157,7 +156,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         { key: "feiticos", node: <Card title="Arcanismo"><SpellsSection sheet={sheet} owned={ownedSpells} catalog={spellCat} gm={gm} race={ctx} deck={ownedItems.some((x) => x.item.properties?.mechanic === "baralho_arcano")} /></Card> },
         { key: "bencaos", node: <Card title="Bênçãos"><BlessingsSection sheet={sheet} owned={ownedBless} catalog={blessCat} gm={gm} rights={rights} groupNames={groupTitles(gn)} /></Card> },
         { key: "itens", node: <Card title="Equipamentos e itens"><ItemsSection sheet={sheet} owned={ownedItems} catalog={itemCat} gm={gm} targets={targets} turnSeconds={campaign.turn_seconds} turn={campaign.current_turn} turnBase={sessionStart} blessings={blessCat.map((b) => b.name)} /></Card> },
-        ...(gm || pets.length ? [{ key: "pets", node: <Card title="Pets"><Pets characterId={sheet.id} pets={pets} options={(an ?? []) as AnimalOption[]} gm={gm} /></Card> }] : []),
+        ...(gm || pets.length ? [{ key: "pets", node: <Card title="Pets"><Pets characterId={sheet.id} pets={pets} options={((an ?? []) as PetOption[]).filter((o) => o.category === "profano" || o.base_hp !== null)} gm={gm} /></Card> }] : []),
         { key: "contratos", node: <Card title="Contrato individual"><ContractsSection sheet={sheet} owned={(cc ?? []) as CharContract[]} gm={gm} /></Card> },
         { key: "descricao", node: <SheetTextCard sheet={sheet} field="description" gm={gm} canEdit={gm || canEditText} /> },
         { key: "mochila", node: <SheetTextCard sheet={sheet} field="inventory_text" gm={gm} canEdit={gm || canEditText} /> },
