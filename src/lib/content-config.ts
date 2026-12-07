@@ -30,7 +30,8 @@ export const KIND_DEFS: Record<string, KindDef> = {
       { key: "description", label: "Descrição", type: "textarea", wide: true }, { key: "effects", label: "Efeitos", type: "textarea", wide: true },
       { key: "restrictions", label: "Requisitos / restrições", type: "textarea", wide: true }, { key: "notes", label: "Observações", type: "textarea", wide: true }] },
   criaturas: { kind: "criaturas", table: "creatures", label: "Bestiário (criaturas)", singular: "criatura", nameKey: "name", hasSource: true, listCols: ["category", "periculosidade"],
-    fields: [{ key: "category", label: "Categoria", type: "select", options: [["fauna_flora", "Fauna e Flora"], ["profano", "Profano"], ["outra", "Outra"]] },
+    fields: [{ key: "category", label: "Categoria", type: "select", options: [["animal", "Animal"], ["profano", "Profano"], ["outra", "Outra"]] },
+      { key: "base_hp", label: "Animal: Vida base", type: "number" }, { key: "peculiarity", label: "Animal: peculiaridade", type: "text" },
       { key: "periculosidade", label: "Periculosidade (só se a fonte informar)", type: "select", options: [["", "— não informada —"], ["1", "I"], ["2", "II"], ["3", "III"], ["4", "IV"], ["5", "V"]] },
       { key: "region_id", label: "Região / bioma principal", type: "select", lookup: "regions" }, { key: "is_secret", label: "Entrada secreta (oculta dos jogadores)", type: "bool" },
       { key: "description", label: "Descrição completa", type: "textarea", wide: true }, { key: "traits", label: "Características", type: "textarea", wide: true },
@@ -41,5 +42,5 @@ export const KIND_DEFS: Record<string, KindDef> = {
     fields: [{ key: "kind", label: "Tipo", type: "select", options: [["bioma", "Bioma"], ["regiao", "Região"], ["local", "Local"]] },
       { key: "description", label: "Descrição", type: "textarea", wide: true }, { key: "flora", label: "Flora", type: "textarea", wide: true }, { key: "fauna", label: "Fauna", type: "textarea", wide: true }, { key: "notes", label: "Observações", type: "textarea", wide: true }] },
 };
-export const NUMERIC = new Set(["periculosidade", "sort_order", "mana_cost", "cd", "damage_dice_count", "damage_dice_sides", "aa_multiplier", "penetration", "range_m", "mitigation_dice_count", "mitigation_dice_sides"]);
+export const NUMERIC = new Set(["periculosidade", "base_hp", "sort_order", "mana_cost", "cd", "damage_dice_count", "damage_dice_sides", "aa_multiplier", "penetration", "range_m", "mitigation_dice_count", "mitigation_dice_sides"]);
 export const slugify = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

@@ -198,3 +198,9 @@ cards: deixa buracos entre as linhas.
   create_npc_sheet com p_creature copia o contrato para a ficha e grava characters.creature_id; sem criatura
   ("Original"), o Mestre escreve um contrato único.
 - Druída Puro: variante disponível só na criação de NPC; convert_progression sempre dá a Semente da Natureza consumida.
+
+## Animais (2026-12-07, migração 0051)
+Categorias do bestiário: profano e animal (antes "fauna_flora"). Animal não tem periculosidade nem ficha: tem Vida base
+(creatures.base_hp) e peculiaridade, editáveis no card. Em combate entram por encounter_animals (bloco "Animais", só do
+Mestre, fora da ordem de iniciativa); regeneram com a regra da campanha quando o tempo passa (trigger animals_regen).
+Na tela de Fichas a seção das fichas profanas chama-se "Criaturas" (só esse título; pedido do Mestre).

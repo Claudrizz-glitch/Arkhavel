@@ -1,6 +1,7 @@
 import { campaignContext } from "@/lib/data";
 import { EncounterAdmin, EncounterBoard, NewEncounterButton } from "@/components/CombatTime";
 import type { CombatSpells } from "@/components/CombatQuick";
+import { CombatAnimals, type AnimalOption, type CombatAnimal } from "@/components/CombatAnimals";
 import type { Encounter, LogRow, Participant, Sheet, Spell } from "@/lib/types";
 
 /** Combate na Visão geral: o card do encontro só aparece quando há um em andamento; histórico fica recolhido. */
@@ -43,6 +44,12 @@ export async function CampaignCombat({ campaignId }: { campaignId: string }) {
   const { data: lg } = gm ? await sb.from("action_log").select("*").eq("campaign_id", campaignId).in("action", ["avancar_turno", "avancar_tempo"]).order("created_at", { ascending: false }).limit(20) : { data: [] };
   const log = (lg ?? []) as LogRow[];
   const alive = sheets.filter((s) => s.status !== "morta");
+  // animais do bestiário no combate (só o Mestre)
+  const [{ data: an }, { data: op }] = gm && active.length ? await Promise.all([
+    sb.from("encounter_animals").select("*").in("encounter_id", active.map((e) => e.id)).order("created_at").order("name"),
+    sb.from("creatures").select("id,name,base_hp,peculiarity").eq("category", "animal").neq("status", "archived").not("base_hp", "is", null).or(`campaign_id.is.null,campaign_id.eq.${campaignId}`).order("name"),
+  ]) : [{ data: [] }, { data: [] }];
+  const animals = (an ?? []) as CombatAnimal[]; const options = (op ?? []) as AnimalOption[];
   if (!gm && active.length === 0) return null;
   return (
     <section aria-label="Combate" className="space-y-3">
@@ -52,6 +59,7 @@ export async function CampaignCombat({ campaignId }: { campaignId: string }) {
           <h2 className="card-title flex flex-wrap items-center justify-between gap-2"><span>Combate — {e.name}</span>
             {gm && <span className="font-sans"><NewEncounterButton campaignId={campaignId} sheets={alive} label="+ Novo encontro" className="btn btn-sm" /></span>}</h2>
           <EncounterBoard encounter={e} gm={gm} sheets={alive} spellsBy={spellsBy} parts={parts.filter((p) => p.encounter_id === e.id).map((p) => ({ ...p, sheet: sheets.find((s) => s.id === p.character_id) }))} />
+          {gm && <CombatAnimals encounterId={e.id} options={options} animals={animals.filter((a) => a.encounter_id === e.id)} />}
         </div>
       ))}
       {gm && (log.length > 0 || done.length > 0) && (

@@ -40,7 +40,7 @@ export default async function Fichas({ params, searchParams }: { params: Promise
         {list.length === 0 ? <Empty>{gm ? "Nenhuma ficha encontrada. Crie um NPC ao lado ou aguarde os jogadores criarem fichas." : "Você ainda não tem fichas. Crie a primeira ao lado — o Mestre a revisará e ativará."}</Empty> : gm ? (
           <>
             {sheetGroups(list).filter((g) => g.sheets.length > 0).map((g) => (
-              <section key={g.key} aria-labelledby={`sec-${g.key}`}><h2 id={`sec-${g.key}`} className="mb-2 text-lg">{g.title} <span className="text-sm text-parch-500">({g.sheets.length})</span></h2>
+              <section key={g.key} aria-labelledby={`sec-${g.key}`}><h2 id={`sec-${g.key}`} className="mb-2 text-lg">{g.key === "profanos" ? "Criaturas" : g.title} <span className="text-sm text-parch-500">({g.sheets.length})</span></h2>
                 <SheetGrid sheets={g.sheets} campaignId={id} gm={gm} /></section>))}
           </>
         ) : <SheetGrid sheets={list} campaignId={id} gm={gm} />}

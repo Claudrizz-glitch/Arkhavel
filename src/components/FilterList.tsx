@@ -3,7 +3,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Masonry } from "./Masonry";
 
 export type FilterGroup = { key: string; label: string; options: [string, string][] };
-export type FilterEntry = { id: string; text: string; facets?: Record<string, string>; section?: string; node: ReactNode };
+export type FilterEntry = { id: string; text: string; facets?: Record<string, string | string[]>; section?: string; node: ReactNode };
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -18,7 +18,7 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
   const index = useMemo(() => entries.map((e) => ({ e, t: norm(e.text) })), [entries]);
   const term = norm(q.trim());
   const list = index.filter(({ e, t }) => (!term || t.includes(term)) &&
-    groups.every((g) => { const v = e.facets?.[g.key]; return v === undefined || !off[g.key]?.includes(v); })).map(({ e }) => e);
+    groups.every((g) => { const v = e.facets?.[g.key]; return v === undefined || [v].flat().some((x) => !off[g.key]?.includes(x)); })).map(({ e }) => e);
   const pristine = !term && Object.values(off).every((v) => v.length === 0);
   const toggle = (k: string, v: string) => setOff((s) => { const cur = s[k] ?? []; return { ...s, [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] }; });
   const grid = (items: FilterEntry[]) => masonry
