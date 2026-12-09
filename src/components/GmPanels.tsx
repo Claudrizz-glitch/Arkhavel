@@ -293,7 +293,7 @@ export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeco
 /* ---------- mecânicas dos itens (Fase 1) ---------- */
 function ItemMechanics({ o, sheet, gm, targets, turnSeconds }: { o: OwnedItem; sheet: Sheet; gm: boolean; targets: { id: string; name: string; level: number }[]; turnSeconds: number }) {
   const { run, busy, msg, setMsg } = useRpc();
-  const [dmg, setDmg] = useState(""); const [tgt, setTgt] = useState(""); const [tlv, setTlv] = useState("");
+  const [dmg, setDmg] = useState("");
   const p = o.item.properties ?? {}; const m = p.mechanic as string | undefined; const dead = sheet.status === "morta";
   const box = "w-full rounded-md border border-arcane-500/50 bg-ink-900 p-2 text-sm";
   if (o.item.kind === "arma" && o.item.damage_dice_count) {
@@ -345,15 +345,7 @@ function ItemMechanics({ o, sheet, gm, targets, turnSeconds }: { o: OwnedItem; s
   if (m === "olho_de_cobra") {
     return (
       <div className={box}>
-        <div className="rounded border border-gold-600/40 p-2"><p className="text-xs uppercase tracking-wider text-parch-500">Carisma</p><p className="font-display text-xl text-gold-300">+5 em todos os dados</p><p className="text-xs text-parch-500">Vê intenções, desejos e culpas como sombras ao redor das pessoas.</p></div>
-        {gm && <div className="mt-2 space-y-1">
-          <p className="text-xs text-parch-300">Extração de Informação: custa de 8% a 30% da Vida máxima, conforme a diferença de nível.</p>
-          <div className="flex flex-wrap items-end gap-2">
-            <select aria-label="Alvo" className="input !w-48 !py-1" value={tgt} onChange={(e) => { setTgt(e.target.value); setTlv(""); }}><option value="">Escolha uma ficha…</option>{targets.map((t) => <option key={t.id} value={t.id}>{t.name} (nv {t.level})</option>)}</select>
-            <span className="text-xs text-parch-500">ou nível</span>
-            <input aria-label="Nível do alvo" className="input !w-20 !py-1" inputMode="numeric" placeholder="0–21" value={tlv} onChange={(e) => { setTlv(e.target.value); setTgt(""); }} />
-            <button className="btn btn-sm btn-danger" disabled={busy || dead || (!tgt && tlv === "")} onClick={async () => { const r = await run("eye_extract", { p_char_item: o.id, p_target: tgt || null, p_target_level: tgt ? null : Number(tlv) }); if (r.ok) setMsg({ kind: "ok", text: `${r.data.alvo}: ${r.data.qualidade}. Custou ${r.data.custo} de Vida (${r.data.percentual}% da máxima) — Vida ${r.data.hp[0]} → ${r.data.hp[1]}.` }); }}>Extrair informação</button>
-          </div></div>}
+        <div className="rounded border border-gold-600/40 p-2"><p className="text-xs uppercase tracking-wider text-parch-500">Carisma</p><p className="font-display text-xl text-gold-300">+7 em todos os dados</p><p className="text-xs text-parch-500">Vê intenções, desejos e culpas como sombras ao redor das pessoas.</p></div>
         <Msg m={msg} /></div>);
   }
   if (m === "baralho_arcano") return <DeckPanel itemId={o.item_id} gm={gm} box={box} />;

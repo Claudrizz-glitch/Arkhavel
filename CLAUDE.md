@@ -74,7 +74,7 @@ Fichas de jogador ficam com o Mestre (`kind='mestre'`, `player_template=true`) a
 ## Itens arcanos — Fase 1 (2026-11-14)
 Mecânica em items.properties.mechanic: pocao, semente, baralho_arcano, manto, olho_de_cobra (+ filho_do_sol).
 RPCs: use_item, weapon_hit (golpe > 5x o dano máximo quebra arma comum), set_cloak (custo por turno no advance_turn),
-eye_extract (% da Vida máxima pela diferença de nível), draw_omen; Baralho: trigger item_grants e teste 15 + 1d6 no cast_spell.
+draw_omen; Baralho: trigger item_grants e teste 15 + 1d6 no cast_spell.
 Orbe, Máscara, Sapato e Moeda: painéis de registro (trinket_action; mechanics orbe, mascara, moeda, sapato). O Orbe só registra nomes: não tira fichas de jogo.
 
 ## Itens arcanos — Fases 2 e 3 (2026-11-15)
@@ -216,3 +216,10 @@ da campanha (trigger animals_regen), menos abatidos (0) e em ficha morta. São c
 creatures.damage (texto curto, editável no card; vazio = não luta). Valores propostos pelo Claude a pedido do Mestre; o
 Erumpente tem grande dano na explosão (3d20, a "catastrófica" da tabela de explosões). Aparece no bestiário, no combate
 e no pet. O site não rola nem aplica sozinho.
+
+## Olho de Cobra e velocidade (2026-12-09, migrações 0055 e 0056)
+- Olho de Cobra só tem a passiva: +7 em todos os dados de Carisma e a visão de intenções, desejos e culpas. A Extração de
+  Informação (eye_extract) foi removida a pedido do Mestre; o doc ainda traz a versão antiga (+5 e a ativa).
+- Velocidade (V) começa em 1 m/s; +1 V a cada 4 níveis (Humano, Profano, Forjado, Druída Puro), a cada 5 (Anão) e a cada 2
+  (Druída), em progression_tables.speed_levels_per_point. Regra do tópico "Movimentação e Velocidade".
+- O mar chama-se "Águas de Gander" (a Taiga dizia "Cander").
