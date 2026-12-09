@@ -268,7 +268,7 @@ export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeco
             {o.item.properties?.mechanic === "filho_do_sol" && (
               <div className="w-full rounded-md border border-gold-600/40 bg-ink-900 p-2 text-sm">
                 <p>{o.state?.wielded ? <b className="text-emerald-300">● Empunhado — Vida ×2, dados de dano ×2, sem Mana</b> : <span className="text-parch-300">Não empunhado</span>}</p>
-                {o.state?.wielded && <p className="text-xs text-parch-300">Vida sacrificada: {o.state?.sacrificed ?? 0} → +{Math.floor((o.state?.sacrificed ?? 0) / 40)}d4 de dano mágico · esfera +{Math.floor((o.state?.sacrificed ?? 0) / 40) * 5} cm (a cada 40 de Vida)</p>}
+                {o.state?.wielded && (() => { const lost = Math.max((sheet.max_hp ?? 0) - (sheet.hp_current ?? 0), 0); return <p className="text-xs text-parch-300">Vida perdida agora: {lost} → +{Math.floor(lost / 40)}d4 de dano mágico · esfera +{Math.floor(lost / 40) * 5} cm (a cada 40 de Vida perdida; curar reduz o bônus)</p>; })()}
                 {gm && <div className="mt-1 flex flex-wrap items-end gap-2">
                   <button className="btn btn-sm btn-primary" disabled={busy || o.state?.wielded || sheet.status === "morta"} onClick={() => run("wield_item", { p_char_item: o.id, p_wield: true }, "Machado empunhado.")}>Empunhar</button>
                   <button className="btn btn-sm" disabled={busy || !o.state?.wielded} onClick={async () => { if (window.confirm("Largar o Filho do Sol? A maldição se inverte e persiste até empunhá-lo de novo.")) await run("wield_item", { p_char_item: o.id, p_wield: false }, "Machado largado — maldição aplicada."); }}>Largar</button>
@@ -579,15 +579,3 @@ export function LogSection({ log, gm, turnBase = 0 }: { log: LogRow[]; gm: boole
 }
 
 /* ---------- edição de texto: jogador e Mestre ---------- */
-export function PlayerEditForm({ sheet }: { sheet: Sheet }) {
-  const { run, busy, msg } = useRpc();
-  return (
-    <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.currentTarget);
-      await run("update_my_sheet", { p_char: sheet.id, p_description: String(f.get("description") ?? ""), p_inventory_text: String(f.get("inventory") ?? ""), p_portrait_url: null }, "Ficha salva."); }}>
-      <div><label className="label" htmlFor="pdesc">Descrição</label><textarea id="pdesc" name="description" className="input" rows={4} defaultValue={sheet.description} /></div>
-      <div><label className="label" htmlFor="pinv">Inventário (mochila livre)</label><textarea id="pinv" name="inventory" className="input" rows={5} defaultValue={sheet.inventory_text} /></div>
-      <p className="text-xs text-parch-500">Você edita apenas descrição e inventário livre. Nível, recursos, feitiços, bênçãos e equipamentos são do Mestre.</p>
-      <button className="btn btn-primary" disabled={busy}>Salvar</button><Msg m={msg} />
-    </form>
-  );
-}

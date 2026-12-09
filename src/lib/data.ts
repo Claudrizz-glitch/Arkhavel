@@ -40,11 +40,6 @@ export const campaignContext = cache(async (id: string) => {
   return { ...ctx, user: preview ? { ...ctx.user, id: preview.userId } : ctx.user, preview, realRole, campaign, role: (preview ? "jogador" : realRole) as Role, sessionStart, sessionNumber: (ses as { number: number } | null)?.number ?? null,
     sessionTurn: Math.max(0, campaign.current_turn - sessionStart) };
 });
-export async function requireGm(id: string) {
-  const ctx = await campaignContext(id);
-  if (ctx.role !== "mestre") redirect(`/campanha/${id}`);
-  return ctx;
-}
 /** Gerenciar sistema: conteúdo oficial, só para Mestres autorizados da plataforma. */
 export async function requireMaster() {
   const ctx = await requireUser();

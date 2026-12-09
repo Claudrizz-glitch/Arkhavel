@@ -42,10 +42,3 @@ export function dayFromAbs(abs: number, cfg: CalendarConfig = DEFAULT_CALENDAR):
   const yearLen = cfg.seasons.length * cfg.daysPerSeason; const inYear = abs % yearLen; const si = Math.floor(inYear / cfg.daysPerSeason);
   return { year: 1 + Math.floor(abs / yearLen), seasonIndex: si, season: cfg.seasons[si], day: (inYear % cfg.daysPerSeason) + 1, abs };
 }
-/** Dias da campanha, do dia de início até a data atual (inclusive). */
-export function campaignDays(turn: number, turnSeconds: number, cfg: CalendarConfig = DEFAULT_CALENDAR): DayRef[] {
-  const start = absDay(cfg.startYear, cfg.seasons.indexOf(cfg.startSeason), cfg.startDay, cfg);
-  const now = calendarDate(turn, turnSeconds, cfg); const end = absDay(now.year, now.seasonIndex, now.day, cfg);
-  const out: DayRef[] = []; for (let a = start; a <= end; a++) out.push(dayFromAbs(a, cfg));
-  return out;
-}

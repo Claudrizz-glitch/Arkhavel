@@ -21,5 +21,3 @@ export function rollDice(d: Dice, rng: Rng): number {
   for (let i = 0; i < d.count; i++) total += Math.floor(rng() * d.sides) + 1;
   return total;
 }
-export const averageDice = (d: Dice): number => (d.count * (d.sides + 1)) / 2;
-export const maxDice = (d: Dice): number => d.count * d.sides;

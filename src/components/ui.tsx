@@ -18,10 +18,6 @@ export function Card({ title, children, className = "", actions }: { title?: str
 export function Empty({ children }: { children: ReactNode }) {
   return <p className="rounded-md border border-dashed border-ink-600 p-6 text-center text-sm text-parch-500">{children}</p>;
 }
-export function Notice({ kind, children }: { kind: "ok" | "erro" | "info"; children: ReactNode }) {
-  const c = kind === "ok" ? "border-emerald-600/60 text-emerald-300" : kind === "erro" ? "border-wine-400 text-red-300" : "border-arcane-500 text-arcane-400";
-  return <p role={kind === "erro" ? "alert" : "status"} className={`rounded-md border bg-ink-900 px-3 py-2 text-sm ${c}`}>{kind === "erro" ? "⚠ " : kind === "ok" ? "✓ " : "ℹ "}{children}</p>;
-}
 const STATUS: Record<string, string> = {
   pendente: "border-amber-500 text-amber-300", ativa: "border-emerald-500 text-emerald-300",
   inativa: "border-parch-500 text-parch-300", morta: "border-wine-400 text-red-300",
@@ -57,15 +53,5 @@ export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactN
       {sub && <p className="mt-1 text-sm text-parch-500">{sub}</p>}
       <div className="divider" />
     </header>
-  );
-}
-export function TopNav({ links, current }: { links: { href: string; label: string }[]; current?: string }) {
-  return (
-    <nav aria-label="Navegação" className="flex flex-wrap gap-1">
-      {links.map((l) => (
-        <Link key={l.href} href={l.href} aria-current={current === l.href ? "page" : undefined}
-          className={`rounded-md px-3 py-1.5 text-sm no-underline ${current === l.href ? "bg-gold-600/30 text-gold-300" : "text-parch-300 hover:bg-ink-700"}`}>{l.label}</Link>
-      ))}
-    </nav>
   );
 }

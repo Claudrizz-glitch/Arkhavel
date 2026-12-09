@@ -73,8 +73,8 @@ Fichas de jogador ficam com o Mestre (`kind='mestre'`, `player_template=true`) a
 
 ## Itens arcanos — Fase 1 (2026-11-14)
 Mecânica em items.properties.mechanic: pocao, semente, baralho_arcano, manto, olho_de_cobra (+ filho_do_sol).
-RPCs: use_item, weapon_hit (golpe > 5x o dano máximo quebra arma comum), set_cloak (custo por turno no advance_turn),
-draw_omen; Baralho: trigger item_grants e teste 15 + 1d6 no cast_spell.
+RPCs: use_item, weapon_hit (golpe > 5x o dano máximo quebra arma comum), set_cloak (custo por turno no advance_turn).
+Baralho: trigger item_grants e teste 15 + 1d6 no cast_spell.
 Orbe, Máscara, Sapato e Moeda: painéis de registro (trinket_action; mechanics orbe, mascara, moeda, sapato). O Orbe só registra nomes: não tira fichas de jogo.
 
 ## Itens arcanos — Fases 2 e 3 (2026-11-15)
@@ -163,7 +163,7 @@ Textos de item com "### " são exibidos com Markdown (ItemText).
 ## Baralho Arcano (2026-11-28, migração 0041)
 Os presságios ficam só em item_secrets (RLS: Mestre); nunca em items.properties, descrições, histórico ou arquivos novos.
 A tabela aparece só para o Mestre, junto do baralho na ficha de quem o tiver e no card em /itens (OmenTable).
-Sem sorteio no site (decisão do Mestre): ele consulta a tabela e escolhe o presságio. draw_omen ficou sem uso.
+Sem sorteio no site (decisão do Mestre): ele consulta a tabela e escolhe o presságio. draw_omen foi removida (migração 0058).
 A tabela é agrupada por tipo (campos group/verdict de cada carta, na ordem gravada). Os textos foram reescritos para a
 campanha e existem só no banco (o doc mantém os antigos).
 
@@ -223,3 +223,16 @@ e no pet. O site não rola nem aplica sozinho.
 - Velocidade (V) começa em 1 m/s; +1 V a cada 4 níveis (Humano, Profano, Forjado, Druída Puro), a cada 5 (Anão) e a cada 2
   (Druída), em progression_tables.speed_levels_per_point. Regra do tópico "Movimentação e Velocidade".
 - O mar chama-se "Águas de Gander" (a Taiga dizia "Cander").
+- Migração 0058 removeu funções sem uso: draw_omen, _feat_tenths, add/edit/remove_modifier e preview_level_change. No código saíram
+  PlayerEditForm, Notice, TopNav, requireGm, elapsed, campaignDays, averageDice e maxDice.
+
+## Decisões da caça a exploits (2026-12-09, migração 0060)
+- Contratos têm prioridade sobre bênçãos. Animais não dão XP (não têm Mana). A mitigação vale pela região atingida.
+- A Estrela paga metade do custo base do feitiço (sem alterações). Eremita: imunidade a efeitos em geral, mas sofre dano.
+- Orbe de Selamento: sela sem limite, libera um ser por vez com intervalo. Sopro Curativo: estanca como cauterização.
+- Transformação Total: status do animal; dano de morte só desfaz a forma. Granada: 1d10 a cada 20 de Mana.
+- Filho do Sol: +1d4 a cada 40 de Vida PERDIDA no estado atual (sheet.max_hp − hp_current), não o total sacrificado.
+- Salto de Fé (migração 0061): CD 12 e depois disputa de 1d20. Corpo inconsciente: superar o dado; consciente: superar por 3 ou mais.
+  Se o conjurador tem nível menor que o dono do corpo e o salto der certo, o corpo inconsciente acorda (leitura do Claude, a confirmar).
+  A diferença de nível se resolve com Negação. Aparatação Perfeita: CD +1 a cada 10 m além do alcance base (base ainda não registrado).
+  Orbe de Selamento: intervalo mínimo de 1 turno entre liberações.
