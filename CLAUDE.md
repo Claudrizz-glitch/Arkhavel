@@ -236,3 +236,6 @@ e no pet. O site não rola nem aplica sozinho.
   Se o conjurador tem nível menor que o dono do corpo e o salto der certo, o corpo inconsciente acorda (leitura do Claude, a confirmar).
   A diferença de nível se resolve com Negação. Aparatação Perfeita: CD +1 a cada 10 m além do alcance base (base ainda não registrado).
   Orbe de Selamento: intervalo mínimo de 1 turno entre liberações.
+- O Eremita (0064/0065): sem aliados em 10 m, anula efeitos de feitiços e bênçãos por 20 de Mana cada (acumula; 5 efeitos = 100);
+  não anula dano direto; contratos têm prioridade. Elmo Imortal: o retorno é um checkpoint do mundo, os usos diários voltam junto.
+- Explosões ganharam área (raio, proposta do Claude): pequena 1 m, média 2, grande 3, massiva 4, catastrófica 5. Erumpente: 5 m.
