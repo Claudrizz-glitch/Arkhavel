@@ -240,3 +240,8 @@ e no pet. O site não rola nem aplica sozinho.
   não anula dano direto; contratos têm prioridade. Elmo Imortal: o retorno é um checkpoint do mundo, os usos diários voltam junto.
 - Explosões ganharam área (raio, proposta do Claude): pequena 1 m, média 2, grande 3, massiva 4, catastrófica 5. Erumpente: 5 m.
   Dano por distância (0066): cheio até metade do raio, metade (para baixo) até a borda, nada fora; rolado uma vez.
+
+## Itens em tabela (2026-12-10, migração 0067)
+Itens cujos dados ficam melhores em tabela usam Markdown na descrição (ItemText detecta "### " ou linhas "|"): Fio Bifurcado
+(acúmulos por caminho), Coração Rubro (HP perdido x multiplicador; fases), Estigma do Sem-Pele (custos de mana) e Garra Difusa
+(habilidades). Só onde a tabela apresenta melhor; textos corridos continuam como estão.
