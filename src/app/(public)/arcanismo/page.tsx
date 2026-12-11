@@ -5,7 +5,7 @@ import { AddBar, ItemControls } from "@/components/edit/ContentControls";
 import { pageTexts } from "@/lib/page-texts";
 import { Card, PageTitle } from "@/components/ui";
 import { SpellTags } from "@/components/Tags";
-import { tagFilter, type TagDef } from "@/lib/tags";
+import { tagLayout, type TagDef } from "@/lib/tags";
 import { TagManager } from "@/components/edit/TagManager";
 import { FilterList, type FilterEntry, type FilterOption } from "@/components/FilterList";
 import { ForgedSpec } from "@/components/ForgedSpec";
@@ -55,14 +55,14 @@ export default async function Arcanismo() {
     sb.from("progression_rows").select("*").eq("table_slug", "forjado").order("level"),
     sb.from("tag_defs").select("*").eq("scope", "feiticos"),
   ]);
-  const tags = tagFilter((defRows ?? []) as TagDef[], Array.from(new Set((data ?? []).flatMap((s: Spell) => (s.tags ?? []).map((t) => t.title)))), TYPES.map(([v]) => v));
   const all = (data ?? []) as Spell[];
+  const layout = tagLayout((defRows ?? []) as TagDef[], TYPES);
   const inFamily = (s: Spell) => s.kind !== "contrato" && !!FAMILIES[s.category];
 
   const singles: (FilterEntry & { name: string })[] = all.filter((s) => !inFamily(s)).map((s) => {
     const t = typeOf(s); const race = s.kind === "contrato" && s.name === "Forjar" ? (forged as Race | null) : null;
     return {
-      id: s.id, name: s.name, section: t, facets: { tipo: [t, ...HARM(s), ...tags.facet(s.tags)] }, text: `${s.name} ${race?.name ?? ""}`,
+      id: s.id, name: s.name, section: layout.sectionOf(t, s.tags), facets: { tipo: [...layout.facet(t, s.tags), ...HARM(s)] }, text: `${s.name} ${race?.name ?? ""}`,
       node: (
         <div id={race ? "forjar" : undefined} className="scroll-mt-4">
           <Card title={s.name} actions={<ItemControls kind="feiticos" id={s.id} name={s.name} />}><SpellBody s={s} />{race && <ForgedSpec race={race} rows={(rows ?? []) as ProgRow[]} />}</Card>
@@ -74,7 +74,7 @@ export default async function Arcanismo() {
     const forms = all.filter((s) => inFamily(s) && s.category === category).sort((a, b) => (a.mana_cost ?? 0) - (b.mana_cost ?? 0));
     if (!forms.length) return [];
     return [{
-      id: category, section: "geral", facets: { tipo: ["geral", ...Array.from(new Set(forms.flatMap((s) => tags.facet(s.tags))))] }, text: `${fam.name} ${forms.map((s) => s.name).join(" ")}`,
+      id: category, section: layout.sectionOf("geral", forms.flatMap((s) => s.tags ?? [])), facets: { tipo: layout.facet("geral", forms.flatMap((s) => s.tags ?? [])) }, text: `${fam.name} ${forms.map((s) => s.name).join(" ")}`,
       node: (
         <Card title={fam.name}>
           <p className="mb-3 text-sm text-parch-500">{text(category === "Aparatação" ? "nota_aparatacao" : "nota_elemental", fam.note, `nota de ${fam.name}`)}</p>
@@ -87,8 +87,11 @@ export default async function Arcanismo() {
   });
   // Os feitiços com manifestações abrem a seção dos gerais; o restante segue em ordem alfabética.
   const entries = [...families, ...singles.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))];
-  const used = TYPES.filter(([v]) => entries.some((e) => e.section === v));
-  const tipoOptions: FilterOption[] = [...used, ...(used.some(([v]) => v === "druidico") ? ([["harmonico", "Harmônico", "druidico"], ["nao", "Não harmônico", "druidico"]] as FilterOption[]) : [])];
+  const sections = layout.sections.filter((x) => entries.some((e) => e.section === x.key));
+  const present = new Set(entries.flatMap((e) => [e.facets?.tipo ?? []].flat()));
+  const hasDruid = all.some((s) => s.druidic && s.harmonic !== null);
+  const typeKeys = new Set(TYPES.map(([k]) => k));
+  const tipoOptions: FilterOption[] = [...layout.options.filter(([k]) => !typeKeys.has(k) || present.has(k)), ...(hasDruid ? ([["harmonico", "Harmônico", "druidico"], ["nao", "Não harmônico", "druidico"]] as FilterOption[]) : [])];
   return (
     <>
       <PageTitle sub={text("subtitulo", "As tags trazem os valores fixos; o que varia está explicado no texto.", "subtítulo de Arcanismo")}>{text("titulo", "Arcanismo", "título de Arcanismo")}</PageTitle>
@@ -100,10 +103,10 @@ export default async function Arcanismo() {
         { kind: "feiticos", label: "Druídico", initial: { kind: "feitico", category: "Feitiço druídico", druidic: true, harmonic: true } },
         { kind: "feiticos", label: "Contrato", initial: { kind: "contrato", category: "Contrato geral" } },
       ]} />
-      <TagManager scope="feiticos" roots={used} />
+      <TagManager scope="feiticos" builtins={TYPES} />
       <PageBlocks page="arcanismo-regras" top />
-      <FilterList entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: [...tipoOptions, ...tags.options] }]}
-        sections={used.map(([key, title]) => ({ key, title }))}
+      <FilterList entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: tipoOptions }]}
+        sections={sections}
         placeholder="Pesquisar feitiço por nome…" empty="Nenhum feitiço encontrado." masonry={2} />
       <PageBlocks page="arcanismo" />
     </>

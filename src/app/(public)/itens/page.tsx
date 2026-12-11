@@ -6,12 +6,12 @@ import { pageTexts } from "@/lib/page-texts";
 import { Card, PageTitle } from "@/components/ui";
 import { ItemText } from "@/components/ItemText";
 import { MasterOmens } from "@/components/OmenTable";
-import { FilterList, type FilterOption } from "@/components/FilterList";
+import { FilterList } from "@/components/FilterList";
 import type { Item } from "@/lib/types";
 import { describeItem, ITEM_GROUP, ITEM_GROUP_LABEL } from "@/lib/format";
 import { CustomTags } from "@/components/Tags";
 import { TagManager } from "@/components/edit/TagManager";
-import { tagFilter, type TagDef } from "@/lib/tags";
+import { tagLayout, type TagDef } from "@/lib/tags";
 
 export const metadata = { title: "Itens" };
 export const revalidate = 60;
@@ -28,13 +28,12 @@ export default async function Itens() {
   // seções na ordem: Equipamentos, Poções, Itens arcanos e o restante
   const ORDER = ["equipamento", "pocao", "arcano", "material", "outro"];
   const used = Array.from(new Set(list.map(groupOf))).sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
-  const options = used.map((k) => [k, ITEM_GROUP_LABEL[k] ?? k] as [string, string]);
-  const tags = tagFilter((defRows ?? []) as TagDef[], Array.from(new Set(list.flatMap((i) => (i.tags ?? []).map((t) => t.title)))), used);
+  const layout = tagLayout((defRows ?? []) as TagDef[], used.map((k) => [k, ITEM_GROUP_LABEL[k] ?? k] as [string, string]));
   const entries = list.map((i) => ({
-    id: i.id, text: i.name, section: groupOf(i), facets: { tipo: [groupOf(i), ...tags.facet(i.tags)] },
+    id: i.id, text: i.name, section: layout.sectionOf(groupOf(i), i.tags), facets: { tipo: layout.facet(groupOf(i), i.tags) },
     node: (
       <Card title={i.name} actions={<ItemControls kind="itens" id={i.id} name={i.name} />}>
-        <p className="mb-1 flex flex-wrap gap-2 text-xs"><span className="badge border-gold-600/50">{ITEM_GROUP_LABEL[groupOf(i)] ?? i.kind}</span><CustomTags tags={i.tags} /></p>
+        <p className="mb-1 flex flex-wrap gap-2 text-xs"><span className="badge border-gold-600/50">{layout.titleOf(groupOf(i))}</span><CustomTags tags={i.tags} /></p>
         {describeItem(i).map((l) => <p key={l} className="text-sm">{l}</p>)}
         <ItemText text={i.description} />
         {i.properties?.mechanic === "baralho_arcano" && <MasterOmens itemId={i.id} />}
@@ -46,9 +45,9 @@ export default async function Itens() {
     <>
       <PageTitle sub={text("subtitulo", "“AA” é o dado de ataque básico do portador: 3AA = rola o AA e multiplica por 3.", "subtítulo de Itens")}>{text("titulo", "Equipamentos e itens arcanos", "título de Itens")}</PageTitle>
       <AddBar options={[{ kind: "itens", label: "Novo item" }]} />
-      <TagManager scope="itens" roots={options} />
-      <FilterList entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: [...options, ...tags.options] }]}
-        sections={options.map(([key, title]) => ({ key, title }))} placeholder="Pesquisar item…"
+      <TagManager scope="itens" builtins={used.map((k) => [k, ITEM_GROUP_LABEL[k] ?? k] as [string, string])} />
+      <FilterList entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: layout.options }]}
+        sections={layout.sections} placeholder="Pesquisar item…"
         empty="Nenhum item encontrado." masonry={3} />
       <PageBlocks page="itens" />
     </>

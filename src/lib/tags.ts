@@ -22,7 +22,7 @@ export const TAG_PRESETS: Record<string, { title: string; color: string }[]> = {
 export const cleanTags = (list: Tag[]): Tag[] => list.map((t) => ({ title: t.title.trim(), color: t.color || "gray", text: t.text.trim() })).filter((t) => t.title);
 export const tagLabel = (t: Tag) => (t.text ? `${t.title} ${t.text}` : t.title);
 
-export type TagDef = { scope?: string; title: string; parent: string | null; in_filter: boolean; color: string; sort_order: number };
+export type TagDef = { scope?: string; title: string; parent: string | null; in_filter: boolean; color: string; sort_order: number; builtin?: string | null };
 type Opt = [string, string, string?];
 
 /** Dados “NdM” de uma tag (Dano, Mitigação): preenchem as colunas que as funções do banco usam. */
@@ -31,17 +31,34 @@ export function diceFromTag(tags: Tag[], title: string): { count: number; sides:
   return m ? { count: Number(m[1]), sides: Number(m[2]) } : null;
 }
 
-/** Filtro por tags: só entram as marcadas como filtro (e os pais de subtags). Tags sem definição entram por padrão.
- *  `roots` são os tipos fixos da página (ex.: equipamento, pocao): uma tag pode ficar dentro de um deles. */
-export function tagFilter(defs: TagDef[], used: string[], roots: string[] = []) {
-  const by = new Map(defs.map((d) => [d.title, d]));
-  const rootSet = new Set(roots);
-  const wanted = used.filter((t) => by.get(t)?.in_filter ?? true);
-  const chain = (t: string) => { const out: string[] = []; for (let p = by.get(t)?.parent ?? null, n = 0; p && n < 5; p = rootSet.has(p) ? null : by.get(p)?.parent ?? null, n++) out.push(p); return out; };
-  const all = Array.from(new Set(wanted.flatMap((t) => [t, ...chain(t)]))).filter((t) => !rootSet.has(t));
-  const order = (t: string) => by.get(t)?.sort_order ?? 999;
-  const options: Opt[] = all.sort((a, b) => order(a) - order(b) || a.localeCompare(b, "pt-BR")).map((t) => [t, t, by.get(t)?.parent ?? undefined]);
-  const known = new Set([...all, ...roots]);
-  const facet = (tags: Tag[] | null | undefined): string[] => Array.from(new Set((tags ?? []).map((t) => t.title).flatMap((t) => [t, ...chain(t)]))).filter((t) => known.has(t));
-  return { options, facet };
+/** Barra “Mostrar” e seções a partir das definições de tag.
+ *  - Tag principal (sem tag maior) = seção da página: os cards que a têm passam para ela.
+ *  - Subtag (com tag maior) só entra no filtro, dentro do grupo.
+ *  - `builtins` são as seções que o código já conhece (chave, nome padrão); o Mestre pode renomeá-las, recolori-las e mexer nelas como as outras.
+ *  Tag sem definição fica fora da barra até o Mestre adicioná-la. */
+export function tagLayout(defs: TagDef[], builtins: [string, string][]) {
+  const byTitle = new Map(defs.map((d) => [d.title, d]));
+  const byKey = new Map(defs.filter((d) => d.builtin).map((d) => [d.builtin as string, d]));
+  const keyOf = (d: TagDef) => d.builtin ?? d.title;
+  const up = (d: TagDef) => (d.parent ? byTitle.get(d.parent) ?? byKey.get(d.parent) ?? null : null);
+  const bKeys = new Set(builtins.map(([k]) => k));
+  const ord = (d?: TagDef) => d?.sort_order ?? 900;
+  const titleOf = (k: string) => byKey.get(k)?.title ?? builtins.find(([b]) => b === k)?.[1] ?? k;
+  const custom = defs.filter((d) => !d.builtin && !d.parent && d.in_filter).sort((a, b) => ord(a) - ord(b));
+  const sections = [
+    ...builtins.map(([k], i) => ({ key: k, title: titleOf(k), o: byKey.has(k) ? ord(byKey.get(k)) : 900 + i })),
+    ...custom.map((d) => ({ key: d.title, title: d.title, o: ord(d) })),
+  ].sort((a, b) => a.o - b.o).map(({ key, title }) => ({ key, title }));
+  const inBar = defs.filter((d) => d.in_filter && (!d.builtin || bKeys.has(d.builtin)));
+  const loose = builtins.filter(([k]) => !byKey.has(k)).map(([k, l]) => ({ key: k, label: l, o: 900 }));
+  const keys = new Set([...inBar.map(keyOf), ...loose.map((l) => l.key)]);
+  const options: Opt[] = [...inBar.map((d) => ({ key: keyOf(d), label: d.title, o: ord(d), p: up(d) })), ...loose.map((l) => ({ key: l.key, label: l.label, o: l.o, p: null }))]
+    .sort((a, b) => a.o - b.o).map((x) => [x.key, x.label, x.p && keys.has(keyOf(x.p)) ? keyOf(x.p) : undefined]);
+  const sectionOf = (base: string, tags: Tag[] | null | undefined) => { const t = new Set((tags ?? []).map((x) => x.title)); return custom.find((d) => t.has(d.title))?.title ?? base; };
+  const chain = (d: TagDef) => { const out = [keyOf(d)]; let p = up(d); for (let n = 0; p && n < 5; n++, p = up(p)) out.push(keyOf(p)); return out; };
+  const facet = (base: string, tags: Tag[] | null | undefined): string[] => {
+    const sec = sectionOf(base, tags);
+    return Array.from(new Set([sec, ...(tags ?? []).flatMap((t) => { const d = byTitle.get(t.title); return d ? chain(d) : []; })])).filter((k) => k === sec || keys.has(k));
+  };
+  return { sections, options, sectionOf, facet, titleOf };
 }
