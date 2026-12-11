@@ -274,3 +274,6 @@ Itens cujos dados ficam melhores em tabela usam Markdown na descrição (ItemTex
   (StickyBar publica --sticky-offset; html usa scroll-padding-top com ele).
 - Fio Bifurcado (migração 0083): acúmulos = almas humanas, de 1 a 100 (marcos 1, 10, 50, 60, 70, 80, 90, 100: os antigos ÷ 5); dagger_action limita a 100.
   Manto Espectral: Presença falsa é passiva no texto. Hierofante: a ordem é obrigatória, mas o afetado segue consciente e pode agir sem interferir nela.
+
+## Reforço escalável (2026-12-11, migração 0084)
+Reforço vale no dado da própria ação (acerto, feito, Carisma…), nunca em dano nem em disputas (ex.: Salto de Fé). Acumula até 3 vezes (+4, +8, +12); custo dobrando: 20, 40, 80. CD 15, 1 turno. Escolha do Mestre (opção "dobrar + teto de 3"); o doc ainda traz a versão antiga.
