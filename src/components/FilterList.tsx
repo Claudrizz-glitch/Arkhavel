@@ -24,9 +24,9 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 /** Lista filtrada no próprio navegador (sem recarregar a página). Todos os filtros começam marcados;
  *  o jogador vai desmarcando o que não quer ver. */
-export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass = "", masonry, intro, countLabel }: {
+export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass = "", masonry, intro, countLabel, sectionCount }: {
   entries: FilterEntry[]; groups?: FilterGroup[]; sections?: { key: string; title: ReactNode }[];
-  placeholder: string; empty: string; gridClass?: string; masonry?: 2 | 3; intro?: ReactNode; countLabel?: string;
+  placeholder: string; empty: string; gridClass?: string; masonry?: 2 | 3; intro?: ReactNode; countLabel?: string; sectionCount?: boolean;
 }) {
   const [q, setQ] = useState("");
   const [off, setOff] = useState<Record<string, string[]>>({});
@@ -34,7 +34,6 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
   const term = norm(q.trim());
   const list = index.filter(({ e, t }) => (!term || t.includes(term)) &&
     groups.every((g) => visibleIn(g, e, off))).map(({ e }) => e);
-  const pristine = !term && Object.values(off).every((v) => v.length === 0);
   const toggle = (k: string, v: string) => setOff((s) => { const cur = s[k] ?? []; return { ...s, [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] }; });
   const grid = (items: FilterEntry[]) => masonry
     ? <Masonry maxCols={masonry} items={items.map((e) => ({ key: e.id, node: e.node }))} />
@@ -71,12 +70,12 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
           })}
         </div>
       )}
-      {pristine && intro ? <div>{intro}</div> : null}
+      {intro ? <div>{intro}</div> : null}
       {countLabel && <h2 className="mb-2 text-2xl">{countLabel} ({list.length})</h2>}
       {list.length === 0 ? <p className="rounded-md border border-dashed border-ink-600 p-6 text-center text-sm text-parch-500">{empty}</p>
         : !sections ? grid(list)
         : sections.map((s) => { const items = list.filter((e) => e.section === s.key); return items.length === 0 ? null : (
-          <section key={s.key} className="mb-8"><h2 className="mb-3 text-2xl">{s.title}</h2>{grid(items)}</section>); })}
+          <section key={s.key} className="mb-8"><h2 className="mb-3 text-2xl">{s.title}{sectionCount ? ` (${items.length})` : ""}</h2>{grid(items)}</section>); })}
     </>
   );
 }
