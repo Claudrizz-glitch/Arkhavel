@@ -36,7 +36,7 @@ export function diceFromTag(tags: Tag[], title: string): { count: number; sides:
  *  - Subtag (com tag maior) só entra no filtro, dentro do grupo.
  *  - `builtins` são as seções que o código já conhece (chave, nome padrão); o Mestre pode renomeá-las, recolori-las e mexer nelas como as outras.
  *  Tag sem definição fica fora da barra até o Mestre adicioná-la. */
-export function tagLayout(defs: TagDef[], builtins: [string, string][]) {
+export function tagLayout(defs: TagDef[], builtins: [string, string, string?][]) {
   const byTitle = new Map(defs.map((d) => [d.title, d]));
   const byKey = new Map(defs.filter((d) => d.builtin).map((d) => [d.builtin as string, d]));
   const keyOf = (d: TagDef) => d.builtin ?? d.title;
@@ -46,13 +46,13 @@ export function tagLayout(defs: TagDef[], builtins: [string, string][]) {
   const titleOf = (k: string) => byKey.get(k)?.title ?? builtins.find(([b]) => b === k)?.[1] ?? k;
   const custom = defs.filter((d) => !d.builtin && !d.parent && d.in_filter).sort((a, b) => ord(a) - ord(b));
   const sections = [
-    ...builtins.filter(([k]) => !byKey.get(k)?.parent).map(([k], i) => ({ key: k, title: titleOf(k), o: byKey.has(k) ? ord(byKey.get(k)) : 900 + i })),
+    ...builtins.filter(([k, , p]) => !k.startsWith("dim:") && (byKey.has(k) ? !byKey.get(k)?.parent : !p)).map(([k], i) => ({ key: k, title: titleOf(k), o: byKey.has(k) ? ord(byKey.get(k)) : 900 + i })),
     ...custom.map((d) => ({ key: d.title, title: d.title, o: ord(d) })),
   ].sort((a, b) => a.o - b.o).map(({ key, title }) => ({ key, title }));
   const inBar = defs.filter((d) => d.in_filter && (!d.builtin || bKeys.has(d.builtin)));
-  const loose = builtins.filter(([k]) => !byKey.has(k)).map(([k, l]) => ({ key: k, label: l, o: 900 }));
+  const loose = builtins.filter(([k]) => !byKey.has(k)).map(([k, l, p], i) => ({ key: k, label: l, o: 900 + i, parent: p }));
   const keys = new Set([...inBar.map(keyOf), ...loose.map((l) => l.key)]);
-  const options: Opt[] = [...inBar.map((d) => ({ key: keyOf(d), label: d.title, o: ord(d), p: up(d) })), ...loose.map((l) => ({ key: l.key, label: l.label, o: l.o, p: null }))]
+  const options: Opt[] = [...inBar.map((d) => ({ key: keyOf(d), label: d.title, o: ord(d), p: up(d) })), ...loose.map((l) => ({ key: l.key, label: l.label, o: l.o, p: l.parent ? ({ title: l.parent, parent: null, in_filter: true, color: "gray", sort_order: 0, builtin: l.parent } as TagDef) : null }))]
     .sort((a, b) => a.o - b.o).map((x) => [x.key, x.label, x.p && keys.has(keyOf(x.p)) ? keyOf(x.p) : undefined]);
   const sectionOf = (base: string, tags: Tag[] | null | undefined) => { const t = new Set((tags ?? []).map((x) => x.title)); return custom.find((d) => t.has(d.title))?.title ?? base; };
   const chain = (d: TagDef) => { const out = [keyOf(d)]; let p = up(d); for (let n = 0; p && n < 5; n++, p = up(p)) out.push(keyOf(p)); return out; };

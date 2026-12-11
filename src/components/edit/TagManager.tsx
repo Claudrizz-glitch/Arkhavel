@@ -15,7 +15,7 @@ const keyOf = (r: Row) => r.builtin ?? r.title;
 
 /** Mestre: monta a barra de filtros “Mostrar”. Tag principal (sem “fica dentro de”) cria uma seção na página, na ordem da lista;
  *  subtag só entra no filtro, dentro do grupo. Mexe só na barra: as tags dos cards não mudam. */
-export function TagManager({ scope, builtins }: { scope: "itens" | "feiticos" | "bestiario" | "bencaos"; builtins: [string, string][] }) {
+export function TagManager({ scope, builtins }: { scope: "itens" | "feiticos" | "bestiario" | "bencaos"; builtins: [string, string, string?][] }) {
   const editing = useEditing(); const router = useRouter();
   const [rows, setRows] = useState<Row[] | null>(null); const [hidden, setHidden] = useState<Row[]>([]);
   const [pick, setPick] = useState(""); const [fresh, setFresh] = useState("");
@@ -32,7 +32,7 @@ export function TagManager({ scope, builtins }: { scope: "itens" | "feiticos" | 
     const list = (defs ?? []) as TagDef[]; const has = new Set(list.map((d) => d.title));
     const mk = (d: TagDef): Row => ({ title: d.title, parent: d.parent ?? "", color: d.color, builtin: d.builtin ?? null, dbTitle: d.title });
     const bar = list.filter((d) => d.in_filter && (!d.builtin || builtins.some(([k]) => k === d.builtin))).map(mk);
-    const loose = builtins.filter(([k]) => !list.some((d) => d.builtin === k)).map(([k, l]): Row => ({ title: l, parent: "", color: "gold", builtin: k, dbTitle: null }));
+    const loose = builtins.filter(([k]) => !list.some((d) => d.builtin === k)).map(([k, l, p]): Row => ({ title: l, parent: p ?? "", color: "gold", builtin: k, dbTitle: null }));
     const off = list.filter((d) => !bar.some((b) => b.title === d.title)).map(mk);
     const extra = Array.from(new Set(inUse.map((t) => t.title))).filter((t) => !has.has(t)).map((t): Row => ({ title: t, parent: "", color: inUse.find((x) => x.title === t)?.color ?? "gray", builtin: null, dbTitle: null }));
     setRows([...bar, ...loose]); setHidden([...off, ...extra]); setPick(""); setFresh("");

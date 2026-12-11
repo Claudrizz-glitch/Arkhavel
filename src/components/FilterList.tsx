@@ -7,12 +7,17 @@ export type FilterOption = [value: string, label: string, parent?: string];
 export type FilterGroup = { key: string; label: string; options: FilterOption[] };
 export type FilterEntry = { id: string; text: string; facets?: Record<string, string | string[]>; section?: string; node: ReactNode };
 
-/** Uma entrada aparece se alguma tag maior dela está marcada e, havendo subtags dela nessa tag, alguma subtag também está. */
+/** Uma entrada aparece se alguma tag maior dela está marcada e, havendo subtags dela nessa tag, alguma subtag também está.
+ *  Tag maior com chave "dim:" é uma dimensão (ex.: região): não mostra nem esconde por si, só filtra pelas subtags quando está marcada. */
+const isDim = (v?: string) => !!v?.startsWith("dim:");
 function visibleIn(g: FilterGroup, e: FilterEntry, off: Record<string, string[]>) {
   const raw = e.facets?.[g.key]; if (raw === undefined) return true;
   const values = [raw].flat(); const parentOf = new Map(g.options.map(([v, , p]) => [v, p]));
   const on = (v: string) => !off[g.key]?.includes(v);
-  return values.some((v) => !parentOf.get(v) && on(v) && (() => { const kids = values.filter((x) => parentOf.get(x) === v); return kids.length === 0 || kids.some(on); })());
+  const main = values.filter((v) => !isDim(v) && !isDim(parentOf.get(v)));
+  const okMain = main.some((v) => !parentOf.get(v) && on(v) && (() => { const kids = main.filter((x) => parentOf.get(x) === v); return kids.length === 0 || kids.some(on); })());
+  const okDim = g.options.filter(([v, , p]) => isDim(v) && !p).every(([d]) => { const kids = values.filter((x) => parentOf.get(x) === d); return !on(d) || kids.length === 0 || kids.some(on); });
+  return okMain && okDim;
 }
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

@@ -13,7 +13,7 @@ import type { Creature, Region } from "@/lib/types";
 export const metadata = { title: "Bestiário" };
 export const revalidate = 60;
 const ROMAN = ["", "I", "II", "III", "IV", "V"];
-const CAT: Record<string, string> = { profano: "Profanos", animal: "Animais", outra: "Outras" };
+const CAT: Record<string, string> = { profano: "Profanos", animal: "Animais" };
 /** O texto original começa com o nome da criatura: mostramos o nome no título e removemos a repetição só na exibição. */
 const strip = (name: string, text: string) => (text.startsWith(name) ? text.slice(name.length).replace(/^[\s\-–]+/, "") : text);
 
@@ -27,22 +27,18 @@ export default async function Bestiario() {
   ]);
   const text = await pageTexts("bestiario");
   const regions = (rs ?? []) as Region[]; const list = (cs ?? []) as Creature[];
-  const BUILTINS: [string, string][] = [...Object.entries(CAT), ...[1, 2, 3, 4, 5].map((n) => [`per${n}`, `Periculosidade ${ROMAN[n]}`] as [string, string])];
-  const layout = tagLayout((defRows ?? []) as TagDef[], BUILTINS);
-  // periculosidade é subtag de Profanos; criatura sem periculosidade informada só aparece em Profanos
-  const facetOf = (c: Creature) => [...layout.facet(c.category, c.tags), ...(c.category === "profano" && c.periculosidade ? [`per${c.periculosidade}`] : [])];
   // um animal pode viver em vários biomas
   const links = (ls ?? []) as { creature_id: string; region_id: string }[];
   const regionIds = (c: Creature) => [...new Set([c.region_id, ...links.filter((l) => l.creature_id === c.id).map((l) => l.region_id)].filter((x): x is string => !!x))];
-  const reg = (c: Creature) => (regionIds(c).length ? regionIds(c) : ["sem"]);
-  const used = (all: [string, string][], of: (c: Creature) => string | string[]) => all.filter(([v]) => list.some((c) => [of(c)].flat().includes(v)));
-  const present = new Set(list.flatMap((c) => facetOf(c)));
-  const groups: FilterGroup[] = [
-    { key: "cat", label: "Mostrar", options: layout.visibleOptions(present) },
-    { key: "reg", label: "Região / bioma", options: used([...regions.map((g) => [g.id, g.name] as [string, string]), ["sem", "Sem região"]], reg) },
-  ].filter((g) => g.options.length > 0);
+  // Região / bioma é uma tag principal (dimensão) e cada bioma, uma subtag; periculosidade é subtag de Profanos
+  const BUILTINS: [string, string, string?][] = [...Object.entries(CAT), ...[1, 2, 3, 4, 5].map((n) => [`per${n}`, `Periculosidade ${ROMAN[n]}`, "profano"] as [string, string, string]),
+    ["dim:regiao", "Região / bioma"], ...regions.map((g) => [`reg:${g.id}`, g.name, "dim:regiao"] as [string, string, string])];
+  const layout = tagLayout((defRows ?? []) as TagDef[], BUILTINS);
+  const facetOf = (c: Creature) => [...layout.facet(c.category, c.tags), ...(c.category === "profano" && c.periculosidade ? [`per${c.periculosidade}`] : []), ...regionIds(c).map((id) => `reg:${id}`)];
+  const present = new Set([...list.flatMap((c) => facetOf(c)), ...(links.length || list.some((c) => c.region_id) ? ["dim:regiao"] : [])]);
+  const groups: FilterGroup[] = [{ key: "cat", label: "Categoria", options: layout.visibleOptions(present) }].filter((g) => g.options.length > 0);
   const entries = list.map((cr) => ({
-    id: cr.id, section: layout.sectionOf(cr.category, cr.tags), text: `${cr.name} ${cr.description} ${cr.peculiarity ?? ""}`, facets: { cat: facetOf(cr), reg: reg(cr) },
+    id: cr.id, section: layout.sectionOf(cr.category, cr.tags), text: `${cr.name} ${cr.description} ${cr.peculiarity ?? ""}`, facets: { cat: facetOf(cr) },
     node: (
       <details className="card">
         <summary className="flex cursor-pointer flex-wrap items-center gap-2"><span className="font-display text-lg text-gold-300">{cr.name}</span>
