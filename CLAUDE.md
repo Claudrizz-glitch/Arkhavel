@@ -270,3 +270,7 @@ Itens cujos dados ficam melhores em tabela usam Markdown na descrição (ItemTex
   busca e filtros (StickyBar, dentro do FilterList) prende embaixo da barra do site ao descer e volta ao lugar no topo. Os grupos de filtro
   se chamam "Categoria" (Itens, Arcanismo, Bestiário) e "Grupo" (Bênçãos), não "Mostrar". Os cards de regras do topo ficam no cabeçalho.
 - Unicórnio: 7,2 L de sangue. Vida Menor 0,3 L, Vida Maior 1,2 L, Mana Menor 0,6 L, Mana Maior 2,4 L (proporções do Mestre). O doc ainda não traz os litros.
+- Todo login abre /painel (AuthForm ignora ?next=; decisão do Mestre). Âncoras (#tópico) em Regras e Raças param logo abaixo das barras presas
+  (StickyBar publica --sticky-offset; html usa scroll-padding-top com ele).
+- Fio Bifurcado (migração 0083): acúmulos = almas humanas, de 1 a 100 (marcos 1, 10, 50, 60, 70, 80, 90, 100: os antigos ÷ 5); dagger_action limita a 100.
+  Manto Espectral: Presença falsa é passiva no texto. Hierofante: a ordem é obrigatória, mas o afetado segue consciente e pode agir sem interferir nela.

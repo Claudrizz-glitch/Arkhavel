@@ -20,7 +20,7 @@ export default async function Regras() {
   const entries = topics.map((t) => ({
     id: t.id, text: `${t.title} ${t.body_md}`,
     node: (
-      <section id={t.slug} className="card scroll-mt-4">
+      <section id={t.slug} className="card">
         <h2 className="card-title flex items-center justify-between gap-2"><span>{t.title}</span><span className="flex items-center gap-2"><Link href={`/regras/${t.slug}`} className="text-xs font-sans no-underline text-parch-500 hover:text-gold-300">link direto</Link><ItemControls kind="regras" id={t.id} name={t.title} /></span></h2>
         <div className="text-sm text-parch-100/90"><Markdown source={t.body_md} /><ExtraFields fields={t.extra_fields} /></div>
       </section>

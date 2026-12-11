@@ -22,7 +22,8 @@ const TITLE: Record<Mode, string> = { entrar: "Entrar", cadastrar: "Criar conta"
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const params = useSearchParams();
-  const next = /^\/(?![\/\\])/.test(params.get("next") ?? "") ? params.get("next")! : "/painel";
+  // Decisão do Mestre: todo login abre o painel (nunca volta para a ficha ou a página que pediu o login).
+  const next = "/painel";
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "erro"; text: string } | null>(null);
   // Links de e-mail voltam para o MESMO site em que a pessoa está (produção, preview ou localhost).

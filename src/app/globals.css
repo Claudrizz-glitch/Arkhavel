@@ -31,4 +31,4 @@ a { @apply text-gold-400 hover:text-gold-300 underline-offset-4; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* Âncoras não ficam escondidas atrás da barra fixa do site. */
-html { scroll-padding-top: 9rem; }
+html { scroll-padding-top: calc(var(--sticky-offset, 9rem) + 0.75rem); }
