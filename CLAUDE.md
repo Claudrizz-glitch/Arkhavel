@@ -246,11 +246,13 @@ Itens cujos dados ficam melhores em tabela usam Markdown na descrição (ItemTex
 (acúmulos por caminho), Coração Rubro (HP perdido x multiplicador; fases), Estigma do Sem-Pele (custos de mana) e Garra Difusa
 (habilidades). Só onde a tabela apresenta melhor; textos corridos continuam como estão.
 
-## Regra do AA e tags livres (2026-12-11, migrações 0074 e 0075)
+## Regra do AA e tags livres (2026-12-11, migrações 0074 a 0076)
 - N×AA = rola o AA UMA vez e multiplica por N (antes rolava N vezes e somava). Decisão do Mestre; vale em combat.ts, no subtítulo
   de /itens (page_texts itens.subtitulo) e no Estigma do Sem-Pele (+1 no multiplicador a cada 10 L).
-- Itens e feitiços têm `tags` (jsonb: título, cor e texto) criadas no editor (TagEditor; presets em lib/tags.ts). AA, penetração e alcance
-  de itens viraram tags; as colunas ficam no banco (o painel do Mestre as lê), mas saíram do formulário. Só os dados de dano
-  (weapon_hit) e de mitigação (defense_wear) são usados por funções do banco.
-- Armas, armaduras e escudos aparecem como "Equipamentos" (ITEM_GROUP). FilterList aceita `sorts` (ordem por Mana, dano máximo, CD, nome)
-  e facetas extras (Harmonia, Tags em /arcanismo e /itens). Dano máximo = soma dos dados do texto (maxDamage).
+- Itens e feitiços têm `tags` (jsonb: título, cor e texto) criadas no editor (TagEditor; presets em lib/tags.ts). Dano, mitigação, AA,
+  penetração e alcance de itens são tags. As colunas ficam no banco: as tags "Dano" e "Mitigação" (ex.: 1d6) preenchem damage_dice_* e
+  mitigation_dice_* ao salvar, porque weapon_hit e defense_wear leem as colunas.
+- Tabela tag_defs (scope itens/feiticos): por tag, tag pai (subtag), se entra nos filtros e cor. Botão "Gerenciar tags e filtros" (TagManager).
+  Subtags só aparecem no filtro com a tag maior marcada (FilterList: opções com pai). Em /arcanismo, Harmônico e Não harmônico são
+  subtags de Feitiços druídicos (feitos no código, não em tag_defs).
+- /itens é separada em seções: Equipamentos (armas, armaduras e escudos), Poções e Itens arcanos. O Mestre recusou filtros de ordenação.

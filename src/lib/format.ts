@@ -5,8 +5,9 @@ export const ITEM_GROUP: Record<string, string> = { arma: "equipamento", armadur
 export const ITEM_GROUP_LABEL: Record<string, string> = { arcano: "Itens arcanos", equipamento: "Equipamentos", pocao: "Poções", material: "Materiais", outro: "Outros" };
 export function describeItem(i: Item): string[] {
   const out: string[] = [];
-  if (i.damage_dice_count) out.push(`Dano: ${i.damage_dice_count}d${i.damage_dice_sides}`);
-  if (i.mitigation_dice_count) out.push(`Mitigação: ${i.mitigation_dice_count}d${i.mitigation_dice_sides}`);
+  const has = (t: string) => (i.tags ?? []).some((x) => x.title === t);
+  if (i.damage_dice_count && !has("Dano")) out.push(`Dano: ${i.damage_dice_count}d${i.damage_dice_sides}`);
+  if (i.mitigation_dice_count && !has("Mitigação")) out.push(`Mitigação: ${i.mitigation_dice_count}d${i.mitigation_dice_sides}`);
   return out;
 }
 export const ACTION_LABEL: Record<string, string> = {

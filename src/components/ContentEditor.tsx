@@ -7,7 +7,7 @@ import { Msg } from "./client";
 import { cleanFields } from "./edit/ExtraFields";
 import { ExtraFieldsEditor } from "./edit/ExtraFieldsEditor";
 import { TagEditor } from "./edit/TagEditor";
-import { cleanTags } from "@/lib/tags";
+import { cleanTags, diceFromTag } from "@/lib/tags";
 import { refreshPublicContent } from "@/app/actions/revalidate";
 import { Markdown } from "./Markdown";
 import { KIND_DEFS, NUMERIC, slugify } from "@/lib/content-config";
@@ -29,6 +29,12 @@ export function ContentEditor({ kind, base, userId, row, lookups = {}, onDone, i
     if (!name) return setMsg({ kind: "erro", text: "O nome/título é obrigatório." });
     const payload: Row = { [def.nameKey]: name, status, updated_by: userId, extra_fields: cleanFields(vals.extra_fields ?? []) };
     if (def.tags) payload.tags = cleanTags(vals.tags ?? []);
+    if (kind === "itens") {
+      // as funções do banco (weapon_hit, defense_wear) leem as colunas; elas acompanham as tags Dano e Mitigação
+      const dmg = diceFromTag(payload.tags, "Dano"), mit = diceFromTag(payload.tags, "Mitigação");
+      payload.damage_dice_count = dmg?.count ?? null; payload.damage_dice_sides = dmg?.sides ?? null;
+      payload.mitigation_dice_count = mit?.count ?? null; payload.mitigation_dice_sides = mit?.sides ?? null;
+    }
     for (const f of def.fields) {
       let v = vals[f.key];
       if (NUMERIC.has(f.key)) v = v === "" || v === null || v === undefined ? (f.key === "sort_order" ? 0 : null) : Number(v);

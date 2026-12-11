@@ -13,7 +13,7 @@ export const tagClass = (color: string) => TAG_COLORS[color]?.cls ?? TAG_COLORS.
 
 /** Tags padrão para criação rápida (o Mestre só preenche o texto). */
 export const TAG_PRESETS: Record<string, { title: string; color: string }[]> = {
-  itens: [{ title: "Arma", color: "wine" }, { title: "Armadura", color: "gold" }, { title: "Escudo", color: "gold" }, { title: "AA", color: "gold" },
+  itens: [{ title: "Arma", color: "wine" }, { title: "Armadura", color: "gold" }, { title: "Escudo", color: "gold" }, { title: "Dano", color: "wine" }, { title: "Mitigação", color: "gray" }, { title: "AA", color: "gold" },
     { title: "Penetração", color: "wine" }, { title: "Alcance", color: "gray" }, { title: "Consumível", color: "emerald" }],
   feiticos: [{ title: "Mana", color: "arcane" }, { title: "CD", color: "gold" }, { title: "Alcance", color: "gray" }, { title: "Duração", color: "gray" },
     { title: "Dano", color: "wine" }, { title: "Cura", color: "emerald" }],
@@ -22,9 +22,27 @@ export const TAG_PRESETS: Record<string, { title: string; color: string }[]> = {
 export const cleanTags = (list: Tag[]): Tag[] => list.map((t) => ({ title: t.title.trim(), color: t.color || "gray", text: t.text.trim() })).filter((t) => t.title);
 export const tagLabel = (t: Tag) => (t.text ? `${t.title} ${t.text}` : t.title);
 
-/** Dano máximo de um texto como “1d10 + 1d20” (soma dos dados no máximo). Sem dados, devolve null. */
-export function maxDamage(text: string | null | undefined): number | null {
-  if (!text) return null;
-  const dice = [...text.matchAll(/(\d+)\s*d\s*(\d+)/gi)];
-  return dice.length ? dice.reduce((s, m) => s + Number(m[1]) * Number(m[2]), 0) : null;
+export type TagDef = { scope?: string; title: string; parent: string | null; in_filter: boolean; color: string; sort_order: number };
+type Opt = [string, string, string?];
+
+/** Dados “NdM” de uma tag (Dano, Mitigação): preenchem as colunas que as funções do banco usam. */
+export function diceFromTag(tags: Tag[], title: string): { count: number; sides: number } | null {
+  const m = tags.find((t) => t.title.toLowerCase() === title.toLowerCase())?.text.match(/(\d+)\s*d\s*(\d+)/i);
+  return m ? { count: Number(m[1]), sides: Number(m[2]) } : null;
+}
+
+/** Filtro por tags: só entram as marcadas como filtro (e os pais de subtags). Tags sem definição entram por padrão. */
+export function tagFilter(defs: TagDef[], used: string[]) {
+  const by = new Map(defs.map((d) => [d.title, d]));
+  const wanted = used.filter((t) => by.get(t)?.in_filter ?? true);
+  const chain = (t: string) => { const out: string[] = []; for (let p = by.get(t)?.parent ?? null, n = 0; p && n < 5; p = by.get(p)?.parent ?? null, n++) out.push(p); return out; };
+  const all = Array.from(new Set(wanted.flatMap((t) => [t, ...chain(t)])));
+  const order = (t: string) => by.get(t)?.sort_order ?? 999;
+  const options: Opt[] = all.sort((a, b) => order(a) - order(b) || a.localeCompare(b, "pt-BR")).map((t) => [t, t, by.get(t)?.parent ?? undefined]);
+  const inOptions = new Set(all);
+  const facet = (tags: Tag[] | null | undefined): string[] => {
+    const titles = Array.from(new Set((tags ?? []).map((t) => t.title).flatMap((t) => [t, ...chain(t)]))).filter((t) => inOptions.has(t));
+    return titles.length ? titles : [""];
+  };
+  return { options, facet };
 }
