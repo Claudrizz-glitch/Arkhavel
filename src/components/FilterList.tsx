@@ -25,9 +25,9 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 /** Lista filtrada no próprio navegador (sem recarregar a página). Todos os filtros começam marcados;
  *  o jogador vai desmarcando o que não quer ver. */
-export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass = "", masonry, intro, countLabel, sectionCount, header }: {
+export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass = "", masonry, intro, countLabel, sectionCount, header, bar }: {
   entries: FilterEntry[]; groups?: FilterGroup[]; sections?: { key: string; title: ReactNode }[];
-  placeholder: string; empty: string; gridClass?: string; masonry?: 2 | 3; intro?: ReactNode; countLabel?: string; sectionCount?: boolean; header?: ReactNode;
+  placeholder: string; empty: string; gridClass?: string; masonry?: 2 | 3; intro?: ReactNode; countLabel?: string; sectionCount?: boolean; header?: ReactNode; bar?: ReactNode;
 }) {
   const [q, setQ] = useState("");
   const [off, setOff] = useState<Record<string, string[]>>({});
@@ -73,6 +73,7 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
           })}
         </div>
       )}
+      {bar}
       </StickyBar>
       {intro ? <div>{intro}</div> : null}
       {countLabel && <h2 className="mb-2 text-2xl">{countLabel} ({list.length})</h2>}

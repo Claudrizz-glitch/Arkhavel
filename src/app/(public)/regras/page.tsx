@@ -27,7 +27,7 @@ export default async function Regras() {
     ),
   }));
   const index = topics.length > 1 && (
-    <nav aria-label="Tópicos" className="mb-6 flex flex-wrap gap-2 text-sm">
+    <nav key="indice" aria-label="Tópicos" className="mb-1 mt-2 flex flex-wrap gap-2 text-sm">
       {topics.map((t) => <a key={t.id} href={`#${t.slug}`} className="badge border-ink-600 no-underline hover:border-gold-400">{t.title}</a>)}
     </nav>
   );
@@ -36,7 +36,7 @@ export default async function Regras() {
       <FilterList header={<>
       <PageTitle sub={text("subtitulo", "Regras, lore e referências de Arkhavel", "subtítulo de Regras")}>{text("titulo", "Regras de Arkhavel", "título de Regras")}</PageTitle>
       <AddBar options={[{ kind: "regras", label: "Novo card de regra", initial: { sort_order: topics.length ? Math.max(...topics.map((t) => t.sort_order)) + 1 : 0 } }]} />
-      </>} entries={entries} intro={index} placeholder="Pesquisar nas regras…" empty="Nenhum tópico encontrado." gridClass="space-y-6" />
+      </>} entries={entries} bar={index} placeholder="Pesquisar nas regras…" empty="Nenhum tópico encontrado." gridClass="space-y-6" />
       <PageBlocks page="regras" />
     </>
   );
