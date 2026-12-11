@@ -6,7 +6,7 @@ begin
   update items set description = $t$Belas botas de couro negro, adornado com diamante, cria por mentalização degraus cristalinos fixos e independentes no ar imediatamente embaixo do pé do usuário, que se desfazem logo após um passo em outra superfície, o formato do degrau tende a ser retangular (80cmx60cm) porém se adapta ao ambiente, utilizando apenas espaço livre e se formando a partir do centro da sola$t$
   where name = 'Hermes de Cristal';
 
-  update items set description = $t$Um dedal de aço afiado, em forma de garra, usado na ponta do dedo. Seu poder só desperta se o portador **cortar** o alvo: é o corte aberto que sustenta o efeito, enquanto o corte persistir e a garra estiver com sangue, o portador aplica ao alvo **uma** das três habilidades abaixo e pode alternar entre elas, com **uma definição por turno**, a definição deve ser feita susurrando para a garra em sangue.
+  update items set description = $t$Um dedal de aço afiado, em forma de garra, usado na ponta do dedo. Seu poder só desperta se o portador **cortar** o alvo: é o corte aberto que sustenta o efeito, enquanto o corte persistir e a garra estiver com sangue, o portador aplica ao alvo **uma** das três habilidades abaixo e pode alternar entre elas, com **uma definição por turno**, a definição deve ser feita sussurrando para a garra em sangue.
 
 | Habilidade | Efeito |
 |---|---|
@@ -30,7 +30,7 @@ Conduzi-la (mover, imitar ações) não custa nada.
 |---|---|
 | Ilusão Visual | 20 |
 | Ilusão Sonora | 10 |
-| Ilusaõ olfativa | 10 |
+| Ilusão Olfativa | 10 |
 | A cada 5m de alcance adicionais | 20 |
 | Manutenção | 5/turno |
 
