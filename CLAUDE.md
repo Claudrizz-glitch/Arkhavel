@@ -266,7 +266,7 @@ Itens cujos dados ficam melhores em tabela usam Markdown na descrição (ItemTex
   (RaceDetail: descrição, variantes e tabelas), com índice no topo; /racas/[slug] continua existindo.
 
 ## Barra fixa e poções (2026-12-11, migração 0082)
-- A barra do site é fixa (sticky) em todas as páginas. O cabeçalho das páginas com filtro (título, definição, botões do Mestre e filtros;
-  prop `header` do FilterList, dentro de RevealBar) some ao descer e volta, preso embaixo da barra do site, ao subir um pouco.
-  Os cards de regras do topo (arcanismo-regras, bencaos-regras) ficam depois dos filtros (prop `intro`).
+- A barra do site é fixa (sticky) em todas as páginas. O cabeçalho (título, definição, botões do Mestre) rola normalmente; só a barra de
+  busca e filtros (StickyBar, dentro do FilterList) prende embaixo da barra do site ao descer e volta ao lugar no topo. Os grupos de filtro
+  se chamam "Categoria" (Itens, Arcanismo, Bestiário) e "Grupo" (Bênçãos), não "Mostrar". Os cards de regras do topo ficam no cabeçalho.
 - Unicórnio: 7,2 L de sangue. Vida Menor 0,3 L, Vida Maior 1,2 L, Mana Menor 0,6 L, Mana Maior 2,4 L (proporções do Mestre). O doc ainda não traz os litros.

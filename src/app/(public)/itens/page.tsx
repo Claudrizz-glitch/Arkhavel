@@ -47,7 +47,7 @@ export default async function Itens() {
       <PageTitle sub={text("subtitulo", "“AA” é o dado de ataque básico do portador: 3AA = rola o AA e multiplica por 3.", "subtítulo de Itens")}>{text("titulo", "Equipamentos e itens arcanos", "título de Itens")}</PageTitle>
         <AddBar options={[{ kind: "itens", label: "Novo item" }]} />
         <TagManager scope="itens" builtins={used.map((k) => [k, ITEM_GROUP_LABEL[k] ?? k] as [string, string])} />
-      </>} entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: layout.options }]}
+      </>} entries={entries} groups={[{ key: "tipo", label: "Categoria", options: layout.options }]}
         sections={layout.sections} placeholder="Pesquisar item…"
         empty="Nenhum item encontrado." masonry={3} />
       <PageBlocks page="itens" />

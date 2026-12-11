@@ -105,7 +105,8 @@ export default async function Arcanismo() {
         { kind: "feiticos", label: "Contrato", initial: { kind: "contrato", category: "Contrato geral" } },
       ]} />
       <TagManager scope="feiticos" builtins={TYPES} />
-      </>} intro={<PageBlocks page="arcanismo-regras" top />} entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: tipoOptions }]}
+      <PageBlocks page="arcanismo-regras" top />
+      </>} entries={entries} groups={[{ key: "tipo", label: "Categoria", options: tipoOptions }]}
         sections={sections}
         placeholder="Pesquisar feitiço por nome…" empty="Nenhum feitiço encontrado." masonry={2} />
       <PageBlocks page="arcanismo" />

@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState, type ReactNode } from "react";
 import { Masonry } from "./Masonry";
-import { RevealBar } from "./RevealBar";
+import { StickyBar } from "./StickyBar";
 
 /** Opção com tag pai opcional: a subtag só aparece (e só filtra) quando a tag maior está marcada. */
 export type FilterOption = [value: string, label: string, parent?: string];
@@ -41,11 +41,11 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
     : <div className={gridClass}>{items.map((e) => <div key={e.id} className="min-w-0">{e.node}</div>)}</div>;
   return (
     <>
-      <RevealBar>
       {header}
-      <input className="input mb-4" type="search" value={q} onChange={(ev) => setQ(ev.target.value)} placeholder={placeholder} aria-label="Pesquisar" />
+      <StickyBar>
+      <input className="input mb-2" type="search" value={q} onChange={(ev) => setQ(ev.target.value)} placeholder={placeholder} aria-label="Pesquisar" />
       {groups.length > 0 && (
-        <div className="mb-4 space-y-2 text-sm">
+        <div className="space-y-2 pb-1 text-sm">
           {groups.map((g) => {
             const tops = g.options.filter(([, , p]) => !p);
             const row = (label: string, opts: FilterOption[], all: boolean, setAll: () => void, nested = false) => (
@@ -73,7 +73,7 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
           })}
         </div>
       )}
-      </RevealBar>
+      </StickyBar>
       {intro ? <div>{intro}</div> : null}
       {countLabel && <h2 className="mb-2 text-2xl">{countLabel} ({list.length})</h2>}
       {list.length === 0 ? <p className="rounded-md border border-dashed border-ink-600 p-6 text-center text-sm text-parch-500">{empty}</p>
