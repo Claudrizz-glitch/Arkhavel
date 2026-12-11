@@ -1,4 +1,10 @@
 import type { Blessing, Spell } from "@/lib/types";
+import { tagClass, tagLabel, type Tag } from "@/lib/tags";
+
+/** Tags livres criadas pelo Mestre (título, cor e texto). */
+export function CustomTags({ tags }: { tags?: Tag[] | null }) {
+  return <>{(tags ?? []).map((t, i) => <span key={i} className={`badge ${tagClass(t.color)}`}>{tagLabel(t)}</span>)}</>;
+}
 
 /** Tags só com o básico de valor FIXO (decisão do Mestre). O que escala ou varia fica explicado no texto. */
 type Data = { range_text?: string; duration_text?: string; damage_text?: string; healing_text?: string };
@@ -21,6 +27,7 @@ export function SpellTags({ s }: { s: Spell }) {
       {s.cd !== null && <span className="badge border-gold-600/60">CD {s.cd}</span>}
       <Common s={s} />
       {s.harmonic !== null && <span className="badge border-ink-600">{s.harmonic ? "Harmônico" : "Não harmônico"}</span>}
+      <CustomTags tags={s.tags} />
     </>
   );
 }

@@ -4,7 +4,7 @@
 - Filho do Sol: sem Mana, ×2 na Vida máxima e ×2 na quantidade de dados de dano (AA).
 - Estado inicial = tudo no máximo; Sanidade 30.
 - Todo Druída usa a tabela Druída; qualquer Druída pode ascender à tabela Druída Puro (conversão).
-- N × AA: rola o AA N vezes e soma. dano = dado da arma + N·AA + penetração.
+- N × AA: rola o AA uma vez e multiplica por N (regra do Mestre, 2026-12-10; antes: rolava N vezes e somava). dano = dado da arma + N·AA + penetração.
 - Bênção com emoji = última de cada grupo; é extra e NÃO conta no limite de 5.
 - "Perigo dobrado" (Rumpelstiltskin): ×2 no dano causado e recebido.
 - Periculosidade: definida pelo Mestre no contrato.

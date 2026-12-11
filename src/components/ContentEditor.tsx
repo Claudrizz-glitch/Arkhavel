@@ -6,6 +6,8 @@ import { friendly } from "@/lib/errors";
 import { Msg } from "./client";
 import { cleanFields } from "./edit/ExtraFields";
 import { ExtraFieldsEditor } from "./edit/ExtraFieldsEditor";
+import { TagEditor } from "./edit/TagEditor";
+import { cleanTags } from "@/lib/tags";
 import { refreshPublicContent } from "@/app/actions/revalidate";
 import { Markdown } from "./Markdown";
 import { KIND_DEFS, NUMERIC, slugify } from "@/lib/content-config";
@@ -26,6 +28,7 @@ export function ContentEditor({ kind, base, userId, row, lookups = {}, onDone, i
     const name = String(vals[def.nameKey] ?? "").trim();
     if (!name) return setMsg({ kind: "erro", text: "O nome/título é obrigatório." });
     const payload: Row = { [def.nameKey]: name, status, updated_by: userId, extra_fields: cleanFields(vals.extra_fields ?? []) };
+    if (def.tags) payload.tags = cleanTags(vals.tags ?? []);
     for (const f of def.fields) {
       let v = vals[f.key];
       if (NUMERIC.has(f.key)) v = v === "" || v === null || v === undefined ? (f.key === "sort_order" ? 0 : null) : Number(v);
@@ -78,6 +81,7 @@ export function ContentEditor({ kind, base, userId, row, lookups = {}, onDone, i
       </div>
       {kind === "regras" && (<div><button type="button" className="btn btn-sm" onClick={() => setPreview(!preview)}>{preview ? "Ocultar pré-visualização" : "Pré-visualizar"}</button>
         {preview && <div className="mt-2 rounded-md border border-ink-600 p-4"><h2 className="text-2xl">{vals.title}</h2><Markdown source={vals.body_md ?? ""} /></div>}</div>)}
+      {def.tags && <TagEditor kind={kind} value={vals.tags ?? []} onChange={(v) => set("tags", v)} />}
       <ExtraFieldsEditor value={vals.extra_fields ?? []} onChange={(v) => set("extra_fields", v)} />
       <Msg m={msg} />
       <div className="flex flex-wrap gap-2">

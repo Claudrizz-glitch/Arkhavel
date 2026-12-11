@@ -3,22 +3,35 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Masonry } from "./Masonry";
 
 export type FilterGroup = { key: string; label: string; options: [string, string][] };
-export type FilterEntry = { id: string; text: string; facets?: Record<string, string | string[]>; section?: string; node: ReactNode };
+export type FilterEntry = { id: string; text: string; facets?: Record<string, string | string[]>; section?: string; /** valores usados para ordenar (vazio vai para o fim) */ sort?: Record<string, number | string | null>; node: ReactNode };
+/** Ordenações oferecidas: cada uma gera “crescente” e “decrescente”. */
+export type SortDef = { key: string; label: string };
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Lista filtrada no próprio navegador (sem recarregar a página). Todos os filtros começam marcados;
  *  o jogador vai desmarcando o que não quer ver. */
-export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass = "", masonry, intro, countLabel }: {
-  entries: FilterEntry[]; groups?: FilterGroup[]; sections?: { key: string; title: ReactNode }[];
+export function FilterList({ entries, groups = [], sorts = [], sections, placeholder, empty, gridClass = "", masonry, intro, countLabel }: {
+  entries: FilterEntry[]; groups?: FilterGroup[]; sorts?: SortDef[]; sections?: { key: string; title: ReactNode }[];
   placeholder: string; empty: string; gridClass?: string; masonry?: 2 | 3; intro?: ReactNode; countLabel?: string;
 }) {
   const [q, setQ] = useState("");
   const [off, setOff] = useState<Record<string, string[]>>({});
+  const [order, setOrder] = useState("");
   const index = useMemo(() => entries.map((e) => ({ e, t: norm(e.text) })), [entries]);
   const term = norm(q.trim());
-  const list = index.filter(({ e, t }) => (!term || t.includes(term)) &&
+  const filtered = index.filter(({ e, t }) => (!term || t.includes(term)) &&
     groups.every((g) => { const v = e.facets?.[g.key]; return v === undefined || [v].flat().some((x) => !off[g.key]?.includes(x)); })).map(({ e }) => e);
+  const list = useMemo(() => {
+    if (!order) return filtered;
+    const [key, dir] = order.split(":"); const sign = dir === "desc" ? -1 : 1;
+    // quem não tem o valor vai sempre para o fim; empates mantêm a ordem original
+    return filtered.map((e, i) => ({ e, i, v: e.sort?.[key] ?? null })).sort((a, b) => {
+      if (a.v === null && b.v === null) return a.i - b.i; if (a.v === null) return 1; if (b.v === null) return -1;
+      const c = typeof a.v === "number" && typeof b.v === "number" ? a.v - b.v : String(a.v).localeCompare(String(b.v), "pt-BR");
+      return c * sign || a.i - b.i;
+    }).map(({ e }) => e);
+  }, [filtered, order]);
   const pristine = !term && Object.values(off).every((v) => v.length === 0);
   const toggle = (k: string, v: string) => setOff((s) => { const cur = s[k] ?? []; return { ...s, [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] }; });
   const grid = (items: FilterEntry[]) => masonry
@@ -44,6 +57,15 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
               </div>
             );
           })}
+        </div>
+      )}
+      {sorts.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+          <label htmlFor="ordenar" className="text-parch-500">Ordenar por:</label>
+          <select id="ordenar" className="input !w-auto" value={order} onChange={(ev) => setOrder(ev.target.value)}>
+            <option value="">Padrão</option>
+            {sorts.flatMap((s) => [<option key={`${s.key}:asc`} value={`${s.key}:asc`}>{s.label} (menor → maior)</option>, <option key={`${s.key}:desc`} value={`${s.key}:desc`}>{s.label} (maior → menor)</option>])}
+          </select>
         </div>
       )}
       {pristine && intro ? <div>{intro}</div> : null}

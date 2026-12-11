@@ -1,10 +1,12 @@
 import type { Item } from "./types";
 export const ITEM_KIND: Record<string, string> = { arma: "Armas", armadura: "Armaduras", escudo: "Escudos", pocao: "Poções", equipamento: "Equipamentos", material: "Materiais", arcano: "Itens arcanos", outro: "Outros" };
+/** Armas, armaduras e escudos aparecem todos como “Equipamentos”. */
+export const ITEM_GROUP: Record<string, string> = { arma: "equipamento", armadura: "equipamento", escudo: "equipamento", equipamento: "equipamento" };
+export const ITEM_GROUP_LABEL: Record<string, string> = { arcano: "Itens arcanos", equipamento: "Equipamentos", pocao: "Poções", material: "Materiais", outro: "Outros" };
 export function describeItem(i: Item): string[] {
   const out: string[] = [];
-  if (i.damage_dice_count) out.push(`Dano: ${i.damage_dice_count}d${i.damage_dice_sides}${i.aa_multiplier ? ` + ${i.aa_multiplier}AA` : ""}${i.penetration ? ` + ${i.penetration} de penetração` : ""}`);
+  if (i.damage_dice_count) out.push(`Dano: ${i.damage_dice_count}d${i.damage_dice_sides}`);
   if (i.mitigation_dice_count) out.push(`Mitigação: ${i.mitigation_dice_count}d${i.mitigation_dice_sides}`);
-  if (i.range_m) out.push(`Alcance: ${i.range_m}m`);
   return out;
 }
 export const ACTION_LABEL: Record<string, string> = {

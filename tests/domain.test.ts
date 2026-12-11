@@ -72,14 +72,15 @@ test("XP: 50 × nível; drop 20×nível + 25×2^(per−1)", () => {
   assert.throws(() => xpDrop(5, 0));
 });
 
-test("N × AA = rola o AA N vezes e soma", () => {
+test("N × AA = rola o AA uma vez e multiplica por N", () => {
   // Lança do Jorge: 1d6 + 3AA(1d1) + 20 ; rng fixo 0.5 -> d6=4
   const jorge = rollWeaponDamage({ weaponDice: parseDice("1d6"), aaMultiplier: 3, penetration: 20 }, parseDice("1d1"), fixed(0.5));
   assert.deepEqual(jorge, { weapon: 4, aa: 3, penetration: 20, total: 27 });
-  // Machado do Adamastor: 1d10 + 4×(2d6) = 1d10 + 8d6
-  assert.equal(formatDice(scaleDiceCount(parseDice("2d6"), 4)), "8d6");
+  // Machado do Adamastor: 1d10 + 4×(2d6): o 2d6 é rolado uma vez (12 com o dado no máximo) e multiplicado por 4
   const adam = rollWeaponDamage({ weaponDice: parseDice("1d10"), aaMultiplier: 4, penetration: 0 }, parseDice("2d6"), fixed(0.999));
-  assert.equal(adam.total, 10 + 48);
+  assert.deepEqual(adam, { weapon: 10, aa: 48, penetration: 0, total: 58 });
+  // um único resultado de AA é multiplicado: rng fixo 0.5 em 2d6 = 8 (4+4) -> 3AA = 24
+  assert.equal(rollWeaponDamage({ weaponDice: parseDice("1d1"), aaMultiplier: 3, penetration: 0 }, parseDice("2d6"), fixed(0.5)).aa, 24);
 });
 
 test("mudança de nível preserva atuais e só limita ao novo máximo", () => {
