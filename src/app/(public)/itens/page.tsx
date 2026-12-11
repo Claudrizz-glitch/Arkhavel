@@ -29,10 +29,9 @@ export default async function Itens() {
   const ORDER = ["equipamento", "pocao", "arcano", "material", "outro"];
   const used = Array.from(new Set(list.map(groupOf))).sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
   const options = used.map((k) => [k, ITEM_GROUP_LABEL[k] ?? k] as [string, string]);
-  const tags = tagFilter((defRows ?? []) as TagDef[], Array.from(new Set(list.flatMap((i) => (i.tags ?? []).map((t) => t.title)))));
-  const tagOptions: FilterOption[] = [...tags.options, ["", "(sem tag)"]];
+  const tags = tagFilter((defRows ?? []) as TagDef[], Array.from(new Set(list.flatMap((i) => (i.tags ?? []).map((t) => t.title)))), used);
   const entries = list.map((i) => ({
-    id: i.id, text: i.name, section: groupOf(i), facets: { tipo: groupOf(i), tag: tags.facet(i.tags) },
+    id: i.id, text: i.name, section: groupOf(i), facets: { tipo: [groupOf(i), ...tags.facet(i.tags)] },
     node: (
       <Card title={i.name} actions={<ItemControls kind="itens" id={i.id} name={i.name} />}>
         <p className="mb-1 flex flex-wrap gap-2 text-xs"><span className="badge border-gold-600/50">{ITEM_GROUP_LABEL[groupOf(i)] ?? i.kind}</span><CustomTags tags={i.tags} /></p>
@@ -47,8 +46,8 @@ export default async function Itens() {
     <>
       <PageTitle sub={text("subtitulo", "“AA” é o dado de ataque básico do portador: 3AA = rola o AA e multiplica por 3.", "subtítulo de Itens")}>{text("titulo", "Equipamentos e itens arcanos", "título de Itens")}</PageTitle>
       <AddBar options={[{ kind: "itens", label: "Novo item" }]} />
-      <TagManager scope="itens" />
-      <FilterList entries={entries} groups={[{ key: "tipo", label: "Mostrar", options }, ...(tags.options.length ? [{ key: "tag", label: "Tags", options: tagOptions }] : [])]}
+      <TagManager scope="itens" roots={options} />
+      <FilterList entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: [...options, ...tags.options] }]}
         sections={options.map(([key, title]) => ({ key, title }))} placeholder="Pesquisar item…"
         empty="Nenhum item encontrado." masonry={3} />
       <PageBlocks page="itens" />

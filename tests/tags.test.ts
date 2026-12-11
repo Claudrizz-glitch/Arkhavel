@@ -7,16 +7,16 @@ test("tags vazias são descartadas e a cor padrão é cinza", () => {
 });
 
 import { tagFilter, diceFromTag } from "../src/lib/tags.ts";
-test("filtro por tags: só as marcadas, com o pai das subtags", () => {
+test("filtro por tags: só as marcadas, com o pai das subtags e o tipo fixo", () => {
   const defs = [
-    { title: "Arma", parent: null, in_filter: true, color: "wine", sort_order: 1 },
+    { title: "Arma", parent: "equipamento", in_filter: true, color: "wine", sort_order: 1 },
     { title: "Dano", parent: null, in_filter: false, color: "wine", sort_order: 2 },
     { title: "Corte", parent: "Arma", in_filter: true, color: "wine", sort_order: 3 },
   ];
-  const f = tagFilter(defs, ["Arma", "Dano", "Corte", "Livre"]);
-  assert.deepEqual(f.options.map((o) => o.join("|")), ["Arma|Arma|", "Corte|Corte|Arma", "Livre|Livre|"]);
-  assert.deepEqual(f.facet([{ title: "Corte", color: "gray", text: "" }]), ["Corte", "Arma"]);
-  assert.deepEqual(f.facet([{ title: "Dano", color: "gray", text: "1d6" }]), [""]);
+  const f = tagFilter(defs, ["Arma", "Dano", "Corte", "Livre"], ["equipamento"]);
+  assert.deepEqual(f.options.map((o) => o.join("|")), ["Arma|Arma|equipamento", "Corte|Corte|Arma", "Livre|Livre|"]);
+  assert.deepEqual(f.facet([{ title: "Corte", color: "gray", text: "" }]), ["Corte", "Arma", "equipamento"]);
+  assert.deepEqual(f.facet([{ title: "Dano", color: "gray", text: "1d6" }]), []);
 });
 
 test("Dano e Mitigação das tags viram dados", () => {

@@ -31,18 +31,17 @@ export function diceFromTag(tags: Tag[], title: string): { count: number; sides:
   return m ? { count: Number(m[1]), sides: Number(m[2]) } : null;
 }
 
-/** Filtro por tags: só entram as marcadas como filtro (e os pais de subtags). Tags sem definição entram por padrão. */
-export function tagFilter(defs: TagDef[], used: string[]) {
+/** Filtro por tags: só entram as marcadas como filtro (e os pais de subtags). Tags sem definição entram por padrão.
+ *  `roots` são os tipos fixos da página (ex.: equipamento, pocao): uma tag pode ficar dentro de um deles. */
+export function tagFilter(defs: TagDef[], used: string[], roots: string[] = []) {
   const by = new Map(defs.map((d) => [d.title, d]));
+  const rootSet = new Set(roots);
   const wanted = used.filter((t) => by.get(t)?.in_filter ?? true);
-  const chain = (t: string) => { const out: string[] = []; for (let p = by.get(t)?.parent ?? null, n = 0; p && n < 5; p = by.get(p)?.parent ?? null, n++) out.push(p); return out; };
-  const all = Array.from(new Set(wanted.flatMap((t) => [t, ...chain(t)])));
+  const chain = (t: string) => { const out: string[] = []; for (let p = by.get(t)?.parent ?? null, n = 0; p && n < 5; p = rootSet.has(p) ? null : by.get(p)?.parent ?? null, n++) out.push(p); return out; };
+  const all = Array.from(new Set(wanted.flatMap((t) => [t, ...chain(t)]))).filter((t) => !rootSet.has(t));
   const order = (t: string) => by.get(t)?.sort_order ?? 999;
   const options: Opt[] = all.sort((a, b) => order(a) - order(b) || a.localeCompare(b, "pt-BR")).map((t) => [t, t, by.get(t)?.parent ?? undefined]);
-  const inOptions = new Set(all);
-  const facet = (tags: Tag[] | null | undefined): string[] => {
-    const titles = Array.from(new Set((tags ?? []).map((t) => t.title).flatMap((t) => [t, ...chain(t)]))).filter((t) => inOptions.has(t));
-    return titles.length ? titles : [""];
-  };
+  const known = new Set([...all, ...roots]);
+  const facet = (tags: Tag[] | null | undefined): string[] => Array.from(new Set((tags ?? []).map((t) => t.title).flatMap((t) => [t, ...chain(t)]))).filter((t) => known.has(t));
   return { options, facet };
 }
