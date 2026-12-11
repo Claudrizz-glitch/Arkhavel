@@ -255,7 +255,7 @@ Itens cujos dados ficam melhores em tabela usam Markdown na descrição (ItemTex
 - Tabela tag_defs (scope itens/feiticos): por tag, tag pai (subtag), se entra nos filtros e cor. Botão "Barra de filtros" (TagManager): mexe só nos botões da barra "Mostrar" (in_filter, pai, cor); NUNCA apaga a tag dos cards (decisão do Mestre).
   Tag principal (sem tag maior) = seção da página (tagLayout em lib/tags.ts; ordem = sort_order, reordenável no TagManager; tag nova entra no fim);
   subtag só entra no filtro. Os grupos antigos (Equipamentos, Poções, Itens arcanos, tipos de feitiço) são tags principais com
-  tag_defs.builtin (chave do código, migração 0079): o Mestre renomeia, reordena, recolore e mexe como nas outras. Tag sem definição fica fora da barra.
+  tag_defs.builtin (chave do código, migração 0079; o mesmo sistema vale em Bestiário e Bênçãos, escopos bestiario/bencaos, migração 0080: criaturas e bênçãos têm `tags`; Periculosidade I–V são subtags de Profanos e quem não tem periculosidade só aparece em Profanos): o Mestre renomeia, reordena, recolore e mexe como nas outras. Tag sem definição fica fora da barra.
   Subtags só aparecem no filtro com a tag maior marcada (FilterList: opções com pai). Em /arcanismo, Harmônico e Não harmônico são
   subtags de Feitiços druídicos (feitos no código, não em tag_defs).
 - /itens é separada em seções: Equipamentos (armas, armaduras e escudos), Poções e Itens arcanos. O Mestre recusou filtros de ordenação.

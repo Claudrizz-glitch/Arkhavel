@@ -15,7 +15,7 @@ const keyOf = (r: Row) => r.builtin ?? r.title;
 
 /** Mestre: monta a barra de filtros “Mostrar”. Tag principal (sem “fica dentro de”) cria uma seção na página, na ordem da lista;
  *  subtag só entra no filtro, dentro do grupo. Mexe só na barra: as tags dos cards não mudam. */
-export function TagManager({ scope, builtins }: { scope: "itens" | "feiticos"; builtins: [string, string][] }) {
+export function TagManager({ scope, builtins }: { scope: "itens" | "feiticos" | "bestiario" | "bencaos"; builtins: [string, string][] }) {
   const editing = useEditing(); const router = useRouter();
   const [rows, setRows] = useState<Row[] | null>(null); const [hidden, setHidden] = useState<Row[]>([]);
   const [pick, setPick] = useState(""); const [fresh, setFresh] = useState("");
@@ -25,7 +25,7 @@ export function TagManager({ scope, builtins }: { scope: "itens" | "feiticos"; b
     const sb = createClient(); setErr(null);
     const [{ data: defs, error: e1 }, { data: used, error: e2 }] = await Promise.all([
       sb.from("tag_defs").select("*").eq("scope", scope).order("sort_order").order("title"),
-      sb.from(scope === "itens" ? "items" : "spells").select("tags").is("campaign_id", null),
+      sb.from({ itens: "items", feiticos: "spells", bestiario: "creatures", bencaos: "blessings" }[scope]).select("tags").is("campaign_id", null),
     ]);
     if (e1 || e2) { setRows([]); return setErr(friendly((e1 ?? e2)!.message)); }
     const inUse = ((used ?? []) as Used[]).flatMap((r) => r.tags ?? []);

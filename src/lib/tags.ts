@@ -46,7 +46,7 @@ export function tagLayout(defs: TagDef[], builtins: [string, string][]) {
   const titleOf = (k: string) => byKey.get(k)?.title ?? builtins.find(([b]) => b === k)?.[1] ?? k;
   const custom = defs.filter((d) => !d.builtin && !d.parent && d.in_filter).sort((a, b) => ord(a) - ord(b));
   const sections = [
-    ...builtins.map(([k], i) => ({ key: k, title: titleOf(k), o: byKey.has(k) ? ord(byKey.get(k)) : 900 + i })),
+    ...builtins.filter(([k]) => !byKey.get(k)?.parent).map(([k], i) => ({ key: k, title: titleOf(k), o: byKey.has(k) ? ord(byKey.get(k)) : 900 + i })),
     ...custom.map((d) => ({ key: d.title, title: d.title, o: ord(d) })),
   ].sort((a, b) => a.o - b.o).map(({ key, title }) => ({ key, title }));
   const inBar = defs.filter((d) => d.in_filter && (!d.builtin || bKeys.has(d.builtin)));
@@ -60,5 +60,6 @@ export function tagLayout(defs: TagDef[], builtins: [string, string][]) {
     const sec = sectionOf(base, tags);
     return Array.from(new Set([sec, ...(tags ?? []).flatMap((t) => { const d = byTitle.get(t.title); return d ? chain(d) : []; })])).filter((k) => k === sec || keys.has(k));
   };
-  return { sections, options, sectionOf, facet, titleOf };
+  const visibleOptions = (present: Set<string>) => options.filter(([k]) => !bKeys.has(k) || present.has(k));
+  return { sections, options, sectionOf, facet, titleOf, visibleOptions, hasDef: (k: string) => byKey.has(k) };
 }

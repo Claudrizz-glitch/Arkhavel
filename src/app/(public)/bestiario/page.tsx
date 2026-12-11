@@ -5,6 +5,9 @@ import { AddBar, ItemControls } from "@/components/edit/ContentControls";
 import { pageTexts } from "@/lib/page-texts";
 import { PageTitle } from "@/components/ui";
 import { FilterList, type FilterGroup } from "@/components/FilterList";
+import { CustomTags } from "@/components/Tags";
+import { TagManager } from "@/components/edit/TagManager";
+import { tagLayout, type TagDef } from "@/lib/tags";
 import type { Creature, Region } from "@/lib/types";
 
 export const metadata = { title: "Bestiário" };
@@ -16,30 +19,34 @@ const strip = (name: string, text: string) => (text.startsWith(name) ? text.slic
 
 export default async function Bestiario() {
   const sb = publicClient();
-  const [{ data: rs }, { data: cs }, { data: ls }] = await Promise.all([
+  const [{ data: rs }, { data: cs }, { data: ls }, { data: defRows }] = await Promise.all([
     sb.from("regions").select("*").eq("status", "published").order("name"),
     sb.from("creatures").select("*").eq("status", "published").order("periculosidade", { nullsFirst: true }).order("name"),
     sb.from("creature_regions").select("creature_id,region_id"),
+    sb.from("tag_defs").select("*").eq("scope", "bestiario"),
   ]);
   const text = await pageTexts("bestiario");
   const regions = (rs ?? []) as Region[]; const list = (cs ?? []) as Creature[];
-  const per = (c: Creature) => (c.periculosidade ? String(c.periculosidade) : "sem");
+  const BUILTINS: [string, string][] = [...Object.entries(CAT), ...[1, 2, 3, 4, 5].map((n) => [`per${n}`, `Periculosidade ${ROMAN[n]}`] as [string, string])];
+  const layout = tagLayout((defRows ?? []) as TagDef[], BUILTINS);
+  // periculosidade é subtag de Profanos; criatura sem periculosidade informada só aparece em Profanos
+  const facetOf = (c: Creature) => [...layout.facet(c.category, c.tags), ...(c.category === "profano" && c.periculosidade ? [`per${c.periculosidade}`] : [])];
   // um animal pode viver em vários biomas
   const links = (ls ?? []) as { creature_id: string; region_id: string }[];
   const regionIds = (c: Creature) => [...new Set([c.region_id, ...links.filter((l) => l.creature_id === c.id).map((l) => l.region_id)].filter((x): x is string => !!x))];
   const reg = (c: Creature) => (regionIds(c).length ? regionIds(c) : ["sem"]);
   const used = (all: [string, string][], of: (c: Creature) => string | string[]) => all.filter(([v]) => list.some((c) => [of(c)].flat().includes(v)));
+  const present = new Set(list.flatMap((c) => facetOf(c)));
   const groups: FilterGroup[] = [
-    { key: "cat", label: "Categoria", options: used(Object.entries(CAT), (c) => c.category) },
-    { key: "per", label: "Periculosidade", options: used([...[1, 2, 3, 4, 5].map((n) => [String(n), ROMAN[n]] as [string, string]), ["sem", "Não informada"]], per) },
+    { key: "cat", label: "Mostrar", options: layout.visibleOptions(present) },
     { key: "reg", label: "Região / bioma", options: used([...regions.map((g) => [g.id, g.name] as [string, string]), ["sem", "Sem região"]], reg) },
   ].filter((g) => g.options.length > 0);
   const entries = list.map((cr) => ({
-    id: cr.id, section: cr.category, text: `${cr.name} ${cr.description} ${cr.peculiarity ?? ""}`, facets: { cat: cr.category, per: per(cr), reg: reg(cr) },
+    id: cr.id, section: layout.sectionOf(cr.category, cr.tags), text: `${cr.name} ${cr.description} ${cr.peculiarity ?? ""}`, facets: { cat: facetOf(cr), reg: reg(cr) },
     node: (
       <details className="card">
         <summary className="flex cursor-pointer flex-wrap items-center gap-2"><span className="font-display text-lg text-gold-300">{cr.name}</span>
-          <span className="badge border-ink-600">{CAT[cr.category]}</span>{cr.periculosidade && <span className="badge border-wine-400">Periculosidade {ROMAN[cr.periculosidade]}</span>}
+          <span className="badge border-ink-600">{layout.titleOf(cr.category)}</span><CustomTags tags={cr.tags} />{cr.periculosidade && <span className="badge border-wine-400">Periculosidade {ROMAN[cr.periculosidade]}</span>}
           {cr.category === "animal" && cr.base_hp && <span className="badge border-wine-400">Vida {cr.base_hp}</span>}
           {regionIds(cr).map((r) => <span key={r} className="badge border-emerald-600/50">{regions.find((g) => g.id === r)?.name}</span>)}</summary>
         <div className="mt-2 flex justify-end"><ItemControls kind="criaturas" id={cr.id} name={cr.name} /></div>
@@ -59,7 +66,8 @@ export default async function Bestiario() {
     <>
       <PageTitle sub={text("subtitulo", "Profanos, com a periculosidade do contrato, e animais, com a Vida base.", "subtítulo de Bestiário")}>{text("titulo", "Bestiário", "título de Bestiário")}</PageTitle>
       <AddBar options={[{ kind: "criaturas", label: "Nova criatura" }, { kind: "regioes", label: "Nova região" }]} />
-      <FilterList entries={entries} groups={groups} intro={intro} countLabel="Bestiário" sections={Object.entries(CAT).map(([key, title]) => ({ key, title }))} placeholder="Pesquisar criatura…" empty="Nenhuma criatura encontrada." gridClass="space-y-2" />
+      <TagManager scope="bestiario" builtins={BUILTINS} />
+      <FilterList entries={entries} groups={groups} intro={intro} countLabel="Bestiário" sections={layout.sections} placeholder="Pesquisar criatura…" empty="Nenhuma criatura encontrada." gridClass="space-y-2" />
       <PageBlocks page="bestiario" />
     </>
   );
