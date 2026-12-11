@@ -36,7 +36,7 @@ export function SiteHeader() {
     return () => data.subscription.unsubscribe();
   }, []);
   return (
-    <header className="border-b border-gold-600/30 bg-ink-900/90 backdrop-blur">
+    <header id="site-header" className="sticky top-0 z-40 border-b border-gold-600/30 bg-ink-900/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="font-display text-2xl tracking-widest text-gold-300 no-underline">✦ ARKHAVEL</Link>
         <nav aria-label="Principal" className="flex flex-wrap items-center gap-1">

@@ -41,11 +41,11 @@ export default async function Bencaos() {
   }));
   return (
     <>
+      <FilterList header={<>
       <PageTitle sub={text("subtitulo", "Os caminhos arcanos, agrupados pelo tipo de build.", "subtítulo de Bênçãos")}>{text("titulo", "As 22 Bênçãos", "título de Bênçãos")}</PageTitle>
       <AddBar options={[{ kind: "bencaos", label: "Nova bênção" }]} />
-      <PageBlocks page="bencaos-regras" top />
       <TagManager scope="bencaos" builtins={groups.map((g) => [g, names[g]] as [string, string])} />
-      <FilterList entries={entries} groups={[{ key: "grupo", label: "Mostrar", options: layout.options }]}
+      </>} intro={<PageBlocks page="bencaos-regras" top />} entries={entries} groups={[{ key: "grupo", label: "Mostrar", options: layout.options }]}
         sections={layout.sections.map((x) => ({ key: x.key, title: groups.includes(x.key) && !layout.hasDef(x.key) ? <EditableText k={groupTextKey(x.key)} value={names[x.key]} fallback={GROUP_TITLES[x.key]} label={`nome do grupo ${names[x.key]}`} /> : x.title }))} placeholder="Pesquisar bênção…" empty="Nenhuma bênção encontrada." gridClass="grid gap-4 md:grid-cols-2 [&>*>*]:h-full" />
       <PageBlocks page="bencaos" />
     </>

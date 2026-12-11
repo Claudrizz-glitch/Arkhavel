@@ -264,3 +264,9 @@ Itens cujos dados ficam melhores em tabela usam Markdown na descrição (ItemTex
 - Poção de Vida Maior cura 60 (vale 4 Menores de 15); ajustada no item, na regra "Equipamentos e Desgaste" e no doc.
 - /regras mostra os cards inteiros (sem "Mostrar tudo": é exceção ao limite de altura). /racas mostra todas as raças com tudo de uma vez
   (RaceDetail: descrição, variantes e tabelas), com índice no topo; /racas/[slug] continua existindo.
+
+## Barra fixa e poções (2026-12-11, migração 0082)
+- A barra do site é fixa (sticky) em todas as páginas. O cabeçalho das páginas com filtro (título, definição, botões do Mestre e filtros;
+  prop `header` do FilterList, dentro de RevealBar) some ao descer e volta, preso embaixo da barra do site, ao subir um pouco.
+  Os cards de regras do topo (arcanismo-regras, bencaos-regras) ficam depois dos filtros (prop `intro`).
+- Unicórnio: 7,2 L de sangue. Vida Menor 0,3 L, Vida Maior 1,2 L, Mana Menor 0,6 L, Mana Maior 2,4 L (proporções do Mestre). O doc ainda não traz os litros.

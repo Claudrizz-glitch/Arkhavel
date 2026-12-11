@@ -60,10 +60,11 @@ export default async function Bestiario() {
   );
   return (
     <>
+      <FilterList header={<>
       <PageTitle sub={text("subtitulo", "Profanos, com a periculosidade do contrato, e animais, com a Vida base.", "subtítulo de Bestiário")}>{text("titulo", "Bestiário", "título de Bestiário")}</PageTitle>
       <AddBar options={[{ kind: "criaturas", label: "Nova criatura" }, { kind: "regioes", label: "Nova região" }]} />
       <TagManager scope="bestiario" builtins={BUILTINS} />
-      <FilterList entries={entries} groups={groups} intro={intro} sectionCount sections={layout.sections} placeholder="Pesquisar criatura…" empty="Nenhuma criatura encontrada." gridClass="space-y-2" />
+      </>} entries={entries} groups={groups} intro={intro} sectionCount sections={layout.sections} placeholder="Pesquisar criatura…" empty="Nenhuma criatura encontrada." gridClass="space-y-2" />
       <PageBlocks page="bestiario" />
     </>
   );

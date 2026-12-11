@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState, type ReactNode } from "react";
 import { Masonry } from "./Masonry";
+import { RevealBar } from "./RevealBar";
 
 /** Opção com tag pai opcional: a subtag só aparece (e só filtra) quando a tag maior está marcada. */
 export type FilterOption = [value: string, label: string, parent?: string];
@@ -24,9 +25,9 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 /** Lista filtrada no próprio navegador (sem recarregar a página). Todos os filtros começam marcados;
  *  o jogador vai desmarcando o que não quer ver. */
-export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass = "", masonry, intro, countLabel, sectionCount }: {
+export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass = "", masonry, intro, countLabel, sectionCount, header }: {
   entries: FilterEntry[]; groups?: FilterGroup[]; sections?: { key: string; title: ReactNode }[];
-  placeholder: string; empty: string; gridClass?: string; masonry?: 2 | 3; intro?: ReactNode; countLabel?: string; sectionCount?: boolean;
+  placeholder: string; empty: string; gridClass?: string; masonry?: 2 | 3; intro?: ReactNode; countLabel?: string; sectionCount?: boolean; header?: ReactNode;
 }) {
   const [q, setQ] = useState("");
   const [off, setOff] = useState<Record<string, string[]>>({});
@@ -40,6 +41,8 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
     : <div className={gridClass}>{items.map((e) => <div key={e.id} className="min-w-0">{e.node}</div>)}</div>;
   return (
     <>
+      <RevealBar>
+      {header}
       <input className="input mb-4" type="search" value={q} onChange={(ev) => setQ(ev.target.value)} placeholder={placeholder} aria-label="Pesquisar" />
       {groups.length > 0 && (
         <div className="mb-4 space-y-2 text-sm">
@@ -70,6 +73,7 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
           })}
         </div>
       )}
+      </RevealBar>
       {intro ? <div>{intro}</div> : null}
       {countLabel && <h2 className="mb-2 text-2xl">{countLabel} ({list.length})</h2>}
       {list.length === 0 ? <p className="rounded-md border border-dashed border-ink-600 p-6 text-center text-sm text-parch-500">{empty}</p>

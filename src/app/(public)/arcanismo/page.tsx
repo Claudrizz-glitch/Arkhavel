@@ -94,6 +94,7 @@ export default async function Arcanismo() {
   const tipoOptions: FilterOption[] = [...layout.options.filter(([k]) => !typeKeys.has(k) || present.has(k)), ...(hasDruid ? ([["harmonico", "Harmônico", "druidico"], ["nao", "Não harmônico", "druidico"]] as FilterOption[]) : [])];
   return (
     <>
+      <FilterList header={<>
       <PageTitle sub={text("subtitulo", "As tags trazem os valores fixos; o que varia está explicado no texto.", "subtítulo de Arcanismo")}>{text("titulo", "Arcanismo", "título de Arcanismo")}</PageTitle>
       <AddBar options={[
         { kind: "feiticos", label: "Manipulação de Mana", initial: { kind: "feitico", category: "Manipulação de Mana" } },
@@ -104,8 +105,7 @@ export default async function Arcanismo() {
         { kind: "feiticos", label: "Contrato", initial: { kind: "contrato", category: "Contrato geral" } },
       ]} />
       <TagManager scope="feiticos" builtins={TYPES} />
-      <PageBlocks page="arcanismo-regras" top />
-      <FilterList entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: tipoOptions }]}
+      </>} intro={<PageBlocks page="arcanismo-regras" top />} entries={entries} groups={[{ key: "tipo", label: "Mostrar", options: tipoOptions }]}
         sections={sections}
         placeholder="Pesquisar feitiço por nome…" empty="Nenhum feitiço encontrado." masonry={2} />
       <PageBlocks page="arcanismo" />

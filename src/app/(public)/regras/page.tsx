@@ -33,9 +33,10 @@ export default async function Regras() {
   );
   return (
     <>
+      <FilterList header={<>
       <PageTitle sub={text("subtitulo", "Regras, lore e referências de Arkhavel", "subtítulo de Regras")}>{text("titulo", "Regras de Arkhavel", "título de Regras")}</PageTitle>
       <AddBar options={[{ kind: "regras", label: "Novo card de regra", initial: { sort_order: topics.length ? Math.max(...topics.map((t) => t.sort_order)) + 1 : 0 } }]} />
-      <FilterList entries={entries} intro={index} placeholder="Pesquisar nas regras…" empty="Nenhum tópico encontrado." gridClass="space-y-6" />
+      </>} entries={entries} intro={index} placeholder="Pesquisar nas regras…" empty="Nenhum tópico encontrado." gridClass="space-y-6" />
       <PageBlocks page="regras" />
     </>
   );
