@@ -259,3 +259,8 @@ Itens cujos dados ficam melhores em tabela usam Markdown na descrição (ItemTex
   Subtags só aparecem no filtro com a tag maior marcada (FilterList: opções com pai). Em /arcanismo, Harmônico e Não harmônico são
   subtags de Feitiços druídicos (feitos no código, não em tag_defs).
 - /itens é separada em seções: Equipamentos (armas, armaduras e escudos), Poções e Itens arcanos. O Mestre recusou filtros de ordenação.
+
+## Poção, Regras e Raças (2026-12-11, migração 0081)
+- Poção de Vida Maior cura 60 (vale 4 Menores de 15); ajustada no item, na regra "Equipamentos e Desgaste" e no doc.
+- /regras mostra os cards inteiros (sem "Mostrar tudo": é exceção ao limite de altura). /racas mostra todas as raças com tudo de uma vez
+  (RaceDetail: descrição, variantes e tabelas), com índice no topo; /racas/[slug] continua existindo.

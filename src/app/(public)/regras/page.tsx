@@ -7,7 +7,6 @@ import { pageTexts } from "@/lib/page-texts";
 import { PageTitle } from "@/components/ui";
 import { FilterList } from "@/components/FilterList";
 import { Markdown } from "@/components/Markdown";
-import { Collapsible } from "@/components/Collapsible";
 import type { Topic } from "@/lib/types";
 
 export const metadata = { title: "Regras" };
@@ -23,7 +22,7 @@ export default async function Regras() {
     node: (
       <section id={t.slug} className="card scroll-mt-4">
         <h2 className="card-title flex items-center justify-between gap-2"><span>{t.title}</span><span className="flex items-center gap-2"><Link href={`/regras/${t.slug}`} className="text-xs font-sans no-underline text-parch-500 hover:text-gold-300">link direto</Link><ItemControls kind="regras" id={t.id} name={t.title} /></span></h2>
-        <Collapsible><div className="text-sm text-parch-100/90"><Markdown source={t.body_md} /><ExtraFields fields={t.extra_fields} /></div></Collapsible>
+        <div className="text-sm text-parch-100/90"><Markdown source={t.body_md} /><ExtraFields fields={t.extra_fields} /></div>
       </section>
     ),
   }));

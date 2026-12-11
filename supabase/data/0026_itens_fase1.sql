@@ -1,7 +1,7 @@
 -- Itens, Fase 1 (2026-11-14): mecânicas nas propriedades dos itens, regra de desgaste e decisões do Mestre.
 update items set properties = properties || v.p from (values
  ('Poção de Vida Menor', '{"mechanic":"pocao","heal":10}'::jsonb),
- ('Poção de Vida Maior', '{"mechanic":"pocao","heal":50}'::jsonb),
+ ('Poção de Vida Maior', '{"mechanic":"pocao","heal":60}'::jsonb),
  ('Poção de Mana Menor', '{"mechanic":"pocao","mana":20}'::jsonb),
  ('Poção de Mana Maior', '{"mechanic":"pocao","mana":80}'::jsonb),
  ('Semente da Natureza', '{"mechanic":"semente","implemented":true}'::jsonb),

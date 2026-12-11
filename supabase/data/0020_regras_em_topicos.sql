@@ -160,7 +160,7 @@ Ataques que provocam inconsciência imediata (perfurações no cérebro e outros
 | Poção | Efeito |
 |---|---|
 | Vida Menor | Cura 10 de Vida |
-| Vida Maior | Cura 50 de Vida |
+| Vida Maior | Cura 60 de Vida |
 | Mana Menor | Restaura 20 de Mana |
 | Mana Maior | Restaura 80 de Mana |
 
