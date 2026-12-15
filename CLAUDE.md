@@ -277,3 +277,6 @@ Itens cujos dados ficam melhores em tabela usam Markdown na descrição (ItemTex
 
 ## Reforço escalável (2026-12-11, migração 0084)
 Reforço vale no dado da própria ação (acerto, feito, Carisma…), nunca em dano nem em disputas (ex.: Salto de Fé). Acumula até 3 vezes (+4, +8, +12); custo dobrando: 20, 40, 80. CD 15, 1 turno. Escolha do Mestre (opção "dobrar + teto de 3"); o doc ainda traz a versão antiga.
+
+## Contrato do profano de jogador (2026-12-15, migração 0085)
+Regra oficial do Mestre: o contrato é ideia do jogador e deve ser discutido, modelado e aprovado pelo Mestre ao criar a ficha. Ao montar ficha de profano de jogador, nunca inventar o contrato: propor com o jogador e esperar a aprovação. Texto na descrição da raça Profano.
