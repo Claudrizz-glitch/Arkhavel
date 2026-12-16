@@ -26,7 +26,7 @@ export function SpellTags({ s }: { s: Spell }) {
       {s.cost_step ? <span className="badge border-arcane-500">Mana variável</span> : null}
       {s.cd !== null && <span className="badge border-gold-600/60">CD {s.cd}</span>}
       <Common s={s} />
-      {s.harmonic !== null && <span className="badge border-ink-600">{s.harmonic ? "Harmônico" : "Não harmônico"}</span>}
+      {s.druidic && s.harmonic !== null && <span className="badge border-ink-600">{s.harmonic ? "Harmônico" : "Não harmônico"}</span>}
       <CustomTags tags={s.tags} />
     </>
   );
