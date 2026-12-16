@@ -154,7 +154,7 @@ export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false, s
   }
   return (
     <div className="space-y-3">
-      <p className="flex flex-wrap items-center gap-2 text-sm">Slots de feitiço: <b className="text-gold-300">{used} / {slots}</b><span className="text-xs text-parch-500">· trocas desde o repouso: {swaps} (próxima CD {swapCd(swaps)}). Ruptura, feitiços de item e contratos gerais não ocupam slot.{justice ? " A Justiça conjura fora do slot por +50% de Mana." : ""}</span>
+      <p className="flex flex-wrap items-center gap-2 text-sm">Slots de feitiço: <b className="text-gold-300">{used} / {Number.isFinite(slots) ? slots : "sem limite"}</b><span className="text-xs text-parch-500">· trocas desde o repouso: {swaps} (próxima CD {swapCd(swaps)}). Ruptura, feitiços de item e contratos gerais não ocupam slot.{justice ? " A Justiça conjura fora do slot por +50% de Mana." : ""}</span>
         {gm && swaps > 0 && <button className="btn btn-sm" disabled={busy} onClick={() => run("spell_rest", { p_char: sheet.id }, "Repouso: a CD de troca voltou a 15.")}>Repouso</button>}</p>
       {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum feitiço ou contrato geral concedido.</p> : (
         <ul className="space-y-2">{owned.map((s) => {
@@ -282,7 +282,7 @@ export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeco
   return (
     <div className="space-y-3">
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <span>Itens arcanos: <b className={arcN > arcMax ? "text-red-300" : "text-gold-300"}>{arcN} / {arcMax}</b></span>
+        <span>Itens arcanos: <b className={arcN > arcMax ? "text-red-300" : "text-gold-300"}>{arcN} / {Number.isFinite(arcMax) ? arcMax : "sem limite"}</b></span>
         {cap !== null && <span>Carga: <b className={load > cap ? "text-red-300" : "text-gold-300"}>{String(load).replace(".", ",")} / {cap} kg</b>{load > cap && <span className="badge ml-2 border-wine-400 text-red-300">sobrecarregado</span>}</span>}
         <span className="text-xs text-parch-500">Mãos: 2 (arma ou escudo) · armadura: 1 · carga = Força de Massa × 5 kg · implantados contam como arcanos.</span>
       </p>

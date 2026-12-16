@@ -144,7 +144,7 @@ test("regeneração 1/turno continua idempotente (regressão)", () => {
 import { spellSlots, swapCd, swapRecoil, spellExempt } from "../src/domain/slots.ts";
 test("slots de feitiço: 3 no nível 1 e +1 nos níveis 3, 5, 8, 13 e 21", () => {
   assert.deepEqual([1, 2, 3, 4, 5, 7, 8, 12, 13, 20, 21].map(spellSlots), [3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8]);
-  assert.equal(spellSlots(0), 3);
+  assert.equal(spellSlots(0), Infinity); // nível 0 não tem limite
 });
 test("troca de slot: CD 15 mais 1 por troca; recuo é metade do custo base (para baixo)", () => {
   assert.equal(swapCd(0), 15); assert.equal(swapCd(3), 18);
