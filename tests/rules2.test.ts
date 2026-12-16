@@ -156,3 +156,13 @@ test("isentos de slot: Ruptura, contratos gerais e feitiços de item", () => {
   assert.equal(spellExempt({ name: "Reforço" }, "Concedido pelo Baralho Arcano"), true);
   assert.equal(spellExempt({ name: "Reforço" }, ""), false);
 });
+
+import { arcaneSlots, carryCapacity, loadKg } from "../src/domain/slots.ts";
+test("itens arcanos em slot: 1, 2 (nível 5), 3 (nível 13), 4 (nível 21)", () => {
+  assert.deepEqual([1, 4, 5, 12, 13, 20, 21].map(arcaneSlots), [1, 1, 2, 2, 3, 3, 4]);
+});
+test("carga = Força de Massa x 5 kg", () => {
+  assert.equal(carryCapacity("humano", 1), 20); assert.equal(carryCapacity("humano", 21), 55);
+  assert.equal(carryCapacity("anao", 21), 125); assert.equal(carryCapacity("profano", 1), 5);
+  assert.equal(loadKg([{ quantity: 2, item: { properties: { weight_kg: 1.2 } } }, { quantity: 1, item: { properties: null } }]), 2.4);
+});

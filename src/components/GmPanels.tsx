@@ -10,7 +10,7 @@ import { Msg, newKey, useRpc } from "./client";
 import { ACTION_LABEL } from "@/lib/format";
 import { featCost } from "@/domain/feats";
 import { spellBlock } from "@/domain/eligibility";
-import { spellSlots, swapCd, swapRecoil, spellExempt } from "@/domain/slots";
+import { spellSlots, swapCd, swapRecoil, spellExempt, arcaneSlots, carryCapacity, loadKg } from "@/domain/slots";
 import type { Blessing, CharBlessing, CharContract, CharItem, CharModifier, Item, LogRow, Sheet, SheetStatus, Spell } from "@/lib/types";
 
 const REVERSIBLE = ["usar_feitico", "dano", "cura", "restaurar_mana"];
@@ -276,12 +276,20 @@ function GmItemEdit({ o }: { o: OwnedItem }) {
 
 export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeconds = 6, turn = 0, turnBase = 0, blessings = [] }: { sheet: Sheet; owned: OwnedItem[]; catalog: Item[]; gm: boolean; targets?: { id: string; name: string; level: number }[]; turnSeconds?: number; turn?: number; turnBase?: number; blessings?: string[] }) {
   const { run, busy, msg } = useRpc(); const [qty, setQty] = useState("1");
+  const effRace = sheet.progression_slug === "druida_puro" ? "druida_puro" : sheet.race_slug;
+  const cap = carryCapacity(effRace, sheet.level); const load = loadKg(owned);
+  const arcN = owned.filter((o) => o.item.kind === "arcano").length; const arcMax = arcaneSlots(sheet.level);
   return (
     <div className="space-y-3">
+      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <span>Itens arcanos: <b className={arcN > arcMax ? "text-red-300" : "text-gold-300"}>{arcN} / {arcMax}</b></span>
+        {cap !== null && <span>Carga: <b className={load > cap ? "text-red-300" : "text-gold-300"}>{String(load).replace(".", ",")} / {cap} kg</b>{load > cap && <span className="badge ml-2 border-wine-400 text-red-300">sobrecarregado</span>}</span>}
+        <span className="text-xs text-parch-500">Mãos: 2 (arma ou escudo) · armadura: 1 · carga = Força de Massa × 5 kg · implantados contam como arcanos.</span>
+      </p>
       {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum item concedido pelo Mestre.</p> : (
         <ul className="space-y-2">{owned.map((o) => (
           <li key={o.id} className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-ink-600 p-3">
-            <div><b className="text-gold-300">{o.item.name}</b> <span className="text-xs text-parch-500">×{o.quantity} · {o.item.kind}</span>{o.equipped && <span className="badge ml-2 border-emerald-500 text-emerald-300">● equipado</span>}
+            <div><b className="text-gold-300">{o.item.name}</b> <span className="text-xs text-parch-500">×{o.quantity} · {o.item.kind}{Number(o.item.properties?.weight_kg) ? ` · ${String(Number(o.item.properties?.weight_kg)).replace(".", ",")} kg` : ""}</span>{o.equipped && <span className="badge ml-2 border-emerald-500 text-emerald-300">● equipado</span>}
               {o.note && <p className="text-xs text-parch-500">Obs.: {o.note}</p>}
               <ItemText text={o.item.description} />
               <p className="text-xs text-parch-500">{[o.item.damage_dice_count ? `Dano ${o.item.damage_dice_count}d${o.item.damage_dice_sides}${o.item.aa_multiplier ? `+${o.item.aa_multiplier}AA` : ""}${o.item.penetration ? `+${o.item.penetration} pen.` : ""}` : "", o.item.mitigation_dice_count ? `Mitigação ${o.item.mitigation_dice_count}d${o.item.mitigation_dice_sides}` : "", o.item.range_m ? `Alcance ${o.item.range_m}m` : ""].filter(Boolean).join(" · ")}</p></div>
@@ -304,7 +312,7 @@ export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeco
           </li>))}</ul>)}
       {gm && <Picker label="Conceder item" busy={busy} items={catalog.map((i) => ({ id: i.id, name: i.name, sub: i.kind }))}
         extra={<div><label className="label" htmlFor="qty">Quantidade</label><input id="qty" className="input w-24" type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} /></div>}
-        onPick={(id) => run("grant_item", { p_char: sheet.id, p_item: id, p_qty: Number(qty) || 1, p_note: "" }, "Item concedido.")} />}
+        onPick={async (id) => { const it = catalog.find((c) => c.id === id); const over = it?.kind === "arcano" && arcN >= arcMax && !owned.some((o) => o.item.id === id); if (over && !window.confirm(`Esta ficha já tem ${arcN} de ${arcMax} itens arcanos (implantados contam). Conceder mesmo assim?`)) return; await run("grant_item", { p_char: sheet.id, p_item: id, p_qty: Number(qty) || 1, p_note: "", ...(over ? { p_override: true } : {}) }, "Item concedido."); }} />}
       <Msg m={msg} />
     </div>
   );

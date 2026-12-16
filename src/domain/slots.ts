@@ -12,3 +12,15 @@ export const swapRecoil = (baseCost: number): number => Math.floor(Math.max(0, b
 export function spellExempt(s: { name: string; kind?: string }, note?: string): boolean {
   return s.kind === "contrato" || s.name === "Ruptura" || (note ?? "").startsWith("Concedido pelo ");
 }
+
+import { massForce } from "./attributes";
+/** Itens arcanos em slots (contando implantados): 1 no nível 1, 2 no 5, 3 no 13 e 4 no 21. Espelha arcane_slots() no banco. */
+export const arcaneSlots = (level: number): number => 1 + [5, 13, 21].filter((l) => l <= Math.max(1, Math.floor(level || 1))).length;
+/** Carga da mochila em kg: Força de Massa x 5 (decisão do Mestre). Retorna null para raça sem FM cadastrada. */
+export function carryCapacity(raceSlug: string, level: number): number | null {
+  const fm = massForce(raceSlug, level);
+  return fm === null ? null : fm * 5;
+}
+/** Peso total (kg) dos itens da ficha: quantidade x properties.weight_kg (sem peso = 0). */
+export const loadKg = (items: { quantity: number; item: { properties?: Record<string, unknown> | null } }[]): number =>
+  Math.round(items.reduce((s, o) => s + o.quantity * (Number(o.item.properties?.weight_kg) || 0), 0) * 10) / 10;
