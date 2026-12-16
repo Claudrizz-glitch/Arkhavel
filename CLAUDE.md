@@ -288,3 +288,5 @@ Arsenal = todos os feitiços da ficha; só os em slot (character_spells.slotted)
 Itens arcanos (kind arcano, implantados contam): 1 no nível 1, 2 no 5, 3 no 13, 4 no 21 (arcane_slots); grant_item recusa passar do limite, mas o Mestre confirma e passa p_override. Equipar: 2 mãos (arma/escudo) e 1 armadura (set_equipped). Carga = Força de Massa x 5 kg (carryCapacity); peso em items.properties.weight_kg (sem peso = 0), aviso de sobrecarga na ficha, sem bloqueio. Tópicos em Regras: slots-de-feitico e slots-de-itens-e-carga. Pesos são proposta do Claude, editáveis pelo Mestre.
 
 Nível 0 (os Arcanos) não tem limite de slots de feitiço nem de itens arcanos (migração 0092); A Justiça também modela alcance e dano (alcance maior tira dano 1 para 1; menor devolve metade, no máximo x1,5).
+
+A Justiça (migração 0093): um único ajuste por conjuração; Mana x dano (metade ou dobro), alcance/área/duração x dano (maior tira 1 para 1; menor devolve metade, máx. x1,5) e dano dividido entre alvos. Mana x duração ficou de fora até o rework da Estrela.
