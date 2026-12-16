@@ -291,4 +291,4 @@ Nível 0 (os Arcanos) não tem limite de slots de feitiço nem de itens arcanos 
 
 A Justiça (migração 0093): um único ajuste por conjuração; Mana x dano (metade ou dobro), alcance/área/duração x dano (maior tira 1 para 1; menor devolve metade, máx. x1,5) e dano dividido entre alvos. Mana x duração ficou de fora até o rework da Estrela.
 
-A Estrela (migração 0095): conceito das duas jarras, transfere Mana ou Vida (mesmo tipo, 20 por turno e 100 por repouso, 25% se perde, doador fica com pelo menos metade do máximo; Anão não doa nem recebe Mana, Forjado não doa Mana). Não há automação. A Justiça ganhou Mana x duração (máx. x2).
+A Estrela (migrações 0095 e 0096): transfere Mana ou Vida entre aliados a 10 m (20 por turno, 100 por repouso, 25% se perde, doador fica com pelo menos metade do máximo). Vida: o receptor recebe no máximo 20% da própria Vida máx. por turno (evita o anão de muita Vida curar o grupo). Anão não doa nem recebe Mana; Forjado não doa Mana. Sem automação. A Justiça ganhou Mana x duração (máx. x2).
