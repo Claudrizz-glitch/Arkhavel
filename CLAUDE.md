@@ -280,3 +280,6 @@ Reforço vale no dado da própria ação (acerto, feito, Carisma…), nunca em d
 
 ## Contrato do profano de jogador (2026-12-15, migração 0087)
 Regra oficial do Mestre: o contrato é ideia do jogador e deve ser discutido, modelado e aprovado pelo Mestre ao criar a ficha. Ao montar ficha de profano de jogador, nunca inventar o contrato: propor com o jogador e esperar a aprovação. Texto na descrição da raça Profano.
+
+## Slots de feitiço (2026-12-15, migração 0089)
+Arsenal = todos os feitiços da ficha; só os em slot (character_spells.slotted) são conjuráveis. Slots: 3 no nível 1, +1 nos níveis 3, 5, 8, 13 e 21 (spell_slots / domain/slots.ts). Sem slot: Ruptura, feitiços de item (note "Concedido pelo ...") e contratos gerais. Feitiço novo ocupa slot livre (trigger spell_autoslot; a cópia de campanha também, mas pode mudar quais ficam em slot). Troca (spell_swap): Teste de Feitos Mágicos CD 15 + 1 por troca (characters.slot_swaps, zera em spell_rest); sucesso troca; falha = recuo de metade do custo base em dano verdadeiro e o feitiço é conjurado sem entrar no slot (cast_spell p_forced). spell_slot_gm: ajuste direto do Mestre. A Justiça conjura fora do slot por +50% de Mana; seu texto também modela dano e Mana proporcionais. Fichas existentes: os primeiros feitiços (por data) ficaram em slot.

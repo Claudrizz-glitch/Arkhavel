@@ -61,7 +61,10 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
     blessIds.length ? sb.from("blessings").select("*").in("id", blessIds) : Promise.resolve({ data: [] }),
     itemIds.length ? sb.from("items").select("*").in("id", itemIds) : Promise.resolve({ data: [] }),
   ]);
-  const ownedSpells = ((sp ?? []) as Spell[]).map((s) => ({ ...s, granted_at: "" })) as OwnedSpell[];
+  const spellRows = (cs ?? []) as CharSpell[];
+  const ownedSpells = ((sp ?? []) as Spell[]).map((s) => { const row = spellRows.find((x) => x.spell_id === s.id); return { ...s, granted_at: "", slotted: row?.slotted ?? false, note: row?.note ?? "" }; }) as OwnedSpell[];
+  const { data: swp } = await sb.from("characters").select("slot_swaps").eq("id", cid).maybeSingle();
+  const slotSwaps = (swp as { slot_swaps: number } | null)?.slot_swaps ?? 0;
   const ownedBless = ((bl ?? []) as Blessing[]).map((b) => ({ ...b, complete: ((cb ?? []) as CharBlessing[]).find((x) => x.blessing_id === b.id)?.complete ?? false })) as OwnedBlessing[];
   // O texto da Bênção Completa só é buscado para as que ESTA ficha tem como Completa; o RLS ainda barra quem não pode ler.
   const completeIds = ownedBless.filter((b) => b.complete).map((b) => b.id);
@@ -153,7 +156,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
       <Masonry maxCols={2} items={[
         { key: "retrato", node: <Card title="Retrato"><SheetPortrait sheet={sheet} gm={gm} canEdit={gm || canEditText} /></Card> },
         ...(!gm && hasBar && bleedings.some((b) => b.active) ? [{ key: "sangrando", node: <Card title="Sangramentos ativos"><ul className="text-sm">{bleedings.filter((b) => b.active).map((b) => <li key={b.id}>{b.kind === "queimadura" ? `Queimadura — ${b.flat_damage} por turno${b.turns_left ? ` (${b.turns_left} turno(s) restantes)` : " (até ser tratada)"}` : b.kind === "privacao" ? "Privação de mana (5%/turno)" : `Grau ${b.grade}${b.rate_percent ? ` — ${b.rate_percent}%/turno` : " — morte iminente"}`}</li>)}</ul></Card> }] : []),
-        { key: "feiticos", node: <Card title="Arcanismo"><SpellsSection sheet={sheet} owned={ownedSpells} catalog={spellCat} gm={gm} race={ctx} deck={ownedItems.some((x) => x.item.properties?.mechanic === "baralho_arcano")} /></Card> },
+        { key: "feiticos", node: <Card title="Arcanismo"><SpellsSection sheet={sheet} owned={ownedSpells} catalog={spellCat} gm={gm} race={ctx} swaps={slotSwaps} justice={ownedBless.some((b) => b.name === "A Justiça")} deck={ownedItems.some((x) => x.item.properties?.mechanic === "baralho_arcano")} /></Card> },
         { key: "bencaos", node: <Card title="Bênçãos"><BlessingsSection sheet={sheet} owned={ownedBless} catalog={blessCat} gm={gm} rights={rights} groupNames={groupTitles(gn)} /></Card> },
         { key: "itens", node: <Card title="Equipamentos e itens"><ItemsSection sheet={sheet} owned={ownedItems} catalog={itemCat} gm={gm} targets={targets} turnSeconds={campaign.turn_seconds} turn={campaign.current_turn} turnBase={sessionStart} blessings={blessCat.map((b) => b.name)} /></Card> },
         ...(gm || pets.length ? [{ key: "pets", node: <Card title="Pets"><Pets characterId={sheet.id} pets={pets} options={((an ?? []) as PetOption[]).filter((o) => o.category === "profano" || o.base_hp !== null)} gm={gm} /></Card> }] : []),

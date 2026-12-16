@@ -10,6 +10,7 @@ import { Msg, newKey, useRpc } from "./client";
 import { ACTION_LABEL } from "@/lib/format";
 import { featCost } from "@/domain/feats";
 import { spellBlock } from "@/domain/eligibility";
+import { spellSlots, swapCd, swapRecoil, spellExempt } from "@/domain/slots";
 import type { Blessing, CharBlessing, CharContract, CharItem, CharModifier, Item, LogRow, Sheet, SheetStatus, Spell } from "@/lib/types";
 
 const REVERSIBLE = ["usar_feitico", "dano", "cura", "restaurar_mana"];
@@ -133,10 +134,13 @@ function Picker({ items, label, onPick, busy, extra }: { items: { id: string; na
 }
 
 /* ---------- feitiços ---------- */
-export type OwnedSpell = Spell & { granted_at: string };
-export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false }: { sheet: Sheet; owned: OwnedSpell[]; catalog: Spell[]; gm: boolean; race: RaceCtx; deck?: boolean }) {
+export type OwnedSpell = Spell & { granted_at: string; slotted?: boolean; note?: string };
+export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false, swaps = 0, justice = false }: { sheet: Sheet; owned: OwnedSpell[]; catalog: Spell[]; gm: boolean; race: RaceCtx; deck?: boolean; swaps?: number; justice?: boolean }) {
   const { run, busy, msg, setMsg } = useRpc();
   const [casting, setCasting] = useState<string | null>(null); const [roll, setRoll] = useState(""); const [inv, setInv] = useState("");
+  const [swapFor, setSwapFor] = useState<string | null>(null); const [outId, setOutId] = useState(""); const [swapRoll, setSwapRoll] = useState(""); const [forced, setForced] = useState<string | null>(null);
+  const slots = spellSlots(sheet.level); const used = owned.filter((x) => x.slotted && !spellExempt(x, x.note)).length; const swapDie = Number(swapRoll);
+  const swapOk = Number.isInteger(swapDie) && swapDie >= 1 && swapDie <= (deck ? 6 : 20);
   const ctx = { raceSlug: sheet.race_slug, progression: sheet.progression_slug, effectiveRaceCanCast: race.canCast, effectiveRaceName: race.name };
   const block = (s: Spell) => spellBlock(ctx, { druidic: s.druidic, harmonic: s.harmonic, passive: s.passive, name: s.name, contract: s.kind === "contrato", category: s.category });
   const available = catalog.filter((c) => !owned.some((o) => o.id === c.id));
@@ -145,20 +149,24 @@ export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false }:
   // Baralho Arcano: o resultado do teste é sempre 15 + 1d6 (acima de 20 conta como 20 para o custo).
   const featRoll = deck ? Math.min(20, 15 + n) : n; const invN = Number(inv);
   async function confirm(s: Spell) {
-    const r = await run("cast_spell", { p_character: sheet.id, p_spell: s.id, p_roll: n, p_key: newKey(), ...(s.cost_step ? { p_invested: invN } : {}) });
-    if (r.ok) { setCasting(null); setRoll(""); setInv(""); setMsg({ kind: "ok", text: `${s.name}: ${r.data.deck ? `15 + 1d6 (${r.data.roll})` : `d20 = ${r.data.roll}`}${r.data.roll_bonus ? ` (+${r.data.roll_bonus} racial = ${r.data.effective_roll})` : ""} → custo ${r.data.cost} (base ${r.data.base_cost} × ${r.data.multiplier}). Mana ${r.data.mana_before} → ${r.data.mana_after}. Os efeitos não são resolvidos automaticamente; a CD ${r.data.cd ?? "—"} é interpretada por você.` }); }
+    const r = await run("cast_spell", { p_character: sheet.id, p_spell: s.id, p_roll: n, p_key: newKey(), ...(s.cost_step ? { p_invested: invN } : {}), ...(forced === s.id ? { p_forced: true } : {}) });
+    if (r.ok) { setForced(null); setCasting(null); setRoll(""); setInv(""); setMsg({ kind: "ok", text: `${s.name}: ${r.data.deck ? `15 + 1d6 (${r.data.roll})` : `d20 = ${r.data.roll}`}${r.data.roll_bonus ? ` (+${r.data.roll_bonus} racial = ${r.data.effective_roll})` : ""} → custo ${r.data.cost} (base ${r.data.base_cost} × ${r.data.multiplier}). Mana ${r.data.mana_before} → ${r.data.mana_after}. Os efeitos não são resolvidos automaticamente; a CD ${r.data.cd ?? "—"} é interpretada por você.` }); }
   }
   return (
     <div className="space-y-3">
+      <p className="flex flex-wrap items-center gap-2 text-sm">Slots de feitiço: <b className="text-gold-300">{used} / {slots}</b><span className="text-xs text-parch-500">· trocas desde o repouso: {swaps} (próxima CD {swapCd(swaps)}). Ruptura, feitiços de item e contratos gerais não ocupam slot.{justice ? " A Justiça conjura fora do slot por +50% de Mana." : ""}</span>
+        {gm && swaps > 0 && <button className="btn btn-sm" disabled={busy} onClick={() => run("spell_rest", { p_char: sheet.id }, "Repouso: a CD de troca voltou a 15.")}>Repouso</button>}</p>
       {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum feitiço ou contrato geral concedido.</p> : (
         <ul className="space-y-2">{owned.map((s) => {
-          const isContract = s.kind === "contrato"; const why = isContract ? null : block(s); const stepOk = !s.cost_step || (Number.isInteger(invN) && invN >= s.cost_step && invN % s.cost_step === 0); const cost = s.cost_step ? (stepOk ? invN : null) : s.mana_cost; const fc = casting === s.id && rollOk && cost !== null ? featCost(cost, featRoll, race.featBonus, s.cd) : null;
+          const isContract = s.kind === "contrato"; const why = isContract ? null : block(s); const stepOk = !s.cost_step || (Number.isInteger(invN) && invN >= s.cost_step && invN % s.cost_step === 0); const cost = s.cost_step ? (stepOk ? invN : null) : s.mana_cost; const exempt = spellExempt(s, s.note); const inSlot = exempt || !!s.slotted; const sur = !inSlot && justice && forced !== s.id; const fc0 = casting === s.id && rollOk && cost !== null ? featCost(cost, featRoll, race.featBonus, s.cd) : null; const fc = fc0 && sur ? { ...fc0, cost: Math.ceil(fc0.cost * 1.5) } : fc0; const lockedOut = !inSlot && !justice && forced !== s.id;
           return (
           <li key={s.id} className="rounded-md border border-ink-600 p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div><b className="font-display text-lg text-gold-300">{s.name}</b> <span className="text-xs text-parch-500">{s.category}</span>{isContract && <span className="badge ml-2 border-gold-600/60">Contrato geral</span>}</div>
+              <div><b className="font-display text-lg text-gold-300">{s.name}</b> <span className="text-xs text-parch-500">{s.category}</span>{isContract && <span className="badge ml-2 border-gold-600/60">Contrato geral</span>}{!isContract && (exempt ? <span className="badge ml-2 border-gold-600/60">Sem slot</span> : inSlot ? <span className="badge ml-2 border-emerald-600/60 text-emerald-300">Em slot</span> : <span className="badge ml-2 border-ink-600 text-parch-500">Arsenal</span>)}</div>
               <div className="flex gap-1">
-                {gm && !s.passive && !isContract && <button className="btn btn-primary btn-sm" disabled={busy || sheet.status === "morta" || !!why} title={why ?? undefined} onClick={() => { setCasting(casting === s.id ? null : s.id); setRoll(""); setInv(""); }}>Usar feitiço</button>}
+                {gm && !s.passive && !isContract && <button className="btn btn-primary btn-sm" disabled={busy || sheet.status === "morta" || !!why || lockedOut} title={why ?? (lockedOut ? "Fora do slot: troque um slot antes de conjurar" : undefined)} onClick={() => { setCasting(casting === s.id ? null : s.id); setRoll(""); setInv(""); }}>{sur ? "Usar fora do slot (+50%)" : "Usar feitiço"}</button>}
+                {gm && !inSlot && !isContract && !why && (used < slots ? <button className="btn btn-sm" disabled={busy} onClick={() => run("spell_slot_gm", { p_char: sheet.id, p_spell: s.id, p_on: true }, `${s.name} entrou no slot.`)}>Pôr no slot</button> : <button className="btn btn-sm" disabled={busy} onClick={() => { setSwapFor(swapFor === s.id ? null : s.id); setOutId(""); setSwapRoll(""); }}>Trocar slot</button>)}
+                {gm && inSlot && !exempt && <button className="btn btn-sm" disabled={busy} onClick={() => run("spell_slot_gm", { p_char: sheet.id, p_spell: s.id, p_on: false }, `${s.name} saiu do slot.`)}>Tirar do slot</button>}
                 {gm && <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(`Remover “${s.name}” desta ficha? Ele continua no catálogo.`)) await run("revoke_spell", { p_char: sheet.id, p_spell: s.id }, "Removido da ficha."); }}>Remover</button>}
               </div>
             </div>
@@ -166,6 +174,18 @@ export function SpellsSection({ sheet, owned, catalog, gm, race, deck = false }:
             {why && <p className="mt-1 text-xs text-amber-300">⚠ Inelegível para esta ficha: {why} (o registro histórico é preservado, mas não pode ser usado).</p>}
             <p className="mt-1 text-sm text-parch-300">{s.description}</p>
             {s.restrictions && <p className="mt-1 text-xs text-parch-500">Requisitos: {s.restrictions}</p>}
+            {gm && swapFor === s.id && (
+              <div className="mt-2 space-y-2 rounded-md border border-gold-600/60 bg-ink-900 p-3 text-sm">
+                <p>Trocar por <b>{s.name}</b>: Teste de Feitos Mágicos de <b>CD {swapCd(swaps)}</b> (15 + {swaps} troca{swaps === 1 ? "" : "s"} desde o repouso). Falhando, o feitiço é conjurado, não entra no slot e o personagem sofre <b>{swapRecoil(s.cost_step ?? s.mana_cost ?? 0)}</b> de dano.</p>
+                <label className="label" htmlFor={`out-${s.id}`}>Feitiço que sai do slot</label>
+                <select id={`out-${s.id}`} className="input" value={outId} onChange={(e) => setOutId(e.target.value)}><option value="">Escolha…</option>{owned.filter((x) => x.slotted && !spellExempt(x, x.note)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+                <label className="label" htmlFor={`sw-${s.id}`}>{deck ? "Resultado do 1d6 (15 + 1d6)" : "Resultado do d20"}</label>
+                <input id={`sw-${s.id}`} className="input w-28" inputMode="numeric" value={swapRoll} onChange={(e) => setSwapRoll(e.target.value)} />
+                <button className="btn btn-primary" disabled={busy || !outId || !swapOk} onClick={async () => {
+                  const r = await run("spell_swap", { p_char: sheet.id, p_in: s.id, p_out: outId, p_roll: swapDie });
+                  if (r.ok) { setSwapFor(null); setSwapRoll(""); setOutId(""); if (r.data.success) setMsg({ kind: "ok", text: `${s.name} entrou no slot no lugar de ${r.data.out} (dado ${r.data.effective_roll} contra CD ${r.data.cd}).` }); else { setForced(s.id); setCasting(s.id); setRoll(""); setMsg({ kind: "erro", text: `Troca falhou (${r.data.effective_roll} contra CD ${r.data.cd}): recuo de ${r.data.recoil} de dano. ${s.name} deve ser conjurado agora, sem entrar no slot; informe o dado do feitiço.` }); } }
+                }}>Rolar a troca</button>
+              </div>)}
             {casting === s.id && !why && (
               <div className="mt-2 rounded-md border border-arcane-500/60 bg-ink-900 p-3 text-sm">
                 {s.cost_step ? (<div className="mb-2"><label className="label" htmlFor={`inv-${s.id}`}>Mana investida (múltiplos de {s.cost_step})</label><input id={`inv-${s.id}`} className="input w-28" inputMode="numeric" value={inv} onChange={(e) => setInv(e.target.value)} /></div>) : null}

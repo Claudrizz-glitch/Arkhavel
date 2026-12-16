@@ -12,7 +12,7 @@ export function describeItem(i: Item): string[] {
 }
 export const ACTION_LABEL: Record<string, string> = {
   iniciar_sangramento: "Iniciou sangramento", encerrar_sangramento: "Encerrou sangramento", iniciar_absorcao: "Iniciou absorção de mana", encerrar_absorcao: "Encerrou absorção", perfuracao_nucleo: "Perfuração do núcleo", bencao_extra_automatica: "Bênção extra (automática)",
-  usar_feitico: "Usou feitiço", dano: "Dano", cura: "Cura", restaurar_mana: "Restaurou Mana", correcao_manual: "Correção manual",
+  usar_feitico: "Usou feitiço", trocar_slot: "Trocou slot de feitiço", repouso_feiticos: "Repouso (trocas zeradas)", slot_feitico: "Ajustou slot de feitiço", dano: "Dano", cura: "Cura", restaurar_mana: "Restaurou Mana", correcao_manual: "Correção manual",
   avancar_turno: "Avançou turno", alterar_nivel: "Alterou nível", conceder_xp: "Concedeu XP", corrigir_xp: "Corrigiu XP", criar_ficha: "Criou ficha", criar_npc: "Criou NPC",
   editar_ficha: "Editou ficha", conceder_feitico: "Concedeu feitiço", remover_feitico: "Removeu feitiço", conceder_bencao: "Concedeu bênção",
   remover_bencao: "Removeu bênção", conceder_item: "Concedeu item", editar_item: "Alterou item", remover_item: "Removeu item", equipar: "Equipou", desequipar: "Desequipou",

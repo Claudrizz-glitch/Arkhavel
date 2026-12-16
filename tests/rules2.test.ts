@@ -140,3 +140,19 @@ test("regeneração 1/turno continua idempotente (regressão)", () => {
   const a = processRegen({ lastRegenTurn: 0, hp: { current: 10, max: 20 }, mana: null }, 3);
   assert.equal(a.state.hp?.current, 13); assert.equal(processRegen(a.state, 3).ticks, 0);
 });
+
+import { spellSlots, swapCd, swapRecoil, spellExempt } from "../src/domain/slots.ts";
+test("slots de feitiço: 3 no nível 1 e +1 nos níveis 3, 5, 8, 13 e 21", () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 7, 8, 12, 13, 20, 21].map(spellSlots), [3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8]);
+  assert.equal(spellSlots(0), 3);
+});
+test("troca de slot: CD 15 mais 1 por troca; recuo é metade do custo base (para baixo)", () => {
+  assert.equal(swapCd(0), 15); assert.equal(swapCd(3), 18);
+  assert.equal(swapRecoil(30), 15); assert.equal(swapRecoil(25), 12); assert.equal(swapRecoil(0), 0);
+});
+test("isentos de slot: Ruptura, contratos gerais e feitiços de item", () => {
+  assert.equal(spellExempt({ name: "Ruptura" }), true);
+  assert.equal(spellExempt({ name: "Forjar", kind: "contrato" }), true);
+  assert.equal(spellExempt({ name: "Reforço" }, "Concedido pelo Baralho Arcano"), true);
+  assert.equal(spellExempt({ name: "Reforço" }, ""), false);
+});

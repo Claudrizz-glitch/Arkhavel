@@ -1,3 +1,4 @@
+import { spellExempt } from "@/domain/slots";
 import { campaignContext } from "@/lib/data";
 import { EncounterAdmin, EncounterBoard, NewEncounterButton } from "@/components/CombatTime";
 import type { CombatSpells } from "@/components/CombatQuick";
@@ -24,11 +25,13 @@ export async function CampaignCombat({ campaignId }: { campaignId: string }) {
   const spellsBy: Record<string, CombatSpells> = {};
   const ids = gm ? parts.map((p) => p.character_id) : [];
   if (ids.length) {
-    const [{ data: cs }, { data: ci }] = await Promise.all([
-      sb.from("character_spells").select("character_id,spell_id").in("character_id", ids),
+    const [{ data: cs }, { data: ci }, { data: jb }] = await Promise.all([
+      sb.from("character_spells").select("character_id,spell_id,slotted,note").in("character_id", ids),
       sb.from("character_items").select("character_id,item_id").in("character_id", ids),
+      sb.from("character_blessings").select("character_id, blessings!inner(name)").in("character_id", ids).eq("blessings.name", "A Justiça"),
     ]);
-    const links = (cs ?? []) as { character_id: string; spell_id: string }[];
+    const justice = new Set(((jb ?? []) as { character_id: string }[]).map((x) => x.character_id));
+    const links = ((cs ?? []) as { character_id: string; spell_id: string; slotted: boolean; note: string }[]);
     const items = (ci ?? []) as { character_id: string; item_id: string }[];
     const [{ data: sp }, { data: deck }] = await Promise.all([
       links.length ? sb.from("spells").select("*").in("id", links.map((l) => l.spell_id)).order("name") : Promise.resolve({ data: [] }),
@@ -37,7 +40,8 @@ export async function CampaignCombat({ campaignId }: { campaignId: string }) {
     const decks = new Set(((deck ?? []) as { id: string }[]).map((d) => d.id));
     const castable = ((sp ?? []) as Spell[]).filter((s) => !s.passive && s.kind !== "contrato" && (s.mana_cost !== null || s.cost_step));
     for (const id of ids) spellsBy[id] = {
-      spells: castable.filter((s) => links.some((l) => l.character_id === id && l.spell_id === s.id)),
+      // Só o que está em slot (ou não ocupa slot); com A Justiça, todo o arsenal (por +50% de Mana fora do slot).
+      spells: castable.filter((s) => links.some((l) => l.character_id === id && l.spell_id === s.id && (justice.has(id) || l.slotted || spellExempt(s, l.note)))),
       deck: items.some((i) => i.character_id === id && decks.has(i.item_id)),
     };
   }
