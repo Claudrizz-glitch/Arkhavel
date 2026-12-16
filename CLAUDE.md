@@ -290,3 +290,5 @@ Itens arcanos (kind arcano, implantados contam): 1 no nível 1, 2 no 5, 3 no 13,
 Nível 0 (os Arcanos) não tem limite de slots de feitiço nem de itens arcanos (migração 0092); A Justiça também modela alcance e dano (alcance maior tira dano 1 para 1; menor devolve metade, no máximo x1,5).
 
 A Justiça (migração 0093): um único ajuste por conjuração; Mana x dano (metade ou dobro), alcance/área/duração x dano (maior tira 1 para 1; menor devolve metade, máx. x1,5) e dano dividido entre alvos. Mana x duração ficou de fora até o rework da Estrela.
+
+A Estrela (migração 0094): ancora um feitiço ativo (indefinido, metade do custo base por extensão), não ocupa slot enquanto ancorado, máx. 2 estrelas, apaga se ficar sem Mana, a 0 de Vida ou anulado. Não há automação: o Mestre usa "Tirar do slot". A Justiça ganhou Mana x duração (máx. x2).
