@@ -54,17 +54,20 @@ export default async function Bestiario() {
       </details>
     ),
   }));
-  const intro = regions.length > 0 && (
-    <section className="mb-8"><h2 className="mb-2 text-2xl">Regiões e biomas</h2>
-      <div className="space-y-2">{regions.map((g) => (<details key={g.id} className="card"><summary className="cursor-pointer font-display text-lg text-gold-300">{g.name}</summary><div className="mt-2 flex justify-end"><ItemControls kind="regioes" id={g.id} name={g.name} /></div><p className="mt-2 whitespace-pre-line text-sm text-parch-300">{strip(g.name.split(" (")[0], g.description)}</p><ExtraFields fields={g.extra_fields} /></details>))}</div></section>
-  );
+  // os biomas também obedecem às tags: a principal (Região / bioma) e a subtag de cada um
+  const pinned = { title: "Regiões e biomas", entries: regions.map((g) => ({
+    id: g.id, text: g.name, facets: { cat: ["dim:regiao", `reg:${g.id}`] },
+    node: (
+      <details className="card"><summary className="cursor-pointer font-display text-lg text-gold-300">{g.name}</summary><div className="mt-2 flex justify-end"><ItemControls kind="regioes" id={g.id} name={g.name} /></div><p className="mt-2 whitespace-pre-line text-sm text-parch-300">{strip(g.name.split(" (")[0], g.description)}</p><ExtraFields fields={g.extra_fields} /></details>
+    ),
+  })) };
   return (
     <>
       <FilterList header={<>
       <PageTitle sub={text("subtitulo", "Profanos, com a periculosidade do contrato, e animais, com a Vida base.", "subtítulo de Bestiário")}>{text("titulo", "Bestiário", "título de Bestiário")}</PageTitle>
       <AddBar options={[{ kind: "criaturas", label: "Nova criatura" }, { kind: "regioes", label: "Nova região" }]} />
       <TagManager scope="bestiario" builtins={BUILTINS} />
-      </>} entries={entries} groups={groups} intro={intro} sectionCount sections={layout.sections} placeholder="Pesquisar criatura…" empty="Nenhuma criatura encontrada." gridClass="space-y-2" />
+      </>} entries={entries} groups={groups} pinned={pinned} sectionCount sections={layout.sections} placeholder="Pesquisar criatura…" empty="Nenhuma criatura encontrada." gridClass="space-y-2" />
       <PageBlocks page="bestiario" />
     </>
   );

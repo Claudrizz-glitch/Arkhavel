@@ -25,9 +25,11 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 
 /** Lista filtrada no próprio navegador (sem recarregar a página). Todos os filtros começam marcados;
  *  o jogador vai desmarcando o que não quer ver. */
-export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass = "", masonry, intro, countLabel, sectionCount, header, bar }: {
+export function FilterList({ entries, groups = [], sections, placeholder, empty, gridClass = "", masonry, pinned, countLabel, sectionCount, header, bar }: {
   entries: FilterEntry[]; groups?: FilterGroup[]; sections?: { key: string; title: ReactNode }[];
-  placeholder: string; empty: string; gridClass?: string; masonry?: 2 | 3; intro?: ReactNode; countLabel?: string; sectionCount?: boolean; header?: ReactNode; bar?: ReactNode;
+  placeholder: string; empty: string; gridClass?: string; masonry?: 2 | 3;
+  /** Bloco antes da lista (ex.: biomas): cada item só aparece com todas as suas tags marcadas; sem itens, o bloco some. */
+  pinned?: { title: string; entries: FilterEntry[] }; countLabel?: string; sectionCount?: boolean; header?: ReactNode; bar?: ReactNode;
 }) {
   const [q, setQ] = useState("");
   const [off, setOff] = useState<Record<string, string[]>>({});
@@ -35,6 +37,7 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
   const term = norm(q.trim());
   const list = index.filter(({ e, t }) => (!term || t.includes(term)) &&
     groups.every((g) => visibleIn(g, e, off))).map(({ e }) => e);
+  const top = (pinned?.entries ?? []).filter((e) => groups.every((g) => [e.facets?.[g.key] ?? []].flat().every((v) => !off[g.key]?.includes(v))));
   const toggle = (k: string, v: string) => setOff((s) => { const cur = s[k] ?? []; return { ...s, [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] }; });
   const grid = (items: FilterEntry[]) => masonry
     ? <Masonry maxCols={masonry} items={items.map((e) => ({ key: e.id, node: e.node }))} />
@@ -75,7 +78,10 @@ export function FilterList({ entries, groups = [], sections, placeholder, empty,
       )}
       {bar}
       </StickyBar>
-      {intro ? <div>{intro}</div> : null}
+      {pinned && top.length > 0 && (
+        <section className="mb-8"><h2 className="mb-2 text-2xl">{pinned.title}</h2>
+          <div className="space-y-2">{top.map((e) => <div key={e.id} className="min-w-0">{e.node}</div>)}</div></section>
+      )}
       {countLabel && <h2 className="mb-2 text-2xl">{countLabel} ({list.length})</h2>}
       {list.length === 0 ? <p className="rounded-md border border-dashed border-ink-600 p-6 text-center text-sm text-parch-500">{empty}</p>
         : !sections ? grid(list)
