@@ -13,7 +13,7 @@ export type Member = { campaign_id: string; user_id: string; role: Role; joined_
 /** Linha da visão v_characters (máximos derivados no servidor). */
 export type Sheet = {
   id: string; campaign_id: string; kind: "jogador" | "mestre"; owner_id: string | null; name: string; title_line: string;
-  description: string; inventory_text: string; narrative_notes: string; portrait_url: string | null;
+  description: string; inventory_text: string; backpack_kg?: number; narrative_notes: string; portrait_url: string | null;
   race_slug: string; variant_slug: string | null; progression_slug: string; level: number; xp: number;
   hp_current: number | null; mana_current: number | null; sanity_current: number; reach_m: number;
   special_combat_notes: string; status: SheetStatus; version: number;

@@ -26,6 +26,7 @@ export function SheetTextCard({ sheet, field, canEdit, gm }: { sheet: Sheet; fie
   return (
     <section className="card">
       <h2 className="card-title">{m.title}</h2>
+      {field === "inventory_text" && <BackpackWeight sheet={sheet} gm={gm} />}
       {editing ? (
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void save(String(new FormData(e.currentTarget).get("t") ?? "")); }}>
           <textarea name="t" className="input" rows={grow(value)} defaultValue={value} aria-label={m.title} autoFocus />
@@ -40,5 +41,25 @@ export function SheetTextCard({ sheet, field, canEdit, gm }: { sheet: Sheet; fie
       )}
       <Msg m={msg} />
     </section>
+  );
+}
+
+/** Peso da mochila livre: só o Mestre digita; soma na carga de Itens e equipamentos. */
+function BackpackWeight({ sheet, gm }: { sheet: Sheet; gm: boolean }) {
+  const { run, busy, msg } = useRpc();
+  const kg = Number(sheet.backpack_kg ?? 0);
+  if (!gm) return <p className="mb-2 text-sm">Peso da mochila: <b className="text-gold-300">{String(kg).replace(".", ",")} kg</b></p>;
+  return (
+    <form className="mb-2 flex flex-wrap items-end gap-2" onSubmit={(e) => {
+      e.preventDefault();
+      const v = Number(String(new FormData(e.currentTarget).get("kg") || "0").replace(",", "."));
+      if (Number.isFinite(v) && v >= 0) void run("gm_edit_sheet", { p_char: sheet.id, p_fields: { backpack_kg: v } }, "Peso salvo.");
+    }}>
+      <label className="text-sm">Peso da mochila (kg)
+        <input key={kg} name="kg" className="input ml-2 w-24" inputMode="decimal" defaultValue={String(kg).replace(".", ",")} />
+      </label>
+      <button className="btn btn-sm" disabled={busy}>Salvar peso</button>
+      <Msg m={msg} />
+    </form>
   );
 }

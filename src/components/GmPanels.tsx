@@ -277,14 +277,14 @@ function GmItemEdit({ o }: { o: OwnedItem }) {
 export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeconds = 6, turn = 0, turnBase = 0, blessings = [] }: { sheet: Sheet; owned: OwnedItem[]; catalog: Item[]; gm: boolean; targets?: { id: string; name: string; level: number }[]; turnSeconds?: number; turn?: number; turnBase?: number; blessings?: string[] }) {
   const { run, busy, msg } = useRpc(); const [qty, setQty] = useState("1");
   const effRace = sheet.progression_slug === "druida_puro" ? "druida_puro" : sheet.race_slug;
-  const cap = carryCapacity(effRace, sheet.level); const load = loadKg(owned);
+  const cap = carryCapacity(effRace, sheet.level); const load = Math.round((loadKg(owned) + Number(sheet.backpack_kg ?? 0)) * 10) / 10;
   const arcN = owned.filter((o) => o.item.kind === "arcano").length; const arcMax = arcaneSlots(sheet.level);
   return (
     <div className="space-y-3">
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <span>Itens arcanos: <b className={arcN > arcMax ? "text-red-300" : "text-gold-300"}>{arcN} / {Number.isFinite(arcMax) ? arcMax : "sem limite"}</b></span>
         {cap !== null && <span>Carga: <b className={load > cap ? "text-red-300" : "text-gold-300"}>{String(load).replace(".", ",")} / {cap} kg</b>{load > cap && <span className="badge ml-2 border-wine-400 text-red-300">sobrecarregado</span>}</span>}
-        <span className="text-xs text-parch-500">Mãos: 2 (arma ou escudo) · armadura: 1 · carga = Força de Massa × 5 kg · implantados contam como arcanos.</span>
+        <span className="text-xs text-parch-500">Mãos: 2 (arma ou escudo) · armadura: 1 · carga = itens + mochila livre; máximo de Força de Massa × 5 kg · implantados contam como arcanos.</span>
       </p>
       {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum item concedido pelo Mestre.</p> : (
         <ul className="space-y-2">{owned.map((o) => (
