@@ -5,8 +5,8 @@ export function spellSlots(level: number): number {
   const lv = Math.max(1, Math.floor(level || 1));
   return SLOT_LEVELS.filter((l) => l <= lv).length;
 }
-/** Troca de slot: Teste de Feitos Mágicos de CD 15, mais 1 por troca já feita desde o último repouso. */
-export const swapCd = (swaps: number): number => 15 + Math.max(0, swaps);
+/** Troca de slot: Teste de Feitos Mágicos de CD 15, mais 1 por troca simultânea além da primeira. */
+export const swapCd = (count: number): number => 15 + Math.max(1, count || 1) - 1;
 /** Recuo de uma troca que falhou: metade do custo base de Mana, em dano verdadeiro (para baixo). */
 export const swapRecoil = (baseCost: number): number => Math.floor(Math.max(0, baseCost) / 2);
 /** Feitiços que não ocupam slot: Ruptura, contratos gerais e os concedidos por item. */
