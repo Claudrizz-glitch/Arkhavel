@@ -5,10 +5,12 @@ import { friendly } from "@/lib/errors";
 import { Msg } from "../client";
 import { Modal } from "./Modal";
 import { useEditing } from "./master";
+import { reloadTrials } from "./BlessingTrial";
 
 const FIELDS = [
   { table: "blessing_complete", label: "O que a Bênção Completa faz", help: "Aparece só na ficha de quem recebeu esta bênção como Completa (e para você)." },
   { table: "blessing_final", label: "Forma final (anotação do Mestre)", help: "Só você lê. Nenhum jogador vê, nem quem tem a Completa." },
+  { table: "blessing_trials", label: "Prova da Igreja", help: "Só você lê. Aparece no card desta bênção." },
 ] as const;
 
 /** Textos secretos de uma bênção. Nunca entram na página pública: são lidos só quando o Mestre abre a janela. */
@@ -31,7 +33,7 @@ export function BlessingSecrets({ id, name }: { id: string; name: string }) {
       const { error } = text ? await sb.from(f.table).upsert({ blessing_id: id, description: text }) : await sb.from(f.table).delete().eq("blessing_id", id);
       if (error) { setBusy(false); return setMsg({ kind: "erro", text: friendly(error.message) }); }
     }
-    setBusy(false); setMsg({ kind: "ok", text: "Salvo." });
+    reloadTrials(); setBusy(false); setMsg({ kind: "ok", text: "Salvo. A prova no card atualiza ao recarregar a página." });
   }
   return (
     <span className="font-sans">

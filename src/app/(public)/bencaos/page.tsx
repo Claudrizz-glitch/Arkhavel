@@ -3,6 +3,7 @@ import { PageBlocks } from "@/components/PageBlocks";
 import { ExtraFields } from "@/components/edit/ExtraFields";
 import { AddBar, ItemControls } from "@/components/edit/ContentControls";
 import { BlessingSecrets } from "@/components/edit/BlessingSecrets";
+import { BlessingTrial } from "@/components/edit/BlessingTrial";
 import { pageTexts } from "@/lib/page-texts";
 import { EditableText } from "@/components/edit/PageEdit";
 import { GROUP_TITLES, groupTextKey, groupTitles } from "@/lib/blessing-groups";
@@ -36,6 +37,7 @@ export default async function Bencaos() {
         <BlessingTags b={b} />
         <p className="text-sm text-parch-300">{b.effect || b.description}</p>
         <ExtraFields fields={b.extra_fields} />
+        <BlessingTrial id={b.id} />
       </Card>
     ),
   }));
