@@ -1,4 +1,5 @@
 "use client";
+import { forgetSilentLogin } from "@/lib/credentials";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -78,5 +79,5 @@ export function RealtimeRefresh({ tables, filter }: { tables: string[]; filter?:
 
 export function SignOutButton() {
   const router = useRouter();
-  return <button className="btn btn-sm" onClick={async () => { await createClient().auth.signOut(); router.push("/"); router.refresh(); }}>Sair</button>;
+  return <button className="btn btn-sm" onClick={async () => { await createClient().auth.signOut(); await forgetSilentLogin(); router.push("/"); router.refresh(); }}>Sair</button>;
 }
