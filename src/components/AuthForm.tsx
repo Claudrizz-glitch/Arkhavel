@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Msg } from "./client";
 
@@ -32,6 +32,12 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const notice = params.get("confirmado") ? { kind: "ok" as const, text: "E-mail confirmado! Agora entre com seu e-mail e senha." }
     : params.get("erro") === "recuperacao" ? { kind: "erro" as const, text: "O link de recuperação expirou, já foi usado ou foi aberto em outro navegador. Peça um novo em “Esqueci a senha” e abra no mesmo navegador." }
     : params.get("erro") === "link_invalido" ? { kind: "erro" as const, text: "Link inválido ou expirado. Se você já confirmou o e-mail, entre com seu e-mail e senha; senão, use “Esqueci a senha”." } : null;
+
+  // Login salvo: quem já tem sessão neste navegador vai direto para o painel.
+  useEffect(() => {
+    if (mode !== "entrar") return;
+    void createClient().auth.getUser().then(({ data }) => { if (data.user) router.replace("/painel"); });
+  }, [mode, router]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -72,7 +78,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {mode === "entrar" && notice && !msg && <div className="mb-3"><Msg m={notice} /></div>}
         <form onSubmit={submit} className="space-y-3">
           {mode === "cadastrar" && (<div><label className="label" htmlFor="nome">Nome de exibição</label><input id="nome" name="nome" className="input" maxLength={60} /></div>)}
-          {mode !== "nova-senha" && (<div><label className="label" htmlFor="email">E-mail</label><input id="email" name="email" type="email" required autoComplete="email" className="input" /></div>)}
+          {mode !== "nova-senha" && (<div><label className="label" htmlFor="email">E-mail</label><input id="email" name="email" type="email" required autoComplete={mode === "entrar" ? "username" : "email"} className="input" /></div>)}
           {mode !== "recuperar" && (<div><label className="label" htmlFor="password">{mode === "nova-senha" ? "Nova senha" : "Senha"}</label>
             <input id="password" name="password" type="password" required minLength={mode === "entrar" ? 1 : 8} autoComplete={mode === "entrar" ? "current-password" : "new-password"} className="input" /></div>)}
           <Msg m={msg} />

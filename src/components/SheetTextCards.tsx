@@ -14,7 +14,7 @@ const META: Record<Field, { title: string; empty: string; hint: string }> = {
 const grow = (s: string) => Math.min(30, Math.max(4, s.split("\n").length + Math.ceil(s.length / 90)));
 
 /** Um card por campo de texto da ficha: mostra o texto COMPLETO e edita no próprio card. O Mestre e o dono da ficha editam os três campos; as anotações narrativas são públicas. */
-export function SheetTextCard({ sheet, field, canEdit, gm }: { sheet: Sheet; field: Field; canEdit: boolean; gm: boolean }) {
+export function SheetTextCard({ sheet, field, canEdit, gm, bare }: { sheet: Sheet; field: Field; canEdit: boolean; gm: boolean; bare?: boolean }) {
   const { run, busy, msg } = useRpc();
   const [editing, setEditing] = useState(false);
   const m = META[field]; const value = (sheet as unknown as Record<string, string>)[field] ?? "";
@@ -24,8 +24,8 @@ export function SheetTextCard({ sheet, field, canEdit, gm }: { sheet: Sheet; fie
     if (r.ok) setEditing(false);
   }
   return (
-    <section className="card">
-      <h2 className="card-title">{m.title}</h2>
+    <section className={bare ? "border-t border-ink-700 pt-3" : "card"}>
+      <h2 className={bare ? "mb-2 text-lg text-gold-300" : "card-title"}>{m.title}</h2>
       {field === "inventory_text" && <BackpackWeight sheet={sheet} gm={gm} />}
       {editing ? (
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void save(String(new FormData(e.currentTarget).get("t") ?? "")); }}>
