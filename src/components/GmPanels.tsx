@@ -575,13 +575,25 @@ function SacrificeForm({ charItem }: { charItem: string }) {
 /* ---------- contratos individuais ---------- */
 export function ContractsSection({ sheet, owned, gm }: { sheet: Sheet; owned: CharContract[]; gm: boolean }) {
   const { run, busy, msg } = useRpc();
+  const [editing, setEditing] = useState<string | null>(null);
   return (
     <div className="space-y-3">
       {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum contrato individual.</p> : (
         <ul className="space-y-2">{owned.map((c) => (
           <li key={c.id} className="rounded-md border border-ink-600 p-3"><b className="font-display text-gold-300">{c.name}</b>
             <span className="badge ml-2 border-ink-600">{c.origin}</span>{c.periculosidade && <span className="badge ml-1 border-wine-400">Periculosidade {c.periculosidade}</span>}
-            <p className="mt-1 whitespace-pre-line text-sm text-parch-300">{c.description}</p></li>))}</ul>)}
+            {gm && <button type="button" className="btn btn-sm float-right" aria-expanded={editing === c.id} aria-label={`Editar ${c.name}`} title="Editar contrato" onClick={() => setEditing(editing === c.id ? null : c.id)}>✎</button>}
+            {editing === c.id ? (
+              <form className="mt-2 space-y-2" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.currentTarget);
+                const r = await run("contract_edit", { p_id: c.id, p_name: String(f.get("name")), p_description: String(f.get("desc") ?? ""), p_periculosidade: f.get("per") ? Number(f.get("per")) : null, p_origin: String(f.get("origin")) }, "Contrato salvo."); if (r.ok) setEditing(null); }}>
+                <input name="name" className="input" required defaultValue={c.name} aria-label="Nome do contrato" />
+                <textarea name="desc" className="input" rows={10} defaultValue={c.description} aria-label="Descrição do contrato" />
+                <div className="grid grid-cols-2 gap-2">
+                  <select name="per" className="input" defaultValue={c.periculosidade ?? ""} aria-label="Periculosidade"><option value="">Sem periculosidade</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Periculosidade {n}</option>)}</select>
+                  <select name="origin" className="input" defaultValue={c.origin} aria-label="Origem"><option value="concedido">Concedido</option><option value="inato">Inato (profano)</option></select></div>
+                <div className="flex gap-2"><button className="btn btn-primary" disabled={busy}>Salvar</button><button type="button" className="btn" onClick={() => setEditing(null)}>Cancelar</button></div>
+              </form>
+            ) : <p className="mt-1 whitespace-pre-line text-sm text-parch-300">{c.description}</p>}</li>))}</ul>)}
       {gm && (
         <details className="rounded-md border border-ink-600 p-2"><summary className="cursor-pointer text-sm text-gold-300">Adicionar contrato individual</summary>
           <form className="mt-2 space-y-2" onSubmit={async (e) => { e.preventDefault(); const form = e.currentTarget; const f = new FormData(form);
