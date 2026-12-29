@@ -39,7 +39,7 @@ function SpellBody({ s }: { s: Spell }) {
         {s.name === "Ruptura" && <span className="badge border-emerald-600/60">Especial: Druídas podem usar</span>}
         {s.passive && <span className="badge border-gold-600/60">Regra passiva (não conjurada)</span>}
       </p>
-      <p className="text-sm text-parch-300">{s.description}</p>
+      <p className="whitespace-pre-line text-sm text-parch-300">{s.description}</p>
       <ExtraFields fields={s.extra_fields} />
       {s.restrictions && <p className="mt-2 text-xs text-parch-500"><b className="text-gold-300">Requisitos:</b> {s.restrictions}</p>}
     </>
