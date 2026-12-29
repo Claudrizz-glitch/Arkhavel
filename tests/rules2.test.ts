@@ -145,6 +145,8 @@ import { spellSlots, swapCd, swapRecoil, spellExempt } from "../src/domain/slots
 test("slots de feitiço: 1 no nível 1 e +1 nos níveis 3, 5, 8, 13 e 21", () => {
   assert.deepEqual([1, 2, 3, 4, 5, 7, 8, 12, 13, 20, 21].map(spellSlots), [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6]);
   assert.equal(spellSlots(0), Infinity); // nível 0 não tem limite
+  assert.equal(spellSlots(1, "humano"), 2); // humano tem 1 a mais
+  assert.equal(spellSlots(21, "humano"), 7);
 });
 test("troca de slot: CD 15 mais 1 por troca simultânea; recuo é metade do custo base (para baixo)", () => {
   assert.equal(swapCd(1), 15); assert.equal(swapCd(3), 17);

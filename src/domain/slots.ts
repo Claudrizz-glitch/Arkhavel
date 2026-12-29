@@ -1,9 +1,10 @@
 /** Slots de feitiço (tabela do Mestre, 2026-12-27): 1 no nível 1, e +1 nos níveis 3, 5, 8, 13 e 21 (6 no nível 21). Espelha spell_slots() no banco. */
 export const SLOT_LEVELS = [1, 3, 5, 8, 13, 21];
-export function spellSlots(level: number): number {
+/** Humanos têm 1 slot a mais. */
+export function spellSlots(level: number, race?: string | null): number {
   if (level <= 0) return Infinity; // nível 0 (os Arcanos): sem limite
   const lv = Math.max(1, Math.floor(level || 1));
-  return SLOT_LEVELS.filter((l) => l <= lv).length;
+  return SLOT_LEVELS.filter((l) => l <= lv).length + (race === "humano" ? 1 : 0);
 }
 /** Troca de slot: Teste de Feitos Mágicos de CD 15, mais 1 por troca simultânea além da primeira. */
 export const swapCd = (count: number): number => 15 + Math.max(1, count || 1) - 1;

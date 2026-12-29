@@ -150,7 +150,7 @@ export function SpellsSection({ sheet, owned: saved, catalog, gm, race, deck = f
     const r = await run("spell_slot_gm", { p_char: sheet.id, p_spell: s.id, p_on: on }, `${s.name} ${on ? "entrou no" : "saiu do"} slot.`);
     if (!r.ok) setLocal((l) => ({ ...l, [s.id]: !on }));
   }
-  const slots = spellSlots(sheet.level); const used = owned.filter((x) => x.slotted && !spellExempt(x, x.note)).length; const swapDie = Number(swapRoll);
+  const slots = spellSlots(sheet.level, sheet.race_slug); const used = owned.filter((x) => x.slotted && !spellExempt(x, x.note)).length; const swapDie = Number(swapRoll);
   const swapOk = Number.isInteger(swapDie) && swapDie >= 1 && swapDie <= (deck ? 6 : 20);
   const ctx = { raceSlug: sheet.race_slug, progression: sheet.progression_slug, effectiveRaceCanCast: race.canCast, effectiveRaceName: race.name };
   const block = (s: Spell) => spellBlock(ctx, { druidic: s.druidic, harmonic: s.harmonic, passive: s.passive, name: s.name, contract: s.kind === "contrato", category: s.category });
