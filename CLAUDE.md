@@ -302,3 +302,7 @@ A Estrela (migração 0098): transfere Mana ou Vida entre aliados a 10 m, 20 por
 - Colheita Sombria: characters.corpse (corpse_set). Dano vai para o cadáver; a abóbora (cabeça) só sente mágico, que tira a Vida;
   tronco zerado desconecta.
 - A ficha mostra um boneco (BodyFigure): vermelho = Vida, anel azul = Mana.
+- Sangramento automático (2026-12-30, migração 0116): part_damage com corte já cria o sangramento na ficha ativa (sem confirmação). Grau 7 =
+  golpe que zera cabeça/tronco de uma vez; 8 = o dobro (preenchimento do Claude aprovado para publicar; antes era "Mestre").
+  O boneco é o traço do próprio Homem Vitruviano (public/img/vitruvio.webp, sem virilha, colorido por máscara): a cor das linhas é a Vida e o
+  círculo é a Mana. O Mestre quer traço fino como o original, não redesenho. Dados da ficha em quadrinhos (Stat).

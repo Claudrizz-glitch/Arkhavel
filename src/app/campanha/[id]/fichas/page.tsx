@@ -64,7 +64,7 @@ function SheetGrid({ sheets, campaignId, gm }: { sheets: Sheet[]; campaignId: st
           <StatusBadge status={x.status} />
         </div>
         <p className="mb-2 text-xs text-parch-500">Nível {x.level} · {x.race_slug}{x.variant_slug ? ` (${x.variant_slug})` : ""}{x.kind === "mestre" ? (x.player_template ? " · reservada p/ jogador" : " · NPC privado") : ""}</p>
-        <BodyStatus sheet={x} className="h-32" />
+        <BodyStatus sheet={x} className="h-32 w-32" />
         {x.status === "pendente" && !gm && <p className="mt-2 text-xs text-amber-300">Aguardando revisão do Mestre antes de poder ser usada.</p>}
       </li>))}</ul>
   );

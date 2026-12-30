@@ -55,3 +55,14 @@ export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactN
     </header>
   );
 }
+
+/** Um dado da ficha num quadrinho: rótulo em cima, valor embaixo. */
+export function Stat({ label, note, wide, children }: { label: string; note?: string; wide?: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`rounded-md border border-ink-700 bg-ink-900/40 px-3 py-2 ${wide ? "col-span-full" : ""}`}>
+      <dt className="text-[0.65rem] uppercase tracking-wider text-parch-500">{label}</dt>
+      <dd className={wide ? "text-sm" : "text-lg font-semibold tabular-nums"}>{children}</dd>
+      {note && <dd className="text-xs text-parch-500">{note}</dd>}
+    </div>
+  );
+}

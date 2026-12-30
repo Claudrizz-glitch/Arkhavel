@@ -191,7 +191,7 @@ export function EncounterBoard({ encounter, parts, gm, sheets = [], spellsBy = {
                     </>}
                   </div>)}
               </div>
-              {gm && p.sheet && <div className="mt-1"><BodyStatus sheet={p.sheet} className="h-28" /></div>}
+              {gm && p.sheet && <div className="mt-1"><BodyStatus sheet={p.sheet} className="h-28 w-28" /></div>}
               {gm && active && p.sheet && <QuickActions sheet={p.sheet} data={spellsBy[p.character_id]} />}
               {gm && p.sheet?.special_combat_notes && <details className="mt-1 text-xs text-parch-500"><summary className="cursor-pointer text-gold-300">Ataques e brecha</summary><p className="mt-1 whitespace-pre-line">{p.sheet.special_combat_notes}</p></details>}
               {gm && tools === p.id && p.sheet?.kind === "mestre" && <p className="mt-1 text-xs text-parch-500">{p.revealed ? "Visível aos jogadores (só o nome)" : "Oculto dos jogadores"}</p>}
