@@ -128,6 +128,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         <div className="grid gap-5 md:grid-cols-[18rem_1fr]">
           <div className="space-y-2 md:self-start">
             <SheetBody sheet={sheet} gm={gm} harvest={((cc ?? []) as CharContract[]).some((c) => c.name === "Colheita Sombria")} />
+            {gm && hasBar && <BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} />}
             {shared && <p className="text-xs text-arcane-400">A Mana do Forjado é também a sua Vida (barra compartilhada).</p>}
             {priv && <p className="text-xs text-red-300">🩸 Sangrando mana por privação: −5% do máximo por turno até a barra voltar a 100%.</p>}
             {sheet.mana_blocked && <p className="text-xs text-amber-300">⚠ Mana bloqueada por um efeito ativo.</p>}
@@ -166,7 +167,6 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
       {gm && (
         <section aria-labelledby="gm-tools" className="space-y-4 pt-2">
           <h2 id="gm-tools" className="text-lg text-gold-300">Mecanismos e ajustes do Mestre</h2>
-          {hasBar && <GmTool title="Sangramentos ativos"><BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} /></GmTool>}
           {ctx.manaIsLife && <GmTool title="Forjado — absorção de mana e núcleo"><ForgedPanel sheet={sheet} absorptions={(ab0 ?? []) as Absorption[]} others={others} turnSeconds={campaign.turn_seconds} /></GmTool>}
           <GmTool title="Dono da ficha e importação"><SheetOwnership sheet={sheet} players={players} limit={campaign.max_sheets_per_player} ownerName={owner?.display_name ?? null} /></GmTool>
           <GmTool title="Estado da ficha"><StatusPanel sheet={sheet} /></GmTool>

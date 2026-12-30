@@ -16,7 +16,7 @@ export function BleedingPanel({ sheet, grades, bleedings, bar, turnBase = 0 }: {
     <div className="space-y-3">
       {lethal && <p role="alert" className="rounded-md border border-wine-400 bg-wine-700/40 p-3 text-sm font-semibold text-red-200">☠ MORTE IMINENTE no mesmo turno (grau 8). O sistema não declara a morte: o desfecho é decisão do Mestre.</p>}
       {sheet.status !== "ativa" && <p className="text-xs text-amber-300">Sangramentos só são processados em fichas ativas.</p>}
-      {active.length === 0 ? <p className="text-sm text-parch-500">Nenhum sangramento ativo.</p> : (
+      {active.length > 0 && (
         <>
           <p className="text-sm">Perda total estimada: <b className="text-red-300">{lossPerTurn}</b> por turno <span className="text-xs text-parch-500">(% do máximo atual, arredondado para cima)</span></p>
           <ul className="space-y-2">{active.map((b) => {
