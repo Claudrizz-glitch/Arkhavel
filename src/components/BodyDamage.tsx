@@ -9,18 +9,18 @@ import type { Sheet } from "@/lib/types";
 type Result = { applied: number; part: PartId; left?: number; severed?: boolean; grade?: number | null; bleeding?: boolean; dead?: boolean; disconnected?: boolean; pumpkin?: boolean; corpse?: boolean };
 const RACES: [string, string][] = [["humano", "Humano"], ["anao", "Anão"], ["druida", "Druída"], ["profano", "Profano"], ["druida_puro", "Druída Puro"]];
 
-/** Dano em uma parte do corpo: todo dano sangra (por fora ou por dentro), por isso p_cut vai sempre ligado. */
+/** Dano em uma parte do corpo: todo dano registrado conta e sangra. Exceções (imunidades) o Mestre nem registra,
+ * por isso p_cut vai sempre ligado e o tipo vai como mágico, o único que a abóbora de um cadáver sente. */
 export function PartDamage({ sheet, part, setPart }: { sheet: Sheet; part: PartId; setPart: (p: PartId) => void }) {
   const { run, busy, msg, setMsg } = useRpc();
-  const [n, setN] = useState(""); const [kind, setKind] = useState("fisico");
+  const [n, setN] = useState("");
   const v = Number(n); const okN = n !== "" && Number.isInteger(v) && v > 0;
   const label = (p: PartId) => PARTS.find((x) => x.id === p)!.label;
   async function hit() {
-    const r = await run("part_damage", { p_character: sheet.id, p_part: part, p_amount: v, p_kind: kind, p_cut: true, p_key: newKey() });
+    const r = await run("part_damage", { p_character: sheet.id, p_part: part, p_amount: v, p_kind: "magico", p_cut: true, p_key: newKey() });
     if (!r.ok) return;
     const d = r.data as Result; setN("");
     const bits = [`${label(d.part)}: ${d.applied} de dano`];
-    if (d.pumpkin && d.applied === 0) bits.push("a abóbora é imune a físico");
     if (d.severed) bits.push("parte decepada");
     else if (d.left === 0) bits.push(PARTS.find((x) => x.id === d.part)!.zero);
     if (d.disconnected) bits.push("cadáver destruído, desconexão automática");
@@ -37,7 +37,6 @@ export function PartDamage({ sheet, part, setPart }: { sheet: Sheet; part: PartI
         </select>
         <input aria-label={`Dano em ${sheet.name}, já sem a mitigação`} className="input w-16 !py-1" inputMode="numeric" placeholder="Dano" value={n} onChange={(e) => setN(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && okN && !busy) void hit(); }} />
-        <select aria-label="Tipo de dano" className="input w-24 !py-1" value={kind} onChange={(e) => setKind(e.target.value)}><option value="fisico">Físico</option><option value="magico">Mágico</option></select>
         <button className="btn btn-sm btn-danger" disabled={busy || !okN} onClick={hit}>Acertar</button>
       </div>
       <Msg m={msg} />
