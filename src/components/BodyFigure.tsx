@@ -28,16 +28,17 @@ export function bodyNumbers(sheet: Sheet) {
 }
 
 /** O boneco: a cor do traço é a Vida (de baixo para cima), o círculo é a Mana; parte ferida fica âmbar e a decepada some, só tracejada. */
-export function BodyFigure({ sheet, className = "h-40 w-40", selected, onSelect }: { sheet: Sheet; className?: string; selected?: PartId; onSelect?: (p: PartId) => void }) {
+export function BodyFigure({ sheet, className = "h-40 w-40", selected, onSelect, split = !!sheet.corpse }: { sheet: Sheet; className?: string; selected?: PartId; onSelect?: (p: PartId) => void;
+  /** Colheita Sombria: a cabeça (abóbora) mostra a Vida; o resto, o que o corpo ainda aguenta. */ split?: boolean }) {
   const uid = useId();
   const { shared, hp, maxHp, wounds, v } = bodyNumbers(sheet);
-  const life = pct(hp, maxHp); const mana = shared ? 0 : pct(sheet.mana_current, sheet.max_mana);
+  const trunk = partState(wounds, v, "tronco"); const real = pct(hp, maxHp); const life = split ? pct(trunk.left, trunk.cap) : real; const mana = shared ? 0 : pct(sheet.mana_current, sheet.max_mana);
   const states = PARTS.map((p) => {
-    const s = partState(wounds, v, p.id); const pumpkin = p.id === "cabeca" && !!sheet.corpse;
+    const s = partState(wounds, v, p.id); const pumpkin = p.id === "cabeca" && split;
     return { ...s, pumpkin, hurt: !pumpkin && !s.severed && s.left < s.cap };
   });
   // a cor do traço: a parte selecionada em dourado, a ferida em âmbar, a abóbora em laranja
-  const tint = states.flatMap((s) => { const c = selected === s.id ? "#f6e7b0" : s.pumpkin ? "#f08a24" : s.hurt ? "#f6b73c" : null; return c ? [{ id: s.id, c }] : []; });
+  const tint = states.flatMap((s) => { const c = selected === s.id ? "#f6e7b0" : s.hurt ? "#f6b73c" : null; return c ? [{ id: s.id, c }] : []; });
   return (
     <svg viewBox="0 0 200 200" className={`${className} shrink-0`} role={onSelect ? "group" : "img"} fill="none"
       aria-label={`Vida ${hp ?? "—"} de ${maxHp ?? "—"}${shared ? "" : `, Mana ${sheet.mana_current ?? "—"} de ${sheet.max_mana ?? "—"}`}`}>
@@ -51,6 +52,10 @@ export function BodyFigure({ sheet, className = "h-40 w-40", selected, onSelect 
         <rect width="200" height="200" fill="#6a6473" />
         {/* a Vida sobe dos pés (y 195) até o alto da cabeça (y 37) */}
         <rect x="0" y={195 - 1.58 * life} width="200" height={1.58 * life + 5 * Number(life > 0)} fill="#e0606f" className="transition-all" />
+        {split && (<>
+          <clipPath id={`${uid}h`}><path d={SHAPES.cabeca} /></clipPath>
+          <g clipPath={`url(#${uid}h)`}><rect width="200" height="70" fill="#6a6473" /><rect x="0" y={64 - 0.29 * real} width="200" height={0.29 * real} fill="#f08a24" /></g>
+        </>)}
         {tint.map((t) => <path key={t.id} d={SHAPES[t.id]} fill={t.c} />)}
       </g>
       {states.map((s) => {
@@ -69,21 +74,21 @@ export function BodyFigure({ sheet, className = "h-40 w-40", selected, onSelect 
 }
 
 /** Boneco com os números: ao lado (listas e combate) ou embaixo (`stacked`, na ficha). `hp` e `mana` permitem trocar o número por um campo editável. */
-export function BodyStatus({ sheet, className, stacked, hp: hpSlot, mana: manaSlot, children, selected, onSelect }: {
-  sheet: Sheet; className?: string; stacked?: boolean; hp?: ReactNode; mana?: ReactNode; children?: ReactNode; selected?: PartId; onSelect?: (p: PartId) => void;
+export function BodyStatus({ sheet, className, stacked, split = !!sheet.corpse, hp: hpSlot, mana: manaSlot, children, selected, onSelect }: {
+  sheet: Sheet; className?: string; stacked?: boolean; split?: boolean; hp?: ReactNode; mana?: ReactNode; children?: ReactNode; selected?: PartId; onSelect?: (p: PartId) => void;
 }) {
   const { shared, hp, maxHp, wounds, v } = bodyNumbers(sheet);
   const hurt = PARTS.map((p) => partState(wounds, v, p.id)).filter((s) => s.severed || s.left < s.cap);
   return (
     <div className={stacked ? "flex flex-col items-center gap-2 text-center" : "flex items-center gap-3"}>
-      <BodyFigure sheet={sheet} className={className} selected={selected} onSelect={onSelect} />
+      <BodyFigure sheet={sheet} className={className} selected={selected} onSelect={onSelect} split={split} />
       <div className={`min-w-0 space-y-1 text-sm ${stacked ? "w-full" : "flex-1"}`}>
         <div className={stacked ? "flex justify-center gap-5" : "space-y-1"}>
-          <p><span className="text-red-300">{shared ? "Vida e Mana" : "Vida"}</span> <b className="tabular-nums">{hpSlot ?? hp ?? "—"} / {maxHp ?? "—"}</b></p>
+          <p><span className="text-red-300">{split ? "Abóbora" : shared ? "Vida e Mana" : "Vida"}</span> <b className="tabular-nums">{hpSlot ?? hp ?? "—"} / {maxHp ?? "—"}</b></p>
           {!shared && <p><span className="text-arcane-400">Mana</span> <b className="tabular-nums">{manaSlot ?? sheet.mana_current ?? "—"} / {sheet.max_mana ?? "—"}</b></p>}
         </div>
         {sheet.corpse && <p className="text-xs text-amber-300">Cadáver{sheet.corpse.nome ? ` de ${sheet.corpse.nome}` : ""} (V {sheet.corpse.v})</p>}
-        {hurt.length > 0 && <ul className="text-xs text-amber-200">{hurt.map((s) => <li key={s.id}>{s.label}: {s.severed ? "decepada" : s.left === 0 ? s.zero : `${s.left}/${s.cap}`}</li>)}</ul>}
+        {hurt.length > 0 && <ul className="text-xs text-amber-200">{hurt.map((s) => <li key={s.id}>{s.label}: {s.severed ? "decepada" : s.left === 0 ? (split && s.id === "tronco" ? "corpo inutilizado" : s.zero) : `${s.left}/${s.cap}`}</li>)}</ul>}
         {children}
       </div>
     </div>

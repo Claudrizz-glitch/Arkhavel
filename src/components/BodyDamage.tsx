@@ -11,7 +11,7 @@ const RACES: [string, string][] = [["humano", "Humano"], ["anao", "Anão"], ["dr
 
 /** Dano em uma parte do corpo: todo dano registrado conta e sangra. Exceções (imunidades) o Mestre nem registra,
  * por isso p_cut vai sempre ligado e o tipo vai como mágico, o único que a abóbora de um cadáver sente. */
-export function PartDamage({ sheet, part, setPart }: { sheet: Sheet; part: PartId; setPart: (p: PartId) => void }) {
+export function PartDamage({ sheet, part, setPart, split = !!sheet.corpse }: { sheet: Sheet; part: PartId; setPart: (p: PartId) => void; split?: boolean }) {
   const { run, busy, msg, setMsg } = useRpc();
   const [n, setN] = useState("");
   const v = Number(n); const okN = n !== "" && Number.isInteger(v) && v > 0;
@@ -33,9 +33,9 @@ export function PartDamage({ sheet, part, setPart }: { sheet: Sheet; part: PartI
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-center gap-1">
         <select aria-label={`Parte do corpo de ${sheet.name}`} className="input w-36 !py-1" value={part} onChange={(e) => setPart(e.target.value as PartId)}>
-          {PARTS.map((p) => <option key={p.id} value={p.id}>{sheet.corpse && p.id === "cabeca" ? "Abóbora" : p.label}</option>)}
+          {PARTS.map((p) => <option key={p.id} value={p.id}>{split && p.id === "cabeca" ? "Abóbora" : p.label}</option>)}
         </select>
-        <input aria-label={`Dano em ${sheet.name}, já sem a mitigação`} className="input w-16 !py-1" inputMode="numeric" placeholder="Dano" value={n} onChange={(e) => setN(e.target.value)}
+        <input aria-label={`Dano em ${sheet.name}, já sem a mitigação`} className="input w-16 !py-1" inputMode="numeric" placeholder={split && part === "cabeca" ? "Mágico" : "Dano"} value={n} onChange={(e) => setN(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && okN && !busy) void hit(); }} />
         <button className="btn btn-sm btn-danger" disabled={busy || !okN} onClick={hit}>Acertar</button>
       </div>
@@ -72,15 +72,17 @@ export function SheetBody({ sheet, gm, harvest }: { sheet: Sheet; gm: boolean; h
   const { run, busy, msg } = useRpc();
   const { wounds, v } = bodyNumbers(sheet);
   const s = partState(wounds, v, part);
+  const split = harvest || !!sheet.corpse;
   const wounded = Object.keys(sheet.body ?? {}).length > 0;
   return (
     <div className="space-y-2">
-      <BodyStatus sheet={sheet} stacked className="h-72 w-72" selected={picked ?? undefined} onSelect={setPart}
+      <BodyStatus sheet={sheet} stacked split={split} className="h-72 w-72" selected={picked ?? undefined} onSelect={setPart}
         hp={<EditableResource sheet={sheet} which={sheet.hp_current === null && sheet.mana_current !== null ? "mana" : "hp"} gm={gm} />}
         mana={<EditableResource sheet={sheet} which="mana" gm={gm} />}>
-        {v > 0 && picked && <p className="text-xs text-parch-500">{sheet.corpse && part === "cabeca" ? "Abóbora: só o dano mágico atinge, e tira a sua Vida." : `${s.label}: ${s.severed ? "decepada" : `aguenta ${s.left} de ${s.cap}`} · zerada: ${s.zero}`}</p>}
+        {v > 0 && picked && <p className="text-xs text-parch-500">{split && part === "cabeca" ? "Abóbora: guarda a sua Vida. Só o dano mágico atinge."
+          : `${s.label}: ${s.severed ? "decepada" : `aguenta ${s.left} de ${s.cap}`} · ${split ? "desgaste do corpo, não tira Vida" : `zerada: ${s.zero}`}`}</p>}
       </BodyStatus>
-      {gm && v > 0 && <PartDamage sheet={sheet} part={part} setPart={setPart} />}
+      {gm && v > 0 && <PartDamage sheet={sheet} part={part} setPart={setPart} split={split} />}
       {gm && (harvest || sheet.corpse) && <CorpseControls sheet={sheet} />}
       {gm && wounded && <button className="btn btn-sm" disabled={busy} onClick={() => { if (window.confirm("Recompor o corpo? Zera as feridas e os membros decepados, sem mudar a Vida.")) void run("body_reset", { p_character: sheet.id }, "Corpo recomposto."); }}>Recompor corpo</button>}
       <Msg m={msg} />

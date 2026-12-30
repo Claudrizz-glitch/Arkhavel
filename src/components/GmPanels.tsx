@@ -3,10 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { WolfPanel } from "./WolfPanel";
 import { ItemText } from "./ItemText";
-import { BlessingTags, SpellTags } from "./Tags";
+import { BlessingTags } from "./Tags";
 import { GROUP_TITLES } from "@/lib/blessing-groups";
 import { OmenTable, useOmens } from "./OmenTable";
 import { Msg, newKey, useRpc } from "./client";
+import { SpellBody } from "./SpellBody";
 import { ACTION_LABEL } from "@/lib/format";
 import { featCost } from "@/domain/feats";
 import { spellBlock } from "@/domain/eligibility";
@@ -119,10 +120,8 @@ export function SpellsSection({ sheet, owned: saved, catalog, gm, race, deck = f
                 {gm && <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(`Remover “${s.name}” desta ficha? Ele continua no catálogo.`)) await run("revoke_spell", { p_char: sheet.id, p_spell: s.id }, "Removido da ficha."); }}>Remover</button>}
               </div>
             </div>
-            <p className="mt-1 flex flex-wrap gap-2 text-xs"><SpellTags s={s} />{s.passive && <span className="badge border-gold-600/60">Regra passiva — resolvida manualmente</span>}</p>
             {why && <p className="mt-1 text-xs text-amber-300">⚠ Inelegível para esta ficha: {why} (o registro histórico é preservado, mas não pode ser usado).</p>}
-            <p className="mt-1 text-sm text-parch-300">{s.description}</p>
-            {s.restrictions && <p className="mt-1 text-xs text-parch-500">Requisitos: {s.restrictions}</p>}
+            <div className="mt-2"><SpellBody s={s} /></div>
             {gm && swapFor === s.id && (
               <div className="mt-2 space-y-2 rounded-md border border-gold-600/60 bg-ink-900 p-3 text-sm">
                 <p>Trocar por <b>{s.name}</b>: Teste de Feitos Mágicos de <b>CD {swapCd(count)}</b> (15, mais 1 por troca simultânea além desta). Falhando, o feitiço é conjurado, não entra no slot e o personagem sofre <b>{swapRecoil(s.cost_step ?? s.mana_cost ?? 0)}</b> de dano.</p>

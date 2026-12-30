@@ -1,11 +1,9 @@
-import { Sigil } from "@/components/Sigil";
 import { publicClient } from "@/lib/supabase/public";
+import { SpellBody } from "@/components/SpellBody";
 import { PageBlocks } from "@/components/PageBlocks";
-import { ExtraFields } from "@/components/edit/ExtraFields";
 import { AddBar, ItemControls } from "@/components/edit/ContentControls";
 import { pageTexts } from "@/lib/page-texts";
 import { Card, PageTitle } from "@/components/ui";
-import { SpellTags } from "@/components/Tags";
 import { tagLayout, type TagDef } from "@/lib/tags";
 import { TagManager } from "@/components/edit/TagManager";
 import { FilterList, type FilterEntry, type FilterOption } from "@/components/FilterList";
@@ -32,25 +30,6 @@ function typeOf(s: Spell) {
 
 /** Harmônico e não harmônico são subtags dos druídicos. */
 const HARM = (s: Spell): string[] => (s.harmonic === null || !s.druidic ? [] : [s.harmonic ? "harmonico" : "nao"]);
-function SpellBody({ s }: { s: Spell }) {
-  return (
-    <div className="flex items-start gap-3">
-      <Sigil code={s.sigil} name={s.name} />
-      <div className="min-w-0 flex-1">
-      <p className="mb-2 flex flex-wrap gap-2 text-xs">
-        <SpellTags s={s} />
-        {s.name === "Ruptura" && <span className="badge border-emerald-600/60">Especial: Druídas podem usar</span>}
-        {s.passive && <span className="badge border-gold-600/60">Regra passiva (não conjurada)</span>}
-      </p>
-      <p className="whitespace-pre-line text-sm text-parch-300">{s.description}</p>
-      <ExtraFields fields={s.extra_fields} />
-      {s.restrictions && <p className="mt-2 text-xs text-parch-500"><b className="text-gold-300">Requisitos:</b> {s.restrictions}</p>}
-      {typeof s.ritual === "string" && s.ritual && <p className="mt-1 text-xs text-parch-500"><b className="text-gold-300">Ritual de aprendizado:</b> {s.ritual}</p>}
-      </div>
-    </div>
-  );
-}
-
 export default async function Arcanismo() {
   const sb = publicClient();
   const text = await pageTexts("arcanismo");
