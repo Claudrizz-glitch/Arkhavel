@@ -4,12 +4,11 @@ import { Msg, useRpc } from "./client";
 import { bleedLoss } from "@/domain/bleeding";
 import type { Absorption, Bleeding, BleedGradeRow, Sheet } from "@/lib/types";
 
-/** Sangramento: todas as fichas ativas com barra de recurso. Cada ferimento é registrado e encerrado individualmente. */
+/** Sangramentos e queimaduras ativos. O sangramento nasce do ferimento (boneco); aqui o Mestre o encerra. */
 export function BleedingPanel({ sheet, grades, bleedings, bar, turnBase = 0 }: { sheet: Sheet; grades: BleedGradeRow[]; bleedings: Bleeding[]; bar: number | null; turnBase?: number }) {
   const { run, busy, msg, setMsg } = useRpc();
-  const [grade, setGrade] = useState("1"); const [note, setNote] = useState("");
+  const [note, setNote] = useState(""); const [grade, setGrade] = useState("2");
   const [bDmg, setBDmg] = useState(""); const [bTurns, setBTurns] = useState("");
-  const g = grades.find((x) => String(x.grade) === grade);
   const active = bleedings.filter((b) => b.active);
   const lossPerTurn = active.reduce((a, b) => a + (b.kind === "queimadura" ? (b.flat_damage ?? 0) : b.rate_percent && bar ? bleedLoss(bar, b.rate_percent) : 0), 0);
   const lethal = active.some((b) => b.grade === 8);
@@ -30,28 +29,23 @@ export function BleedingPanel({ sheet, grades, bleedings, bar, turnBase = 0 }: {
                 <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm("Encerrar este sangramento?")) await run("remove_bleeding", { p_bleeding: b.id }, "Sangramento encerrado."); }}>Encerrar</button>
               </li>); })}</ul>
         </>)}
-      <div className="rounded-md border border-ink-600 p-2">
-        <label className="label" htmlFor="bg">Aplicar sangramento</label>
-        <select id="bg" className="input" value={grade} onChange={(e) => setGrade(e.target.value)}>{grades.map((x) => <option key={x.grade} value={x.grade}>Grau {x.grade} — {x.percent ? `${x.percent}% do HP máx./turno` : "morte iminente"}</option>)}</select>
-        {g && <p className="mt-1 text-xs text-parch-300">{g.description}{g.percent && bar ? ` → ${bleedLoss(bar, g.percent)} por turno nesta ficha.` : ""}</p>}
-        <input className="input mt-2" placeholder="Observação (opcional)" aria-label="Observação do ferimento" value={note} onChange={(e) => setNote(e.target.value)} />
-        <button className="btn btn-danger mt-2" disabled={busy || sheet.status !== "ativa"} onClick={async () => {
-          if (g?.lethal && !window.confirm("Grau 8 = MORTE IMINENTE no mesmo turno. Registrar a condição? (A morte não será declarada automaticamente.)")) return;
-          const r = await run("add_bleeding", { p_char: sheet.id, p_grade: Number(grade), p_note: note, p_key: crypto.randomUUID() });
-          if (r.ok) { setNote(""); setMsg({ kind: "ok", text: r.data.imminent_death ? "Condição de morte iminente registrada." : `Sangramento de grau ${r.data.grade} iniciado (−${r.data.loss_per_turn}/turno).` }); } }}>Iniciar sangramento</button>
-        <p className="mt-1 text-xs text-parch-500">O dano é aplicado automaticamente a cada avanço de turno (uma vez por turno) e é independente do dano direto. Estabilização e tratamento continuam sob controle do Mestre.</p>
-      </div>
-      <div className="rounded-md border border-ink-600 p-2">
-        <label className="label" htmlFor="burn-d">Aplicar queimadura (dano fixo por turno)</label>
-        <div className="flex flex-wrap items-end gap-2">
-          <input id="burn-d" className="input !w-24" inputMode="numeric" placeholder="Dano" value={bDmg} onChange={(e) => setBDmg(e.target.value)} />
+      <details className="text-sm"><summary className="cursor-pointer text-gold-300">Queimadura ou sangramento sem ferida</summary>
+        {/* para efeitos que não passam pelo boneco, como o sangramento em área do Coração Rubro */}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <select className="input !w-56" aria-label="Grau do sangramento" value={grade} onChange={(e) => setGrade(e.target.value)}>{grades.map((x) => <option key={x.grade} value={x.grade}>Grau {x.grade} — {x.percent ? `${x.percent}% por turno` : "morte iminente"}</option>)}</select>
+          <button className="btn btn-danger" disabled={busy || sheet.status !== "ativa"} onClick={async () => {
+            const r = await run("add_bleeding", { p_char: sheet.id, p_grade: Number(grade), p_note: note, p_key: crypto.randomUUID() });
+            if (r.ok) { setNote(""); setMsg({ kind: "ok", text: `Sangramento de grau ${r.data.grade} iniciado.` }); } }}>Iniciar sangramento</button>
+        </div>
+        <div className="mt-2 flex flex-wrap items-end gap-2">
+          <input className="input !w-24" inputMode="numeric" placeholder="Dano" aria-label="Dano da queimadura por turno" value={bDmg} onChange={(e) => setBDmg(e.target.value)} />
           <input className="input !w-32" inputMode="numeric" placeholder="Turnos (vazio = sem fim)" aria-label="Duração em turnos" value={bTurns} onChange={(e) => setBTurns(e.target.value)} />
+          <input className="input !w-48" placeholder="Observação (opcional)" aria-label="Observação da queimadura" value={note} onChange={(e) => setNote(e.target.value)} />
           <button className="btn btn-danger" disabled={busy || sheet.status !== "ativa" || !(Number(bDmg) > 0)} onClick={async () => {
             const r = await run("add_burn", { p_char: sheet.id, p_damage: Number(bDmg), p_turns: bTurns === "" ? null : Number(bTurns), p_note: note });
-            if (r.ok) { setBDmg(""); setBTurns(""); setMsg({ kind: "ok", text: `Queimadura iniciada: −${r.data.damage} por turno${r.data.turns ? ` por ${r.data.turns} turno(s)` : " até ser tratada"}.` }); } }}>Iniciar queimadura</button>
+            if (r.ok) { setBDmg(""); setBTurns(""); setNote(""); setMsg({ kind: "ok", text: `Queimadura iniciada: −${r.data.damage} por turno${r.data.turns ? ` por ${r.data.turns} turno(s)` : " até ser tratada"}.` }); } }}>Iniciar queimadura</button>
         </div>
-        <p className="mt-1 text-xs text-parch-500">Ex.: Fio Bifurcado — 2 por 2 turnos, 4 por 3 turnos, ou fogo eterno de 4 por turno (deixe os turnos vazios).</p>
-      </div>
+      </details>
       <Msg m={msg} />
     </div>
   );

@@ -4,7 +4,7 @@ import { campaignContext } from "@/lib/data";
 import { Card, Stat, StatusBadge } from "@/components/ui";
 import { EditableField, EditableLevel, EditableSanity, EditableXp } from "@/components/EditableStats";
 import { RealtimeRefresh } from "@/components/client";
-import { BlessingsSection, ContractsSection, ItemsSection, LogSection, ResourcePanel, SpellsSection, StatusPanel, XpPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
+import { BlessingsSection, ContractsSection, ItemsSection, LogSection, SpellsSection, StatusPanel, XpPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
 import { BleedingPanel, ForgedPanel } from "@/components/BodyPanels";
 import { SheetBody } from "@/components/BodyDamage";
 import { Masonry } from "@/components/Masonry";
@@ -166,9 +166,8 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
       {gm && (
         <section aria-labelledby="gm-tools" className="space-y-4 pt-2">
           <h2 id="gm-tools" className="text-lg text-gold-300">Mecanismos e ajustes do Mestre</h2>
-          <GmTool title="Vida, mana e sanidade"><ResourcePanel sheet={sheet} race={ctx} /></GmTool>
           <GmTool title="Conceder XP"><XpPanel sheet={sheet} /></GmTool>
-          {hasBar && <GmTool title="Sangramento"><BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} /></GmTool>}
+          {hasBar && <GmTool title="Sangramentos ativos"><BleedingPanel sheet={sheet} grades={(gr ?? []) as BleedGradeRow[]} bleedings={bleedings} bar={barMax} turnBase={sessionStart} /></GmTool>}
           {ctx.manaIsLife && <GmTool title="Forjado — absorção de mana e núcleo"><ForgedPanel sheet={sheet} absorptions={(ab0 ?? []) as Absorption[]} others={others} turnSeconds={campaign.turn_seconds} /></GmTool>}
           <GmTool title="Dono da ficha e importação"><SheetOwnership sheet={sheet} players={players} limit={campaign.max_sheets_per_player} ownerName={owner?.display_name ?? null} /></GmTool>
           <GmTool title="Estado da ficha"><StatusPanel sheet={sheet} /></GmTool>

@@ -24,7 +24,7 @@ export function StatusPanel({ sheet }: { sheet: Sheet }) {
   const opts: Record<SheetStatus, { to: SheetStatus; label: string; confirm?: string; cls: string }[]> = {
     pendente: [{ to: "ativa", label: "Aprovar e ativar ficha", cls: "btn-primary" }, { to: "morta", label: "Marcar como morto", cls: "btn-danger", confirm: death }],
     ativa: [{ to: "morta", label: "Marcar como morto", cls: "btn-danger", confirm: death }],
-    morta: [{ to: "ativa", label: "Reviver personagem", cls: "btn-primary", confirm: "Reviver este personagem? A ficha volta a ficar ativa; ajuste Vida e Mana no painel ao lado se precisar." }],
+    morta: [{ to: "ativa", label: "Reviver personagem", cls: "btn-primary", confirm: "Reviver este personagem? A ficha volta a ficar ativa; ajuste Vida e Mana no topo da ficha se precisar." }],
   };
   const list = opts[sheet.status] ?? [];
   async function remove() {
@@ -39,51 +39,6 @@ export function StatusPanel({ sheet }: { sheet: Sheet }) {
         <button key={o.to} className={`btn ${o.cls}`} disabled={busy} onClick={async () => { if (o.confirm && !window.confirm(o.confirm)) return; await run("transition_sheet", { p_char: sheet.id, p_to: o.to }, "Estado atualizado."); }}>{o.label}</button>))}
         <button className="btn btn-danger" disabled={busy} onClick={remove}>Excluir ficha</button>
       </div>
-      <Msg m={msg} />
-    </div>
-  );
-}
-
-/* ---------- vida, mana, sanidade ---------- */
-export function ResourcePanel({ sheet, race }: { sheet: Sheet; race: RaceCtx }) {
-  const { run, busy, msg, setMsg } = useRpc();
-  const [dmg, setDmg] = useState(""); const [heal, setHeal] = useState(""); const [mana, setMana] = useState(""); const [san, setSan] = useState("");
-  const dead = sheet.status === "morta";
-  const shared = race.manaIsLife && sheet.hp_current === null;       // Forjado: uma única barra (Mana = Vida)
-  const noHp = sheet.hp_current === null && !shared;
-  async function go(fn: string, v: string, label: string, reset: () => void, extra: Record<string, unknown> = {}) {
-    const n = Number(v);
-    if (!Number.isInteger(n) || n < 0) return setMsg({ kind: "erro", text: "Informe um número inteiro maior ou igual a zero." });
-    const r = await run(fn, { p_character: sheet.id, p_amount: n, p_key: newKey(), ...extra });
-    if (r.ok) { const d = r.data as Record<string, number>; reset();
-      setMsg({ kind: "ok", text: `${label}: ${d.hp_before !== undefined ? `Vida ${d.hp_before} → ${d.hp_after}` : `${shared ? "Barra" : "Mana"} ${d.mana_before} → ${d.mana_after}`} (aplicado ${d.applied}).` }); }
-  }
-  async function sanity(dir: 1 | -1) {
-    const n = Number(san);
-    if (!Number.isInteger(n) || n < 0) return setMsg({ kind: "erro", text: "Informe um número inteiro maior ou igual a zero." });
-    const before = sheet.sanity_current; const after = Math.max(0, Math.min(30, before + dir * n));
-    const r = await run("set_resources", { p_character: sheet.id, p_sanity: after, p_reason: dir === 1 ? "Cura de sanidade" : "Gasto de sanidade" });
-    if (r.ok) { setSan(""); setMsg({ kind: "ok", text: `${dir === 1 ? "Sanidade curada" : "Sanidade gasta"}: ${before} → ${after}.` }); }
-  }
-  return (
-    <div className="space-y-3">
-      {shared && <p className="rounded-md border border-arcane-500/50 bg-ink-900 p-2 text-xs text-arcane-400">Barra única: a Mana do Forjado é também a sua Vida. Dano, cura e sangramento atuam sobre ela.</p>}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div><label className="label" htmlFor="dmg">Aplicar dano (final)</label>
-          <div className="flex gap-1"><input id="dmg" className="input" inputMode="numeric" value={dmg} onChange={(e) => setDmg(e.target.value)} disabled={dead || noHp} />
-            <button className="btn btn-danger" disabled={busy || dead || noHp || dmg === ""} onClick={() => go("apply_damage", dmg, "Dano", () => setDmg(""), { p_kind: "fisico", p_override: true })}>Aplicar</button></div></div>
-        <div><label className="label" htmlFor="heal">Restaurar {shared ? "barra" : "vida"}</label>
-          <div className="flex gap-1"><input id="heal" className="input" inputMode="numeric" value={heal} onChange={(e) => setHeal(e.target.value)} disabled={dead || noHp} />
-            <button className="btn" disabled={busy || dead || noHp || heal === ""} onClick={() => go("heal", heal, "Cura", () => setHeal(""))}>Curar</button></div></div>
-        <div><label className="label" htmlFor="rmana">Restaurar mana</label>
-          <div className="flex gap-1"><input id="rmana" className="input" inputMode="numeric" value={mana} onChange={(e) => setMana(e.target.value)} disabled={dead || sheet.mana_current === null} />
-            <button className="btn" disabled={busy || dead || sheet.mana_current === null || mana === ""} onClick={() => go("restore_mana", mana, "Mana", () => setMana(""))}>Restaurar</button></div></div>
-        <div><label className="label" htmlFor="san">Sanidade</label>
-          <div className="flex gap-1"><input id="san" className="input" inputMode="numeric" value={san} onChange={(e) => setSan(e.target.value)} disabled={dead} />
-            <button className="btn" disabled={busy || dead || san === ""} onClick={() => sanity(1)}>Curar</button>
-            <button className="btn btn-danger" disabled={busy || dead || san === ""} onClick={() => sanity(-1)}>Gastar</button></div></div>
-      </div>
-      <p className="text-xs text-parch-500">O dano informado é o valor FINAL já resolvido por você; nenhuma mitigação é aplicada de novo. Para corrigir um valor direto, clique nele na parte de cima da ficha.{noHp ? " Esta raça não tem Vida (regra de dano não documentada)." : ""}</p>
       <Msg m={msg} />
     </div>
   );
@@ -479,7 +434,7 @@ function ItemMechanics2({ o, sheet, gm, targets, turn, turnBase, blessings }: { 
         {attr === "velocidade" && <p className="text-xs">Velocidade atual: <b>{(sheet.speed_mps * mult).toFixed(1).replace(".", ",")} m/s</b>.</p>}
         {attr === "cura" && <p className="text-xs">Regeneração de Vida multiplicada por ×{String(mult).replace(".", ",")} a cada turno (aplicada automaticamente).</p>}
         {attr === "dano" && <p className="text-xs">Multiplique o dano rolado na mesa por ×{String(mult).replace(".", ",")}.</p>}
-        <p className="text-xs text-parch-500">Fase {phase === 1 ? "I — Sangue Pessoal: só o portador sangra; pode se ferir magicamente" : phase === 2 ? "II — Contágio Rubro: sangramento leve (grau 2, −2%/turno) em raio de 10 m; buff em área de até 2× (dividido entre os alvos)" : "III — Campo Hemodinâmico: sangramento médio ao toque (grau 6, −10%/turno) e leve em raio de 20 m"}. Aplique os sangramentos no painel de Sangramento de cada ficha. Qualquer cura só vale no turno seguinte; ferimentos de mesma potência somam ×0,5.</p>
+        <p className="text-xs text-parch-500">Fase {phase === 1 ? "I — Sangue Pessoal: só o portador sangra; pode se ferir magicamente" : phase === 2 ? "II — Contágio Rubro: sangramento leve (grau 2, −2%/turno) em raio de 10 m; buff em área de até 2× (dividido entre os alvos)" : "III — Campo Hemodinâmico: sangramento médio ao toque (grau 6, −10%/turno) e leve em raio de 20 m"}. Aplique na ficha do alvo, em "Sangramentos ativos" → "Queimadura ou sangramento sem ferida". Qualquer cura só vale no turno seguinte; ferimentos de mesma potência somam ×0,5.</p>
         {gm && <div className="flex flex-wrap items-center gap-1"><span className="text-xs text-parch-500">Escolha do jogador:</span>
           {(["dano", "velocidade", "cura"] as const).map((k) => <button key={k} className={`btn btn-sm ${attr === k ? "btn-primary" : ""}`} disabled={busy || attr === k} onClick={() => run("heart_action", { p_char_item: o.id, p_action: "atributo", p_attribute: k }, `Atributo: ${label[k]}.`)}>{label[k]}</button>)}</div>}
         <Msg m={msg} /></div>);
