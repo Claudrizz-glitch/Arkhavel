@@ -2,10 +2,11 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { campaignContext } from "@/lib/data";
 import { Card, StatusBadge } from "@/components/ui";
-import { EditableBar, EditableField, EditableLevel, EditableSanity, EditableXp } from "@/components/EditableStats";
+import { EditableField, EditableLevel, EditableSanity, EditableXp } from "@/components/EditableStats";
 import { RealtimeRefresh } from "@/components/client";
 import { BlessingsSection, ContractsSection, ItemsSection, LogSection, ResourcePanel, SpellsSection, StatusPanel, XpPanel, type OwnedBlessing, type OwnedItem, type OwnedSpell, type RaceCtx } from "@/components/GmPanels";
 import { BleedingPanel, ForgedPanel } from "@/components/BodyPanels";
+import { SheetBody } from "@/components/BodyDamage";
 import { Masonry } from "@/components/Masonry";
 import { Pets, type Pet, type PetOption } from "@/components/Pets";
 import { groupTitles } from "@/lib/blessing-groups";
@@ -126,7 +127,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
         <div className="divider" />
         <div className="grid gap-4 md:grid-cols-5">
           <div className="space-y-3 md:col-span-2 md:self-start">
-            {shared ? <EditableBar sheet={sheet} which="mana" label="Barra única — Mana e Vida" gm={gm} /> : (<><EditableBar sheet={sheet} which="hp" label="Vida" gm={gm} /><EditableBar sheet={sheet} which="mana" label="Mana" gm={gm} /></>)}
+            <SheetBody sheet={sheet} gm={gm} harvest={((cc ?? []) as CharContract[]).some((c) => c.name === "Colheita Sombria")} />
             {shared && <p className="text-xs text-arcane-400">A Mana do Forjado é também a sua Vida (barra compartilhada).</p>}
             {priv && <p className="text-xs text-red-300">🩸 Sangrando mana por privação: −5% do máximo por turno até a barra voltar a 100%.</p>}
             {sheet.mana_blocked && <p className="text-xs text-amber-300">⚠ Mana bloqueada por um efeito ativo.</p>}

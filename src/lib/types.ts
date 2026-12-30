@@ -19,11 +19,12 @@ export type Sheet = {
   special_combat_notes: string; status: SheetStatus; version: number;
   max_hp: number | null; max_mana: number | null; aa_dice_count: number; aa_dice_sides: number; mana_blocked: boolean;
   mass_force: number | null; speed_mps: number; player_template?: boolean;
+  body?: import("@/domain/body").Wounds; corpse?: import("@/domain/body").Corpse | null;
 };
 export type Spell = { extra_fields?: ExtraField[]; tags?: import("./tags").Tag[];
   id: string; campaign_id: string | null; name: string; category: string; description: string; effect: string;
   mana_cost: number | null; mana_cost_note: string; range_text: string; duration_text: string; damage_text: string;
-  healing_text: string; cd: number | null; harmonic: boolean | null; druidic: boolean; passive: boolean; kind: "feitico" | "contrato"; cost_step: number | null; restrictions: string; notes: string; status: PubStatus; sigil?: number | null;
+  healing_text: string; cd: number | null; harmonic: boolean | null; druidic: boolean; passive: boolean; kind: "feitico" | "contrato"; cost_step: number | null; restrictions: string; notes: string; status: PubStatus; sigil?: number | null; ritual?: string | null;
 };
 export type Blessing = { extra_fields?: ExtraField[]; tags?: import("./tags").Tag[]; range_text: string; duration_text: string; damage_text: string; healing_text: string;
   id: string; campaign_id: string | null; name: string; grp: string; is_extra: boolean; description: string; effect: string;

@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Msg, newKey, useRpc } from "./client";
+import { PartDamage } from "./BodyDamage";
+import type { PartId } from "@/domain/body";
 import type { Sheet, Spell } from "@/lib/types";
 
 export type CombatSpells = { spells: Spell[]; deck: boolean };
@@ -8,6 +10,7 @@ export type CombatSpells = { spells: Spell[]; deck: boolean };
 /** Dano, cura, Mana e feitiços de um participante sem abrir a ficha. Uma linha para os números; os feitiços abrem sob demanda. */
 export function QuickActions({ sheet, data }: { sheet: Sheet; data?: CombatSpells }) {
   const { run, busy, msg, setMsg } = useRpc();
+  const [part, setPart] = useState<PartId>("tronco");
   const [n, setN] = useState(""); const [panel, setPanel] = useState<"" | "feitico" | "mais">("");
   const [spellId, setSpellId] = useState(""); const [roll, setRoll] = useState(""); const [inv, setInv] = useState("");
   const v = Number(n); const okN = n !== "" && Number.isInteger(v) && v > 0;
@@ -15,7 +18,6 @@ export function QuickActions({ sheet, data }: { sheet: Sheet; data?: CombatSpell
   const spell = data?.spells.find((s) => s.id === spellId);
   const rollN = Number(roll); const okRoll = Number.isInteger(rollN) && rollN >= 1 && rollN <= (data?.deck ? 6 : 20);
   const done = (r: { ok: boolean }, text: string) => { if (r.ok) { setN(""); setMsg({ kind: "ok", text }); } };
-  const damage = async () => done(await run("apply_damage", { p_character: sheet.id, p_amount: v, p_key: newKey(), p_kind: "fisico", p_override: true }), `−${v} de Vida`);
   const heal = async () => done(await run("heal", { p_character: sheet.id, p_amount: v, p_key: newKey() }), `+${v} de Vida`);
   const spend = async () => done(await run("set_resources", { p_character: sheet.id, p_mana: Math.max(0, (sheet.mana_current ?? 0) - v), p_reason: "Gasto em combate" }), `−${v} de Mana`);
   const restore = async () => done(await run("restore_mana", { p_character: sheet.id, p_amount: v, p_key: newKey() }), `+${v} de Mana`);
@@ -27,10 +29,9 @@ export function QuickActions({ sheet, data }: { sheet: Sheet; data?: CombatSpell
   if (dead) return null;
   return (
     <div className="mt-2 space-y-2">
+      <PartDamage sheet={sheet} part={part} setPart={setPart} />
       <div className="flex flex-wrap items-center gap-1">
-        <input aria-label={`Valor para ${sheet.name}`} className="input w-16 !py-1" inputMode="numeric" placeholder="0" value={n} onChange={(e) => setN(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && okN && !busy) void damage(); }} />
-        <button className="btn btn-sm btn-danger" disabled={busy || !okN} onClick={damage}>Dano</button>
+        <input aria-label={`Valor para ${sheet.name}`} className="input w-16 !py-1" inputMode="numeric" placeholder="0" value={n} onChange={(e) => setN(e.target.value)} />
         <button className="btn btn-sm" disabled={busy || !okN} onClick={heal}>Cura</button>
         <button className="btn btn-sm" disabled={busy || !okN || sheet.mana_current === null} onClick={spend}>− Mana</button>
         <button className="btn btn-sm" disabled={busy || !okN || sheet.mana_current === null} onClick={restore}>+ Mana</button>

@@ -1,6 +1,7 @@
+import { BodyStatus } from "@/components/BodyFigure";
 import Link from "next/link";
 import { campaignContext } from "@/lib/data";
-import { Card, Empty, StatusBadge, Bar } from "@/components/ui";
+import { Card, Empty, StatusBadge} from "@/components/ui";
 import { CreateNpcForm, CreateSheetForm } from "@/components/CampaignForms";
 import type { Creature, Race, Sheet, Variant } from "@/lib/types";
 import { visibleSheets } from "@/lib/preview";
@@ -63,7 +64,7 @@ function SheetGrid({ sheets, campaignId, gm }: { sheets: Sheet[]; campaignId: st
           <StatusBadge status={x.status} />
         </div>
         <p className="mb-2 text-xs text-parch-500">Nível {x.level} · {x.race_slug}{x.variant_slug ? ` (${x.variant_slug})` : ""}{x.kind === "mestre" ? (x.player_template ? " · reservada p/ jogador" : " · NPC privado") : ""}</p>
-        <div className="space-y-2"><Bar label="Vida" current={x.hp_current} max={x.max_hp} tone="hp" /><Bar label="Mana" current={x.mana_current} max={x.max_mana} tone="mana" /></div>
+        <BodyStatus sheet={x} className="h-32" />
         {x.status === "pendente" && !gm && <p className="mt-2 text-xs text-amber-300">Aguardando revisão do Mestre antes de poder ser usada.</p>}
       </li>))}</ul>
   );

@@ -1,6 +1,5 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { Bar } from "./ui";
 import { Msg, useRpc } from "./client";
 import type { Sheet } from "@/lib/types";
 
@@ -33,18 +32,19 @@ function parse(raw: string, min: number, max: number, what: string, setMsg: (m: 
   return n;
 }
 
-/** Barra de Vida ou Mana (ou a barra única do Forjado) com o valor atual editável pelo Mestre. */
-export function EditableBar({ sheet, which, label, gm }: { sheet: Sheet; which: "hp" | "mana"; label: string; gm: boolean }) {
+/** Valor atual de Vida ou Mana, editável pelo Mestre no próprio lugar. */
+export function EditableResource({ sheet, which, gm }: { sheet: Sheet; which: "hp" | "mana"; gm: boolean }) {
   const { run, msg, setMsg } = useRpc();
   const current = which === "hp" ? sheet.hp_current : sheet.mana_current; const max = which === "hp" ? sheet.max_hp : sheet.max_mana;
+  const label = which === "hp" ? "Vida" : "Mana";
+  if (current === null || max === null) return <>—</>;
   return (
-    <div>
-      <Bar label={label} current={current} max={max} tone={which}
-        currentSlot={current !== null && max !== null ? <Inline editable={gm} label={label} initial={String(current)} display={current}
-          onCommit={async (raw) => { const n = parse(raw, 0, max, label, setMsg); if (n === null) return false;
-            return (await run("set_resources", which === "hp" ? { p_character: sheet.id, p_hp: n, p_reason: REASON } : { p_character: sheet.id, p_mana: n, p_reason: REASON }, `${label} atualizada.`)).ok; }} /> : undefined} />
+    <span>
+      <Inline editable={gm} label={label} initial={String(current)} display={current}
+        onCommit={async (raw) => { const n = parse(raw, 0, max, label, setMsg); if (n === null) return false;
+          return (await run("set_resources", which === "hp" ? { p_character: sheet.id, p_hp: n, p_reason: REASON } : { p_character: sheet.id, p_mana: n, p_reason: REASON }, `${label} atualizada.`)).ok; }} />
       <Msg m={msg} />
-    </div>
+    </span>
   );
 }
 

@@ -293,3 +293,12 @@ Nível 0 (os Arcanos) não tem limite de slots de feitiço nem de itens arcanos 
 A Justiça (migração 0093): um único ajuste por conjuração; Mana x dano (metade ou dobro), alcance/área/duração x dano (maior tira 1 para 1; menor devolve metade, máx. x1,5) e dano dividido entre alvos. Mana x duração ficou de fora até o rework da Estrela.
 
 A Estrela (migração 0098): transfere Mana ou Vida entre aliados a 10 m, 20 por turno, 25% se perde. Sem outros limites (decisão do Mestre; o teto de 20% da Vida do receptor saiu). Sem automação. A Justiça (texto final na 0103): Mana x dano ou duração na mesma proporção; alcance/área x dano inversa (+10% alcance = -10% dano; -10% alcance = +5% dano), sem tetos.
+
+## Ferimentos por parte, corpo e rituais (2026-12-29, migrações 0113 a 0115)
+- Cada feitiço tem símbolo (spells.sigil: 4 pontos, 6 retas; as diagonais indicam a família) e ritual de aprendizado (spells.ritual).
+- Regra "Ferimentos e Sangramento" (rule_topics sistema-de-sangramento; domain/body.ts): cabeça 50%, tronco 100%, braço 30%,
+  perna 40%, mão e pé 15% da Vida máxima. O Google Doc ainda não traz.
+- characters.body guarda o dano por parte (part_damage); curar a Vida recupera as partes (trigger heal_parts); decepado não volta.
+- Colheita Sombria: characters.corpse (corpse_set). Dano vai para o cadáver; a abóbora (cabeça) só sente mágico, que tira a Vida;
+  tronco zerado desconecta.
+- A ficha mostra um boneco (BodyFigure): vermelho = Vida, anel azul = Mana.

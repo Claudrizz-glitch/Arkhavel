@@ -45,6 +45,7 @@ function SpellBody({ s }: { s: Spell }) {
       <p className="whitespace-pre-line text-sm text-parch-300">{s.description}</p>
       <ExtraFields fields={s.extra_fields} />
       {s.restrictions && <p className="mt-2 text-xs text-parch-500"><b className="text-gold-300">Requisitos:</b> {s.restrictions}</p>}
+      {typeof s.ritual === "string" && s.ritual && <p className="mt-1 text-xs text-parch-500"><b className="text-gold-300">Ritual de aprendizado:</b> {s.ritual}</p>}
       </div>
     </div>
   );

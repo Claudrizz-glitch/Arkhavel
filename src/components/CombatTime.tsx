@@ -1,8 +1,9 @@
 "use client";
+import { BodyStatus } from "./BodyFigure";
 import { useMemo, useState } from "react";
 import { Msg, newKey, useRpc } from "./client";
 import { Modal } from "./edit/Modal";
-import { Bar } from "./ui";
+import {} from "./ui";
 import { QuickActions, type CombatSpells } from "./CombatQuick";
 import type { Encounter, Participant, Sheet } from "@/lib/types";
 
@@ -190,7 +191,7 @@ export function EncounterBoard({ encounter, parts, gm, sheets = [], spellsBy = {
                     </>}
                   </div>)}
               </div>
-              {gm && p.sheet && <div className="mt-1 grid gap-2 sm:grid-cols-2"><Bar label="Vida" current={p.sheet.hp_current} max={p.sheet.max_hp} tone="hp" /><Bar label="Mana" current={p.sheet.mana_current} max={p.sheet.max_mana} tone="mana" /></div>}
+              {gm && p.sheet && <div className="mt-1"><BodyStatus sheet={p.sheet} className="h-28" /></div>}
               {gm && active && p.sheet && <QuickActions sheet={p.sheet} data={spellsBy[p.character_id]} />}
               {gm && p.sheet?.special_combat_notes && <details className="mt-1 text-xs text-parch-500"><summary className="cursor-pointer text-gold-300">Ataques e brecha</summary><p className="mt-1 whitespace-pre-line">{p.sheet.special_combat_notes}</p></details>}
               {gm && tools === p.id && p.sheet?.kind === "mestre" && <p className="mt-1 text-xs text-parch-500">{p.revealed ? "Visível aos jogadores (só o nome)" : "Oculto dos jogadores"}</p>}

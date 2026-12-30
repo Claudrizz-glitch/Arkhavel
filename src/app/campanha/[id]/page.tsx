@@ -1,5 +1,6 @@
+import { BodyStatus } from "@/components/BodyFigure";
 import { campaignContext } from "@/lib/data";
-import { Card, Empty, Bar, StatusBadge } from "@/components/ui";
+import { Card, Empty, StatusBadge } from "@/components/ui";
 import { CampaignCards, CampaignInfoButton, type CampaignCard } from "@/components/CampaignEdit";
 import { Markdown } from "@/components/Markdown";
 import { CampaignCombat } from "@/components/CampaignCombat";
@@ -56,7 +57,7 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
                     <p className="text-xs text-parch-500">Nível {s.level} · {s.race_slug}{s.kind === "mestre" ? " · NPC (privado)" : ""}</p>
                   </div>
                 </div>
-                <div className="space-y-2"><Bar label="Vida" current={s.hp_current} max={s.max_hp} tone="hp" /><Bar label="Mana" current={s.mana_current} max={s.max_mana} tone="mana" /></div>
+                <BodyStatus sheet={s} className="h-32" />
               </li>))}</ul>)}
           </Card>))}
         {gm && active.length === 0 && <Card title="Personagens em jogo"><Empty>Nenhum personagem ativo no momento.</Empty></Card>}
