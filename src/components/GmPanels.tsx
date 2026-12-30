@@ -44,22 +44,6 @@ export function StatusPanel({ sheet }: { sheet: Sheet }) {
   );
 }
 
-/* ---------- conceder XP ---------- */
-export function XpPanel({ sheet }: { sheet: Sheet }) {
-  const { run, busy, msg, setMsg } = useRpc();
-  const [xp, setXp] = useState("");
-  return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-end gap-2">
-        <div><label className="label" htmlFor="xp">Conceder XP</label><input id="xp" className="input w-28" inputMode="numeric" value={xp} onChange={(e) => setXp(e.target.value)} /></div>
-        <button className="btn" disabled={busy || xp === ""} onClick={async () => { const r = await run("add_xp", { p_char: sheet.id, p_amount: Number(xp), p_source: "Concessão do Mestre", p_key: newKey() }); if (r.ok) { setXp(""); setMsg({ kind: "ok", text: r.data.level_up ? `XP concedido — subiu para o nível ${r.data.level}!` : `XP concedido (${r.data.xp}${r.data.xp_required ? "/" + r.data.xp_required : ""}).` }); } }}>Conceder</button>
-      </div>
-      <p className="text-xs text-parch-500">O nível sobe sozinho ao atingir o XP necessário. Para corrigir o XP atual, clique nele no topo da ficha.</p>
-      <Msg m={msg} />
-    </div>
-  );
-}
-
 /* ---------- seletor genérico de catálogo ---------- */
 function Picker({ items, label, onPick, busy, extra }: { items: { id: string; name: string; sub?: string }[]; label: string; onPick: (id: string) => void; busy: boolean; extra?: React.ReactNode }) {
   const [q, setQ] = useState(""); const [sel, setSel] = useState("");

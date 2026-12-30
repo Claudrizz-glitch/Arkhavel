@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { Msg, useRpc } from "./client";
+import { Msg, newKey, useRpc } from "./client";
 import type { Sheet } from "@/lib/types";
 
 const REASON = "Edição direta na ficha";
@@ -74,13 +74,27 @@ export function EditableLevel({ sheet, gm }: { sheet: Sheet; gm: boolean }) {
 }
 
 export function EditableXp({ sheet, gm, needed }: { sheet: Sheet; gm: boolean; needed: number | null }) {
-  const { run, msg, setMsg } = useRpc();
+  const { run, busy, msg, setMsg } = useRpc();
+  const [add, setAdd] = useState("");
+  // somar (diferente de corrigir no ✎) passa pela regra de evolução: o nível sobe sozinho
+  async function grant() {
+    const n = parse(add, 1, 1_000_000, "XP", setMsg); if (n === null) return;
+    const r = await run("add_xp", { p_char: sheet.id, p_amount: n, p_source: "Concessão do Mestre", p_key: newKey() });
+    if (r.ok) { setAdd(""); setMsg({ kind: "ok", text: r.data.level_up ? `Subiu para o nível ${r.data.level}!` : `+${n} XP.` }); }
+  }
   return (
     <span>
       <Inline editable={gm} label="XP" initial={String(sheet.xp)} display={<span className="tabular-nums">{needed === null ? sheet.xp : `${sheet.xp} / ${needed}`}</span>}
         onCommit={async (raw) => { const n = parse(raw, 0, 1_000_000, "XP", setMsg); if (n === null) return false;
           return (await run("set_xp", { p_char: sheet.id, p_xp: n, p_reason: REASON }, "XP atualizado.")).ok; }} />
-      <Msg m={msg} />
+      {gm && (
+        <span className="mt-1 flex items-center gap-1 text-sm font-normal">
+          <input aria-label="XP a somar" className="input !w-20 !py-0.5" inputMode="numeric" placeholder="+ XP" value={add} onChange={(e) => setAdd(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && add && !busy) void grant(); }} />
+          <button type="button" className="btn btn-sm" disabled={busy || add === ""} onClick={() => void grant()}>Somar</button>
+        </span>
+      )}
+      <span className="block text-sm font-normal"><Msg m={msg} /></span>
     </span>
   );
 }
