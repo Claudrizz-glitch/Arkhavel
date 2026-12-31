@@ -4,10 +4,10 @@ import { ExtraFields } from "./edit/ExtraFields";
 import type { Spell } from "@/lib/types";
 
 /** O corpo do card de um feitiço: o mesmo no Arcanismo e na ficha. */
-export function SpellBody({ s }: { s: Spell }) {
+export function SpellBody({ s, symbol = true }: { s: Spell; symbol?: boolean }) {
   return (
     <div className="flex items-start gap-3">
-      <Sigil code={s.sigil} name={s.name} />
+      {symbol && <Sigil code={s.sigil} name={s.name} />}
       <div className="min-w-0 flex-1">
         <p className="mb-2 flex flex-wrap gap-2 text-xs">
           <SpellTags s={s} />

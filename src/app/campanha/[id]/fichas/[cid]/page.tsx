@@ -57,10 +57,11 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
   const spellIds = ((cs ?? []) as CharSpell[]).map((x) => x.spell_id);
   const blessIds = ((cb ?? []) as CharBlessing[]).map((x) => x.blessing_id);
   const itemIds = ((ci ?? []) as CharItem[]).map((x) => x.item_id);
-  const [{ data: sp }, { data: bl }, { data: it }] = await Promise.all([
+  const [{ data: sp }, { data: bl }, { data: it }, { data: forms }] = await Promise.all([
     spellIds.length ? sb.from("spells").select("*").in("id", spellIds) : Promise.resolve({ data: [] }),
     blessIds.length ? sb.from("blessings").select("*").in("id", blessIds) : Promise.resolve({ data: [] }),
     itemIds.length ? sb.from("items").select("*").in("id", itemIds) : Promise.resolve({ data: [] }),
+    spellIds.length ? sb.from("spells").select("*").in("parent_id", spellIds).eq("status", "published").order("name") : Promise.resolve({ data: [] }),
   ]);
   const spellRows = (cs ?? []) as CharSpell[];
   const ownedSpells = ((sp ?? []) as Spell[]).map((s) => { const row = spellRows.find((x) => x.spell_id === s.id); return { ...s, granted_at: "", slotted: row?.slotted ?? false, note: row?.note ?? "" }; }) as OwnedSpell[];
@@ -156,7 +157,7 @@ export default async function FichaPage({ params }: { params: Promise<{ id: stri
       <Masonry maxCols={2} items={[
         { key: "retrato", node: <Card title="Retrato"><SheetPortrait sheet={sheet} gm={gm} canEdit={gm || canEditText}><SheetTextCard sheet={sheet} field="description" gm={gm} canEdit={gm || canEditText} bare /></SheetPortrait></Card> },
         ...(!gm && hasBar && bleedings.some((b) => b.active) ? [{ key: "sangrando", node: <Card title="Sangramentos ativos"><ul className="text-sm">{bleedings.filter((b) => b.active).map((b) => <li key={b.id}>{b.kind === "queimadura" ? `Queimadura — ${b.flat_damage} por turno${b.turns_left ? ` (${b.turns_left} turno(s) restantes)` : " (até ser tratada)"}` : b.kind === "privacao" ? "Privação de mana (5%/turno)" : `Grau ${b.grade}${b.rate_percent ? ` — ${b.rate_percent}%/turno` : " — morte iminente"}`}</li>)}</ul></Card> }] : []),
-        { key: "feiticos", node: <Card title="Arcanismo"><SpellsSection sheet={sheet} owned={ownedSpells} catalog={spellCat} gm={gm} race={ctx} justice={ownedBless.some((b) => b.name === "A Justiça")} deck={ownedItems.some((x) => x.item.properties?.mechanic === "baralho_arcano")} /></Card> },
+        { key: "feiticos", node: <Card title="Arcanismo"><SpellsSection sheet={sheet} owned={ownedSpells} catalog={spellCat} forms={(forms ?? []) as Spell[]} gm={gm} race={ctx} justice={ownedBless.some((b) => b.name === "A Justiça")} deck={ownedItems.some((x) => x.item.properties?.mechanic === "baralho_arcano")} /></Card> },
         { key: "bencaos", node: <Card title="Bênçãos"><BlessingsSection sheet={sheet} owned={ownedBless} catalog={blessCat} gm={gm} rights={rights} groupNames={groupTitles(gn)} /></Card> },
         { key: "itens", node: <Card title="Equipamentos e itens"><ItemsSection sheet={sheet} owned={ownedItems} catalog={itemCat} gm={gm} targets={targets} turnSeconds={campaign.turn_seconds} turn={campaign.current_turn} turnBase={sessionStart} blessings={blessCat.map((b) => b.name)} /></Card> },
         ...(gm || pets.length ? [{ key: "pets", node: <Card title="Pets"><Pets characterId={sheet.id} pets={pets} options={((an ?? []) as PetOption[]).filter((o) => o.category === "profano" || o.base_hp !== null)} gm={gm} /></Card> }] : []),

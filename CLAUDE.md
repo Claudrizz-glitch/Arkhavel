@@ -307,6 +307,8 @@ A Estrela (migração 0098): transfere Mana ou Vida entre aliados a 10 m, 20 por
   cabeça e tronco 25/50/75/100/150/200% = graus 2, 3, 5, 6, 7, 8.
   O boneco é o traço do próprio Homem Vitruviano (public/img/vitruvio.webp, sem virilha, colorido por máscara): a cor das linhas é a Vida e o
   círculo é a Mana. O Mestre quer traço fino como o original, não redesenho. Dados da ficha em quadrinhos (Stat).
+- Manifestações (spells.parent_id, migração 0120): Chamado faz parte de Lealdade: mesmo card e símbolo, um slot só; a ficha que tem
+  Lealdade pode usar o Chamado.
 - Colheita Sombria (Barbosa, migração 0119): a Vida está só na abóbora (registrar apenas dano mágico); do tronco para baixo o dano é desgaste do
   corpo (próprio ou cadáver), sem tirar Vida nem sangrar. Os cards de feitiço da ficha usam o mesmo SpellBody do Arcanismo.
 - Todo dano numa parte sangra, por fora ou por dentro (decisão do Mestre; sem opção de corte). Golpe com o dobro da parte decepa/destrói.

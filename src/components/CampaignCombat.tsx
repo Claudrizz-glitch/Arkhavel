@@ -34,14 +34,14 @@ export async function CampaignCombat({ campaignId }: { campaignId: string }) {
     const links = ((cs ?? []) as { character_id: string; spell_id: string; slotted: boolean; note: string }[]);
     const items = (ci ?? []) as { character_id: string; item_id: string }[];
     const [{ data: sp }, { data: deck }] = await Promise.all([
-      links.length ? sb.from("spells").select("*").in("id", links.map((l) => l.spell_id)).order("name") : Promise.resolve({ data: [] }),
+      links.length ? sb.from("spells").select("*").or(["id", "parent_id"].map((c) => `${c}.in.(${links.map((l) => l.spell_id).join(",")})`).join(",")).order("name") : Promise.resolve({ data: [] }),
       items.length ? sb.from("items").select("id").in("id", items.map((i) => i.item_id)).eq("properties->>mechanic", "baralho_arcano") : Promise.resolve({ data: [] }),
     ]);
     const decks = new Set(((deck ?? []) as { id: string }[]).map((d) => d.id));
     const castable = ((sp ?? []) as Spell[]).filter((s) => !s.passive && s.kind !== "contrato" && (s.mana_cost !== null || s.cost_step));
     for (const id of ids) spellsBy[id] = {
       // Só o que está em slot (ou não ocupa slot); com A Justiça, todo o arsenal (por +50% de Mana fora do slot).
-      spells: castable.filter((s) => links.some((l) => l.character_id === id && l.spell_id === s.id && (justice.has(id) || l.slotted || spellExempt(s, l.note)))),
+      spells: castable.filter((s) => links.some((l) => l.character_id === id && l.spell_id === (s.parent_id ?? s.id) && (justice.has(id) || l.slotted || spellExempt(s, l.note)))),
       deck: items.some((i) => i.character_id === id && decks.has(i.item_id)),
     };
   }

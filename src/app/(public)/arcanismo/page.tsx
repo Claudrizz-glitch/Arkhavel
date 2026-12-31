@@ -43,13 +43,16 @@ export default async function Arcanismo() {
   const layout = tagLayout((defRows ?? []) as TagDef[], TYPES);
   const inFamily = (s: Spell) => s.kind !== "contrato" && !!FAMILIES[s.category];
 
-  const singles: (FilterEntry & { name: string })[] = all.filter((s) => !inFamily(s)).map((s) => {
+  const singles: (FilterEntry & { name: string })[] = all.filter((s) => !inFamily(s) && !s.parent_id).map((s) => {
+    const forms = all.filter((f) => f.parent_id === s.id);
     const t = typeOf(s); const race = s.kind === "contrato" && s.name === "Forjar" ? (forged as Race | null) : null;
     return {
-      id: s.id, name: s.name, section: layout.sectionOf(t, s.tags), facets: { tipo: [...layout.facet(t, s.tags), ...HARM(s)] }, text: `${s.name} ${race?.name ?? ""}`,
+      id: s.id, name: s.name, section: layout.sectionOf(t, s.tags), facets: { tipo: [...layout.facet(t, s.tags), ...HARM(s)] }, text: `${s.name} ${forms.map((f) => f.name).join(" ")} ${race?.name ?? ""}`,
       node: (
         <div id={race ? "forjar" : undefined} className="scroll-mt-4">
-          <Card title={s.name} actions={<ItemControls kind="feiticos" id={s.id} name={s.name} />}><SpellBody s={s} />{race && <ForgedSpec race={race} rows={(rows ?? []) as ProgRow[]} />}</Card>
+          <Card title={s.name} actions={<ItemControls kind="feiticos" id={s.id} name={s.name} />}><SpellBody s={s} />{forms.map((f) => (
+            <div key={f.id} className="mt-3 rounded-md border border-ink-600 p-3"><div className="mb-1 flex items-start justify-between gap-2"><h3 className="text-base">{f.name}</h3><ItemControls kind="feiticos" id={f.id} name={f.name} /></div><SpellBody s={f} symbol={false} /></div>
+          ))}{race && <ForgedSpec race={race} rows={(rows ?? []) as ProgRow[]} />}</Card>
         </div>
       ),
     };

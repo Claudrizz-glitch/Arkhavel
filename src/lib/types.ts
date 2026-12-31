@@ -25,6 +25,7 @@ export type Spell = { extra_fields?: ExtraField[]; tags?: import("./tags").Tag[]
   id: string; campaign_id: string | null; name: string; category: string; description: string; effect: string;
   mana_cost: number | null; mana_cost_note: string; range_text: string; duration_text: string; damage_text: string;
   healing_text: string; cd: number | null; harmonic: boolean | null; druidic: boolean; passive: boolean; kind: "feitico" | "contrato"; cost_step: number | null; restrictions: string; notes: string; status: PubStatus; sigil?: number | null; ritual?: string | null;
+  /** Manifestação de outro feitiço: vem junto com ele. */ parent_id?: string | null;
 };
 export type Blessing = { extra_fields?: ExtraField[]; tags?: import("./tags").Tag[]; range_text: string; duration_text: string; damage_text: string; healing_text: string;
   id: string; campaign_id: string | null; name: string; grp: string; is_extra: boolean; description: string; effect: string;
