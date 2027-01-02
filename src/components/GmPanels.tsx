@@ -12,6 +12,8 @@ import { ACTION_LABEL } from "@/lib/format";
 import { featCost } from "@/domain/feats";
 import { spellBlock } from "@/domain/eligibility";
 import { spellSlots, swapCd, swapRecoil, spellExempt, arcaneSlots, carryCapacity, loadKg } from "@/domain/slots";
+import { looseKg } from "@/lib/mochila";
+import { LooseItems } from "./LooseItems";
 import type { Blessing, CharBlessing, CharContract, CharItem, CharModifier, Item, LogRow, Sheet, SheetStatus, Spell } from "@/lib/types";
 
 const REVERSIBLE = ["usar_feitico", "dano", "cura", "restaurar_mana"];
@@ -230,19 +232,20 @@ function GmItemEdit({ o }: { o: OwnedItem }) {
   );
 }
 
-export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeconds = 6, turn = 0, turnBase = 0, blessings = [] }: { sheet: Sheet; owned: OwnedItem[]; catalog: Item[]; gm: boolean; targets?: { id: string; name: string; level: number }[]; turnSeconds?: number; turn?: number; turnBase?: number; blessings?: string[] }) {
+export function ItemsSection({ sheet, owned, catalog, gm, canEdit = false, targets = [], turnSeconds = 6, turn = 0, turnBase = 0, blessings = [] }: { sheet: Sheet; owned: OwnedItem[]; catalog: Item[]; gm: boolean; canEdit?: boolean; targets?: { id: string; name: string; level: number }[]; turnSeconds?: number; turn?: number; turnBase?: number; blessings?: string[] }) {
   const { run, busy, msg } = useRpc(); const [qty, setQty] = useState("1");
   const effRace = sheet.progression_slug === "druida_puro" ? "druida_puro" : sheet.race_slug;
-  const cap = carryCapacity(effRace, sheet.level); const load = Math.round((loadKg(owned) + Number(sheet.backpack_kg ?? 0)) * 10) / 10;
+  const cap = carryCapacity(effRace, sheet.level); const load = Math.round((loadKg(owned) + looseKg(sheet.loose_items)) * 10) / 10;
   const arcN = owned.filter((o) => o.item.kind === "arcano").length; const arcMax = arcaneSlots(sheet.level);
   return (
     <div className="space-y-3">
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <span>Itens arcanos: <b className={arcN > arcMax ? "text-red-300" : "text-gold-300"}>{arcN} / {Number.isFinite(arcMax) ? arcMax : "sem limite"}</b></span>
         {cap !== null && <span>Carga: <b className={load > cap ? "text-red-300" : "text-gold-300"}>{String(load).replace(".", ",")} / {cap} kg</b>{load > cap && <span className="badge ml-2 border-wine-400 text-red-300">sobrecarregado</span>}</span>}
-        <span className="text-xs text-parch-500">Mãos: 2 (arma ou escudo) · armadura: 1 · carga = itens + mochila livre; máximo de Força de Massa × 5 kg · implantados contam como arcanos.</span>
+        <span className="text-xs text-parch-500">Mãos: 2 (arma ou escudo) · armadura: 1 · carga = tudo o que está na mochila; máximo de Força de Massa × 5 kg · implantados contam como arcanos.</span>
       </p>
-      {owned.length === 0 ? <p className="text-sm text-parch-500">Nenhum item concedido pelo Mestre.</p> : (
+      {owned.length === 0 && !(sheet.loose_items ?? []).length && <p className="text-sm text-parch-500">Mochila vazia.</p>}
+      {owned.length > 0 && (
         <ul className="space-y-2">{owned.map((o) => (
           <li key={o.id} className="flex flex-wrap items-start justify-between gap-2 rounded-md border border-ink-600 p-3">
             <div><b className="text-gold-300">{o.item.name}</b> <span className="text-xs text-parch-500">×{o.quantity} · {o.item.kind}{Number(o.item.properties?.weight_kg) ? ` · ${String(Number(o.item.properties?.weight_kg)).replace(".", ",")} kg` : ""}</span>{o.equipped && <span className="badge ml-2 border-emerald-500 text-emerald-300">● equipado</span>}
@@ -266,7 +269,8 @@ export function ItemsSection({ sheet, owned, catalog, gm, targets = [], turnSeco
               {!o.item.properties?.mechanic && <button className="btn btn-sm" disabled={busy} onClick={() => run("set_equipped", { p_char_item: o.id, p_equipped: !o.equipped })}>{o.equipped ? "Desequipar" : "Equipar"}</button>}
               <button className="btn btn-sm" disabled={busy} onClick={async () => { if (window.confirm(PERMANENT.includes(String(o.item.properties?.mechanic)) ? `“${o.item.name}” é permanente pelas regras (para o jogador). Remover mesmo assim (apaga contadores e estado)?` : `Remover “${o.item.name}” da ficha?`)) await run("revoke_item", { p_char_item: o.id }, "Item removido."); }}>Remover</button></div>}
           </li>))}</ul>)}
-      {gm && <Picker label="Conceder item" busy={busy} items={catalog.map((i) => ({ id: i.id, name: i.name, sub: i.kind }))}
+      <LooseItems characterId={sheet.id} items={sheet.loose_items ?? []} gm={gm} canEdit={gm || canEdit} />
+      {gm && <Picker label="Adicionar item catalogado" busy={busy} items={catalog.map((i) => ({ id: i.id, name: i.name, sub: i.kind }))}
         extra={<div><label className="label" htmlFor="qty">Quantidade</label><input id="qty" className="input w-24" type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} /></div>}
         onPick={async (id) => { const it = catalog.find((c) => c.id === id); const over = it?.kind === "arcano" && arcN >= arcMax && !owned.some((o) => o.item.id === id); if (over && !window.confirm(`Esta ficha já tem ${arcN} de ${arcMax} itens arcanos (implantados contam). Conceder mesmo assim?`)) return; await run("grant_item", { p_char: sheet.id, p_item: id, p_qty: Number(qty) || 1, p_note: "", ...(over ? { p_override: true } : {}) }, "Item concedido."); }} />}
       <Msg m={msg} />

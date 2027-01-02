@@ -4,11 +4,11 @@ import { Msg, useRpc } from "./client";
 import { formatMoney, MONEY_UNITS, type Money } from "@/lib/money";
 
 /** Uma linha de caixa. Só o Mestre edita; sem dinheiro, o jogador não vê nada. */
-export function Wallet({ campaignId, characterId, label, money, gm }: { campaignId: string; characterId?: string; label: string; money?: Money; gm: boolean }) {
+export function Wallet({ campaignId, characterId, label, money, gm, showEmpty = false }: { campaignId: string; characterId?: string; label: string; money?: Money; gm: boolean; showEmpty?: boolean }) {
   const [editing, setEditing] = useState(false);
   const { run, busy, msg } = useRpc();
   const text = formatMoney(money);
-  if (!gm && !text) return null;
+  if (!gm && !text && !showEmpty) return null;
   return (
     <div className="text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">

@@ -323,3 +323,8 @@ não vê nada. Sem compra no site (decisão do Mestre).
 campaign_cards.section: '' = Visão geral; 'comercio' = aba Comércio (/campanha/[id]/comercio). A Visão geral usa Masonry e mostra só o
 caixa comunitário (o pessoal fica na ficha) e o inventário comunitário, além de estado, fichas, convite e membros. O que veio de
 pelúcio fica com o dono do pelúcio, na mochila da ficha.
+
+## Mochila única (2027-01-02, migração 0123)
+A ficha tem um card só, "Mochila": caixa pessoal no topo, itens catalogados (peso automático) e itens soltos em characters.loose_items
+(loose_item: add/set/remove; Mestre ou dono; só o Mestre define o peso). O card de inventário em texto saiu; inventory_text ficou sem
+uso na tela (dados convertidos em itens soltos). backpack_kg não é mais usado.
