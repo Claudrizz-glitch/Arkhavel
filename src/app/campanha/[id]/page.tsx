@@ -12,6 +12,7 @@ import { visibleSheets } from "@/lib/preview";
 import { sheetGroups } from "@/lib/sheet-groups";
 import { Wallet } from "@/components/Wallet";
 import { formatMoney } from "@/lib/money";
+import { Masonry } from "@/components/Masonry";
 
 export default async function Visao({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -26,40 +27,26 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
   const active = sheets.filter((s) => s.status === "ativa");
   const pend = sheets.filter((s) => s.status === "pendente" && s.kind === "jogador");
   const { data: gaps } = gm ? await sb.from("rule_gaps").select("*").is("campaign_id", null).eq("status", "aberta") : { data: [] };
-  const { data: cd } = await sb.from("campaign_cards").select("*").eq("campaign_id", id).is("session_id", null).order("sort_order").order("created_at");
+  const { data: cd } = await sb.from("campaign_cards").select("*").eq("campaign_id", id).is("session_id", null).eq("section", "").order("sort_order").order("created_at");
   const cards = ((cd ?? []) as CampaignCard[]).filter((c) => gm || c.visible);
   return (
     <div className="space-y-4">
     <CampaignCombat campaignId={id} />
-    <div className="grid items-start gap-4 lg:grid-cols-3">
-      <div className="space-y-4 lg:col-span-2">
-        <Card title="Estado da campanha" actions={gm ? <CampaignInfoButton campaign={campaign} label="✎ Editar" /> : undefined}>
+    <Masonry maxCols={2} items={[
+      { key: "estado", node: <Card title="Estado da campanha" actions={gm ? <CampaignInfoButton campaign={campaign} label="✎ Editar" /> : undefined}>
           <div className="text-sm text-parch-300"><Markdown source={campaign.description || "Sem descrição."} /></div>
           {(() => { const fd = fictionalDate(campaign.current_turn, campaign.turn_seconds, campaign.calendar_config); return (<>
             <p className="mt-3 text-sm">Data de Arkhavel: <b className="text-gold-300">{dateLabel(fd)}</b> · {fd.time}</p>
             <p className="mt-1 text-sm text-parch-300">{eclipseLabel(fd)} · turno {sessionTurn}{sessionNumber ? ` da sessão ${sessionNumber}` : ""} (1 turno = {campaign.turn_seconds} s)</p></>); })()}
           <p className="mt-1 text-sm text-parch-300">Regeneração a cada {campaign.regen_interval_turns} turnos: {campaign.regen_hp} PV e {campaign.regen_mana} de Mana</p>
           <p className="mt-1 text-sm text-parch-300">Fichas por jogador: até {campaign.max_sheets_per_player} · Bênçãos comuns: até {campaign.max_common_blessings} · O nível sobe sozinho com 50 × nível de XP</p>
-        </Card>
-        {(() => {
-          const pcs = sheetGroups(active)[0].sheets;
-          if (!gm && !formatMoney(campaign.money) && !pcs.some((s) => formatMoney(s.money))) return null;
-          return (
-            <Card title="Caixas">
-              <div className="space-y-2">
-                <Wallet campaignId={id} label="Caixa comunitário" money={campaign.money} gm={gm} />
-                {pcs.map((s) => <Wallet key={s.id} campaignId={id} characterId={s.id} label={s.name} money={s.money} gm={gm} />)}
-              </div>
-            </Card>);
-        })()}
-        <CampaignCards campaignId={id} cards={cards} gm={gm} />
-        {gm && pend.length > 0 && (
-          <Card title={`Fichas aguardando aprovação (${pend.length})`}>
+        </Card> },
+      ...(gm || formatMoney(campaign.money) ? [{ key: "caixa", node: <Card title="Caixa comunitário"><Wallet campaignId={id} label="Saldo" money={campaign.money} gm={gm} /></Card> }] : []),
+      ...(gm || cards.length ? [{ key: "inventario", node: <div className="space-y-4"><CampaignCards campaignId={id} cards={cards} gm={gm} /></div> }] : []),
+      ...(gm && pend.length > 0 ? [{ key: "pendentes", node: <Card title={`Fichas aguardando aprovação (${pend.length})`}>
             <ul className="space-y-1">{pend.map((s) => <li key={s.id}><Link href={`/campanha/${id}/fichas/${s.id}`}>{s.name}</Link> <span className="text-xs text-parch-500">— {names.get(s.owner_id ?? "") ?? "jogador"}</span></li>)}</ul>
-          </Card>
-        )}
-        {(gm ? sheetGroups(active).filter((g) => g.sheets.length > 0) : [{ key: "meus", title: "Meus personagens ativos", sheets: active }]).map((g) => (
-          <Card key={g.key} title={gm ? `${g.title} (${g.sheets.length})` : g.title}>
+          </Card> }] : []),
+      ...(gm ? sheetGroups(active).filter((g) => g.sheets.length > 0) : [{ key: "meus", title: "Meus personagens ativos", sheets: active }]).map((g) => ({ key: g.key, node: <Card key={g.key} title={gm ? `${g.title} (${g.sheets.length})` : g.title}>
             {g.sheets.length === 0 ? <Empty>Nenhum personagem ativo no momento.</Empty> : (
               <ul className="grid gap-3 sm:grid-cols-2">{g.sheets.map((s) => (
               <li key={s.id} className="rounded-md border border-ink-600 p-3">
@@ -72,25 +59,20 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
                 </div>
                 <BodyStatus sheet={s} className="h-32 w-32" />
               </li>))}</ul>)}
-          </Card>))}
-        {gm && active.length === 0 && <Card title="Personagens em jogo"><Empty>Nenhum personagem ativo no momento.</Empty></Card>}
-        {gm && gaps && gaps.length > 0 && (
-          <Card title={`Regras incompletas (${gaps.length})`}>
+          </Card> })),
+      ...(gm && active.length === 0 ? [{ key: "vazio", node: <Card title="Personagens em jogo"><Empty>Nenhum personagem ativo no momento.</Empty></Card> }] : []),
+      ...(gm && gaps && gaps.length > 0 ? [{ key: "lacunas", node: <Card title={`Regras incompletas (${gaps.length})`}>
             <p className="mb-2 text-xs text-parch-500">Lacunas do documento oficial — nenhum valor foi inventado para elas.</p>
             <ul className="space-y-2 text-sm">{gaps.map((g: { id: string; topic: string; description: string }) => <li key={g.id}><b className="text-gold-300">{g.topic}.</b> {g.description}</li>)}</ul>
-          </Card>
-        )}
-      </div>
-      <div className="space-y-4">
-        {gm && <Card title="Convite"><p className="text-sm text-parch-300">Envie este código aos jogadores:</p><p className="mt-2 select-all rounded bg-ink-900 p-2 text-center font-mono text-lg tracking-widest text-gold-300">{campaign.invite_code}</p></Card>}
-        <Card title={`Membros (${members.length})`}>
+          </Card> }] : []),
+      ...(gm ? [{ key: "convite", node: <Card title="Convite"><p className="text-sm text-parch-300">Envie este código aos jogadores:</p><p className="mt-2 select-all rounded bg-ink-900 p-2 text-center font-mono text-lg tracking-widest text-gold-300">{campaign.invite_code}</p></Card> }] : []),
+      { key: "membros", node: <Card title={`Membros (${members.length})`}>
           <ul className="space-y-1 text-sm">{members.map((m) => <li key={m.user_id} className="flex items-center justify-between gap-2"><span>{names.get(m.user_id) ?? "—"}{m.user_id === user.id ? " (você)" : ""}</span>
             <span className="flex items-center gap-2"><span className="badge border-ink-600">{m.role === "mestre" ? "Mestre" : "Jogador"}</span>
               {gm && m.role !== "mestre" && <RpcButton fn="remove_member" args={{ p_campaign: id, p_user: m.user_id }} label="Remover" className="btn btn-sm btn-danger" ok="Jogador removido."
                 confirm={`Remover ${names.get(m.user_id) ?? "este jogador"} da campanha? As fichas dele voltam para você como fichas reservadas. Ele pode entrar de novo com o código de convite.`} />}</span></li>)}</ul>
-        </Card>
-      </div>
-    </div>
+        </Card> },
+    ]} />
     </div>
   );
 }

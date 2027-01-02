@@ -28,8 +28,8 @@ export default async function CampaignLayout({ children, params }: { children: R
   const fd = fictionalDate(campaign.current_turn, campaign.turn_seconds, campaign.calendar_config);
   const cal = configFromJson(campaign.calendar_config as Record<string, any> | null);
   const links = gm
-    ? [["", "Visão geral"], ["/fichas", "Fichas"], ["/diario", "Diário"]]
-    : [["", "Visão geral"], ["/fichas", "Minhas fichas"], ["/diario", "Diário"]];
+    ? [["", "Visão geral"], ["/fichas", "Fichas"], ["/comercio", "Comércio"], ["/diario", "Diário"]]
+    : [["", "Visão geral"], ["/fichas", "Minhas fichas"], ["/comercio", "Comércio"], ["/diario", "Diário"]];
   return (
     <>
       <SiteHeader />

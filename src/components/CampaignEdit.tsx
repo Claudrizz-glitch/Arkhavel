@@ -7,6 +7,7 @@ import { previewing } from "@/lib/preview";
 import { Msg, useRpc } from "./client";
 import { Modal } from "./edit/Modal";
 import { Markdown } from "./Markdown";
+import { Masonry } from "./Masonry";
 import { Card } from "./ui";
 import type { Campaign } from "@/lib/types";
 
@@ -144,9 +145,9 @@ export function SessionControls({ session, base }: { session: { id: string; numb
 }
 
 /* ---------- cards da campanha e das sessões ---------- */
-export type CampaignCard = { id: string; campaign_id: string; session_id: string | null; title: string; body_md: string; visible: boolean; sort_order: number };
+export type CampaignCard = { id: string; campaign_id: string; session_id: string | null; title: string; body_md: string; visible: boolean; sort_order: number; section?: string };
 
-export function CampaignCards({ campaignId, sessionId = null, cards, gm }: { campaignId: string; sessionId?: string | null; cards: CampaignCard[]; gm: boolean }) {
+export function CampaignCards({ campaignId, sessionId = null, cards, gm, section = "", masonry = false }: { campaignId: string; sessionId?: string | null; cards: CampaignCard[]; gm: boolean; section?: string; masonry?: boolean }) {
   const sb = useMemo(() => createClient(), []); const router = useRouter();
   const [open, setOpen] = useState<CampaignCard | "novo" | null>(null);
   const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null);
@@ -163,12 +164,10 @@ export function CampaignCards({ campaignId, sessionId = null, cards, gm }: { cam
     e.preventDefault(); const f = new FormData(e.currentTarget);
     const row = { title: String(f.get("title")).trim(), body_md: String(f.get("body")), visible: f.get("visible") === "on", sort_order: Number(f.get("order")) || 0 };
     if (await write(() => (editing ? sb.from("campaign_cards").update(row).eq("id", editing.id).select("id")
-      : sb.from("campaign_cards").insert({ ...row, campaign_id: campaignId, session_id: sessionId }).select("id")))) setOpen(null);
+      : sb.from("campaign_cards").insert({ ...row, campaign_id: campaignId, session_id: sessionId, section }).select("id")))) setOpen(null);
   }
   const msg = error ? { kind: "erro" as const, text: error } : null;
-  return (
-    <>
-      {cards.map((c) => (
+  const card = (c: CampaignCard) => (
         <Card key={c.id} title={c.title} actions={gm ? (
           <span className="flex items-center gap-1 font-sans">
             {!c.visible && <span className="badge border-wine-400 text-xs">🔒 só você vê</span>}
@@ -178,11 +177,16 @@ export function CampaignCards({ campaignId, sessionId = null, cards, gm }: { cam
           </span>) : undefined}>
           <div className="text-sm text-parch-100/90"><Markdown source={c.body_md} /></div>
         </Card>
-      ))}
-      {gm && (
+  );
+  const add = gm ? (
         <button type="button" className="w-full rounded-lg border border-dashed border-gold-600/50 p-3 text-sm text-gold-300 hover:border-gold-400" onClick={() => { setError(null); setOpen("novo"); }}>
           + Adicionar card {sessionId ? "nesta sessão" : "na campanha"}
-        </button>)}
+        </button>) : null;
+  return (
+    <>
+      {masonry
+        ? <Masonry maxCols={2} items={[...cards.map((c) => ({ key: c.id, node: card(c) })), ...(add ? [{ key: "novo", node: add }] : [])]} />
+        : <>{cards.map(card)}{add}</>}
       {!open && <Msg m={msg} />}
       {open && (
         <Modal title={editing ? "Editar card" : "Novo card"} onClose={() => setOpen(null)}>

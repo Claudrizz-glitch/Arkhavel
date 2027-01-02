@@ -318,3 +318,8 @@ A Estrela (migração 0098): transfere Mana ou Vida entre aliados a 10 m, 20 por
 Dinheiro em characters.money (caixa pessoal) e campaigns.money (caixa comunitário): ouro, prata, bronze e grama (bronze em gramas).
 Só o Mestre altera (money_set; ✎ no card "Caixas" da Visão geral e na ficha). Unidade zerada não aparece; sem dinheiro o jogador
 não vê nada. Sem compra no site (decisão do Mestre).
+
+## Aba Comércio e Visão geral (2027-01-02, migração 0122)
+campaign_cards.section: '' = Visão geral; 'comercio' = aba Comércio (/campanha/[id]/comercio). A Visão geral usa Masonry e mostra só o
+caixa comunitário (o pessoal fica na ficha) e o inventário comunitário, além de estado, fichas, convite e membros. O que veio de
+pelúcio fica com o dono do pelúcio, na mochila da ficha.
