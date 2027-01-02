@@ -10,8 +10,6 @@ import { RpcButton } from "@/components/client";
 import type { Member, Sheet } from "@/lib/types";
 import { visibleSheets } from "@/lib/preview";
 import { sheetGroups } from "@/lib/sheet-groups";
-import { Wallet } from "@/components/Wallet";
-import { formatMoney } from "@/lib/money";
 import { Masonry } from "@/components/Masonry";
 
 export default async function Visao({ params }: { params: Promise<{ id: string }> }) {
@@ -41,7 +39,6 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
           <p className="mt-1 text-sm text-parch-300">Regeneração a cada {campaign.regen_interval_turns} turnos: {campaign.regen_hp} PV e {campaign.regen_mana} de Mana</p>
           <p className="mt-1 text-sm text-parch-300">Fichas por jogador: até {campaign.max_sheets_per_player} · Bênçãos comuns: até {campaign.max_common_blessings} · O nível sobe sozinho com 50 × nível de XP</p>
         </Card> },
-      ...(gm || formatMoney(campaign.money) ? [{ key: "caixa", node: <Card title="Caixa comunitário"><Wallet campaignId={id} label="Saldo" money={campaign.money} gm={gm} /></Card> }] : []),
       ...(gm || cards.length ? [{ key: "inventario", node: <div className="space-y-4"><CampaignCards campaignId={id} cards={cards} gm={gm} /></div> }] : []),
       ...(gm && pend.length > 0 ? [{ key: "pendentes", node: <Card title={`Fichas aguardando aprovação (${pend.length})`}>
             <ul className="space-y-1">{pend.map((s) => <li key={s.id}><Link href={`/campanha/${id}/fichas/${s.id}`}>{s.name}</Link> <span className="text-xs text-parch-500">— {names.get(s.owner_id ?? "") ?? "jogador"}</span></li>)}</ul>

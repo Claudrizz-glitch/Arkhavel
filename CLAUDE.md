@@ -328,3 +328,6 @@ pelúcio fica com o dono do pelúcio, na mochila da ficha.
 A ficha tem um card só, "Mochila": caixa pessoal no topo, itens catalogados (peso automático) e itens soltos em characters.loose_items
 (loose_item: add/set/remove; Mestre ou dono; só o Mestre define o peso). O card de inventário em texto saiu; inventory_text ficou sem
 uso na tela (dados convertidos em itens soltos). backpack_kg não é mais usado.
+
+Sem caixa comunitário (decisão do Mestre, 2027-01-02): o dinheiro é só o caixa pessoal, na ficha; a Visão geral mostra apenas o
+inventário comunitário. campaigns.money ficou sem uso.
