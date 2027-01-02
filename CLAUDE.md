@@ -313,3 +313,8 @@ A Estrela (migração 0098): transfere Mana ou Vida entre aliados a 10 m, 20 por
   corpo (próprio ou cadáver), sem tirar Vida nem sangrar. Os cards de feitiço da ficha usam o mesmo SpellBody do Arcanismo.
 - Todo dano numa parte sangra, por fora ou por dentro (decisão do Mestre; sem opção de corte). Golpe com o dobro da parte decepa/destrói.
 - Subir de nível soma na hora o ganho de Vida e Mana máximas ao valor atual; descer tira (migração 0118, trigger level_bonus; não cura as partes).
+
+## Caixas (2027-01-02, migração 0121)
+Dinheiro em characters.money (caixa pessoal) e campaigns.money (caixa comunitário): ouro, prata, bronze e grama (bronze em gramas).
+Só o Mestre altera (money_set; ✎ no card "Caixas" da Visão geral e na ficha). Unidade zerada não aparece; sem dinheiro o jogador
+não vê nada. Sem compra no site (decisão do Mestre).

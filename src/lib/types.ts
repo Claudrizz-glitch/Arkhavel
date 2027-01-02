@@ -7,13 +7,14 @@ export type Campaign = {
   id: string; name: string; description: string; owner_id: string; invite_code: string;
   current_turn: number; turn_seconds: number; regen_interval_turns: number; regen_hp: number; regen_mana: number;
   max_sheets_per_player: number; max_common_blessings: number; blessing_levels: number[]; auto_level_up: boolean; calendar_config: Record<string, unknown>;
+  money?: import("./money").Money;
 };
 export type Member = { campaign_id: string; user_id: string; role: Role; joined_at: string };
 
 /** Linha da visão v_characters (máximos derivados no servidor). */
 export type Sheet = {
   id: string; campaign_id: string; kind: "jogador" | "mestre"; owner_id: string | null; name: string; title_line: string;
-  description: string; inventory_text: string; backpack_kg?: number; narrative_notes: string; portrait_url: string | null;
+  description: string; inventory_text: string; backpack_kg?: number; money?: import("./money").Money; narrative_notes: string; portrait_url: string | null;
   race_slug: string; variant_slug: string | null; progression_slug: string; level: number; xp: number;
   hp_current: number | null; mana_current: number | null; sanity_current: number; reach_m: number;
   special_combat_notes: string; status: SheetStatus; version: number;

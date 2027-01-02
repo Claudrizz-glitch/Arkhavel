@@ -10,6 +10,8 @@ import { RpcButton } from "@/components/client";
 import type { Member, Sheet } from "@/lib/types";
 import { visibleSheets } from "@/lib/preview";
 import { sheetGroups } from "@/lib/sheet-groups";
+import { Wallet } from "@/components/Wallet";
+import { formatMoney } from "@/lib/money";
 
 export default async function Visao({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,6 +41,17 @@ export default async function Visao({ params }: { params: Promise<{ id: string }
           <p className="mt-1 text-sm text-parch-300">Regeneração a cada {campaign.regen_interval_turns} turnos: {campaign.regen_hp} PV e {campaign.regen_mana} de Mana</p>
           <p className="mt-1 text-sm text-parch-300">Fichas por jogador: até {campaign.max_sheets_per_player} · Bênçãos comuns: até {campaign.max_common_blessings} · O nível sobe sozinho com 50 × nível de XP</p>
         </Card>
+        {(() => {
+          const pcs = sheetGroups(active)[0].sheets;
+          if (!gm && !formatMoney(campaign.money) && !pcs.some((s) => formatMoney(s.money))) return null;
+          return (
+            <Card title="Caixas">
+              <div className="space-y-2">
+                <Wallet campaignId={id} label="Caixa comunitário" money={campaign.money} gm={gm} />
+                {pcs.map((s) => <Wallet key={s.id} campaignId={id} characterId={s.id} label={s.name} money={s.money} gm={gm} />)}
+              </div>
+            </Card>);
+        })()}
         <CampaignCards campaignId={id} cards={cards} gm={gm} />
         {gm && pend.length > 0 && (
           <Card title={`Fichas aguardando aprovação (${pend.length})`}>
